@@ -48,7 +48,7 @@
             `scratch { name, command, outputs ? [ ], keep ? [ ] }` wraps the command of a watched
             process that runs project code, so its own writes cannot restart it.
             With watching on, it runs in a private copy of its working directory,
-            kept for inspection until its next run, and copies back only `outputs` whose content changed;
+            kept for inspection until its next run or until that directory is gone, and copies back only `outputs` whose content changed;
             `keep`, rsync patterns such as build caches, persist in the copy between runs.
             With watching off, as in `nk` and builds, it runs in place.
           '';
@@ -141,18 +141,18 @@
                 ++ files
               );
             };
-          # Agents keep the server for a whole session, across `nix store gc`.
+          # Agents keep the server for a whole session, across `nix store gc`, rooted only while it runs.
           # process-compose ignores the end of its stdin, where MCP clients that quit or crash leave it (#330):
           # relay stdin, and stop process-compose at its end or on a signal.
           mcpServer = serve "nk-mcp" [ mcp ] ''
+            run="$(mktemp -d)"
+            trap 'rm -r "$run"' EXIT
             if command -v nix-store >/dev/null; then
-              mkdir -p .nullkomma/gcroots
-              nix-store --add-root .nullkomma/gcroots/nk-mcp --realise "$(dirname "$(dirname "$0")")" >/dev/null
+              nix-store --add-root "$run/root" --realise "$(dirname "$(dirname "$0")")" >/dev/null
             fi
             exec 3<&0
-            fifo="$(mktemp -d)/stdin"
+            fifo="$run/stdin"
             mkfifo "$fifo"
-            trap 'rm -r "$(dirname "$fifo")"' EXIT
             PC_NO_SERVER=1 process-compose up -t=false < "$fifo" &
             server=$!
             cat <&3 > "$fifo" &
@@ -308,7 +308,16 @@
                 if [[ -v PC_NO_WATCH ]]; then
                   exec ${lib.getExe command} "$@"
                 fi
-                scratch="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch/$(pwd | cksum | cut -d' ' -f1)/${name}"
+                cache="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch"
+                # Like Nix's indirect roots: a link to its working directory keeps a project's copies.
+                # A dangling one goes last, so an interrupted removal resumes on the next run.
+                for owner in "$cache"/*.owner; do
+                  if [[ -L "$owner" && ! -e "$owner" ]] && rm -rf "''${owner%.owner}"; then rm "$owner"; fi
+                done
+                project="$cache/$(pwd | cksum | cut -d' ' -f1)"
+                scratch="$project/${name}"
+                mkdir -p "$cache"
+                ln -s "$PWD" "$project.owner" 2>/dev/null || true
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM

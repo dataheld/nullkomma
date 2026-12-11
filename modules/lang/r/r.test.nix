@@ -343,6 +343,20 @@
             )).nullkomma.r.packages;
           expectedError.msg = "do not come from nixpkgs";
         };
+        # Patched packages keep the lockfile's dependencies.
+        testRPatchedChromoteKeepsLockedDependencies = {
+          expr =
+            let
+              offNixpkgs = callFlakeWith { nullkomma.r.extraPackages = [ "chromote" ]; } (
+                root + "/tests/fixtures/r-off-nixpkgs"
+              );
+              chromote =
+                lib.findFirst (p: p.pname or null == "chromote") null
+                  (perSystem offNixpkgs).nullkomma.r.package.buildInputs;
+            in
+            map (p: p.version) (lib.filter (p: p.pname or null == "withr") chromote.propagatedBuildInputs);
+          expected = [ "3.0.3.9000" ];
+        };
       };
       checks = {
         r-console =
