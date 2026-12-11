@@ -797,7 +797,7 @@
               export KEPT="$TMPDIR/kept" XDG_CACHE_HOME="$TMPDIR/cache"
               stale="$XDG_CACHE_HOME/nullkomma/scratch/stale"
               mkdir -p "$stale/isolated"
-              ln -s "$TMPDIR/removed" "$stale/owner"
+              ln -s "$TMPDIR/removed" "$stale.owner"
               echo v1 > input
               mkdir out
               echo v1 > out/copy
@@ -812,6 +812,7 @@
               test -e "$copy/side-effect"
               # Copies of working directories that no longer exist go.
               test ! -e "$stale"
+              test ! -L "$stale.owner"
               # An edit reruns it, and its changed output once more.
               echo v2 > input
               settled isolated 3
