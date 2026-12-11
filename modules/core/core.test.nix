@@ -714,7 +714,7 @@
                 ${tasks} graph | grep -qF 'b --> a'
                 # MCP clients stop a stdio server with SIGTERM.
                 mkdir bin
-                printf '#!/bin/sh\necho "$@" > %s\n' "$PWD/gcroot" > bin/nix-store
+                printf '#!/bin/sh\necho "$@" > %s\nln -s "$4" "$2"\n' "$PWD/gcroot" > bin/nix-store
                 chmod +x bin/nix-store
                 mkfifo requests
                 PATH="$PWD/bin:$PATH" PC_LOG_FILE="$PWD/mcp.log" ${tasks} mcp < requests > mcp.out &
@@ -736,8 +736,11 @@
                 kill "$server"
                 awaiting '! kill -0 "$server" 2>/dev/null'
                 rm watched
-                # The server outlives `nix store gc` only with its closure rooted.
-                grep -qE '^--add-root \.nullkomma/gcroots/nk-mcp --realise /nix/store/[^ ]+-nk-mcp$' gcroot
+                # The server outlives `nix store gc` only with its closure rooted, and roots it only while it runs.
+                grep -qE '^--add-root /[^ ]+ --realise /nix/store/[^ ]+-nk-mcp$' gcroot
+                read -r _ root _ < gcroot
+                awaiting "test ! -e '$root'"
+                test ! -e .nullkomma
                 grep -qF '"name":"b"' mcp.out
                 grep -qF '"name":"pc_process_start"' mcp.out
                 if grep -qF '"name":"serve"' mcp.out; then exit 1; fi

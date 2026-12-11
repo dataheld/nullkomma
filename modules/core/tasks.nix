@@ -141,18 +141,18 @@
                 ++ files
               );
             };
-          # Agents keep the server for a whole session, across `nix store gc`.
+          # Agents keep the server for a whole session, across `nix store gc`, rooted only while it runs.
           # process-compose ignores the end of its stdin, where MCP clients that quit or crash leave it (#330):
           # relay stdin, and stop process-compose at its end or on a signal.
           mcpServer = serve "nk-mcp" [ mcp ] ''
+            run="$(mktemp -d)"
+            trap 'rm -r "$run"' EXIT
             if command -v nix-store >/dev/null; then
-              mkdir -p .nullkomma/gcroots
-              nix-store --add-root .nullkomma/gcroots/nk-mcp --realise "$(dirname "$(dirname "$0")")" >/dev/null
+              nix-store --add-root "$run/root" --realise "$(dirname "$(dirname "$0")")" >/dev/null
             fi
             exec 3<&0
-            fifo="$(mktemp -d)/stdin"
+            fifo="$run/stdin"
             mkfifo "$fifo"
-            trap 'rm -r "$(dirname "$fifo")"' EXIT
             PC_NO_SERVER=1 process-compose up -t=false < "$fifo" &
             server=$!
             cat <&3 > "$fifo" &
