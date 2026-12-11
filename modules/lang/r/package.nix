@@ -174,7 +174,7 @@
           ) pcfg.buildInputs;
           overrides = sourceOverrides // systemLibraries;
           # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop with its release.
-          chromote = (overrides.chromote or base.chromote).overrideAttrs (old: {
+          chromote = (base.override { inherit overrides; }).chromote.overrideAttrs (old: {
             patches =
               old.patches or [ ] ++ lib.optional (old.version == "0.5.1") ../../../patches/chromote.patch;
           });
