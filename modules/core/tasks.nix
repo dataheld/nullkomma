@@ -48,7 +48,7 @@
             `scratch { name, command, outputs ? [ ], keep ? [ ] }` wraps the command of a watched
             process that runs project code, so its own writes cannot restart it.
             With watching on, it runs in a private copy of its working directory,
-            kept for inspection until its next run, and copies back only `outputs` whose content changed;
+            kept for inspection until its next run or until that directory is gone, and copies back only `outputs` whose content changed;
             `keep`, rsync patterns such as build caches, persist in the copy between runs.
             With watching off, as in `nk` and builds, it runs in place.
           '';
@@ -308,11 +308,18 @@
                 if [[ -v PC_NO_WATCH ]]; then
                   exec ${lib.getExe command} "$@"
                 fi
-                scratch="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch/$(pwd | cksum | cut -d' ' -f1)/${name}"
+                cache="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch"
+                # Like Nix's indirect roots: copies go once their working directory is gone.
+                for owner in "$cache"/*/owner; do
+                  if [[ -L "$owner" && ! -e "$owner" ]]; then rm -rf "''${owner%/owner}"; fi
+                done
+                project="$cache/$(pwd | cksum | cut -d' ' -f1)"
+                scratch="$project/${name}"
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
                 mkdir -p "$scratch"
+                ln -sfn "$PWD" "$project/owner"
                 rsync --archive --delete --exclude=/.git ${
                   lib.escapeShellArgs (map (pattern: "--exclude=${pattern}") keep)
                 } ./ "$scratch/"
