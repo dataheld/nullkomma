@@ -229,6 +229,9 @@
               })
               RS
               ${task plain "r-test"} --installed
+              # Chrome profiles belong in R's tempdir, which R removes, not in Chrome's default location.
+              test ! -e "$HOME/.config/chromium-headless"
+              test ! -e "$HOME/.cache/chromium-headless"
               touch $out
             '';
       };

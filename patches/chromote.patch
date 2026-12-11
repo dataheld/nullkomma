@@ -1,0 +1,23 @@
+--- a/R/chrome.R
++++ b/R/chrome.R
+@@ -434,11 +434,19 @@
+ }
+ 
+ launch_chrome_impl <- function(path, args, port) {
+-  # Create temp locations for logs and crashes, grouped by chromote session
++  # Create temp locations for logs, crashes, and profiles, grouped by launch
+   tmp_session <- tempfile("chrome-", fileext = "%s")
+   path_dir_crash <- sprintf(tmp_session, "-crashpad")
+   path_stdout <- sprintf(tmp_session, "-stdout.log")
+   path_stderr <- sprintf(tmp_session, "-stderr.log")
++
++  # Chrome's implicit profile survives forced shutdowns; R cleans up tempdir().
++  if (!any(grepl("^--user-data-dir($|=)", args))) {
++    args <- c(
++      paste0("--user-data-dir=", sprintf(tmp_session, "-profile")),
++      args
++    )
++  }
+ 
+   p <- process$new(
+     command = path,
