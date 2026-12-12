@@ -473,12 +473,10 @@
           cmp ${root + "/tests/fixtures/r-brand/assets/brand.svg"} docs/brand.svg
           test ! -e .github/privacy.md -a ! -e privacy.md
         '';
-        r-pkgdown-preview = check "r-pkgdown-preview" ''
+        r-pkgdown-destination = check "r-pkgdown-destination" ''
           printf 'destination: yaml-destination\n' >> _pkgdown.yml
-          ${task customDestination "r-build-site"} --preview
-          # browseURL doesn't wait for the browser.
-          awaiting 'test -s "$TMPDIR/opened"'
-          grep -qF "$PWD/public/index.html" "$TMPDIR/opened"
+          ${task customDestination "r-build-site"}
+          test -s public/index.html
           test ! -e yaml-destination
         '';
         r-pkgdown-live =

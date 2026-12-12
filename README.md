@@ -698,9 +698,8 @@ If loading fails, R still starts.
   # branding.
   # nullkomma.r.pkgdown.config = { };
 
-  # Build a pkgdown website with r-build-site (`--preview` opens it in a
-  # browser) and packages.site, both built by `all`, and serve it with live
-  # reload with r-preview-site.
+  # Build a pkgdown website with r-build-site and packages.site, both built by
+  # `all`, and serve it with live reload with r-preview-site.
   # nullkomma.r.pkgdown.enable = true;
 
   # Page at the site root rendering `nullkomma.privacy`, built by pkgdown
