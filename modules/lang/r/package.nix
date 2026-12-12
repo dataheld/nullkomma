@@ -73,43 +73,6 @@
           '';
           pkgsR = inputs.nixpkgs-r.legacyPackages.${system};
           base = pkgsR.rPackages;
-          # shortcut: backports radian 0.7.1 and rchitect 0.5.2 to Nixpkgs 26.05; drop with 26.11 (#302).
-          python = pkgsR.python3Packages.overrideScope (
-            _: prev: {
-              rchitect =
-                if lib.versionAtLeast prev.rchitect.version "0.5.2" then
-                  prev.rchitect
-                else
-                  (prev.rchitect.override { R = pkgsR.R; }).overridePythonAttrs {
-                    version = "0.5.2";
-                    src = pkgsR.fetchFromGitHub {
-                      owner = "randy3k";
-                      repo = "rchitect";
-                      tag = "v0.5.2";
-                      hash = "sha256-/p77OoEJWc7aME7itWkwZAHJW7sNEB1iAUwvbCis//U=";
-                    };
-                  };
-            }
-          );
-          radian =
-            (pkgsR.radian.override {
-              R = pkgsR.R;
-              python3Packages = python;
-            }).overridePythonAttrs
-              (
-                old:
-                lib.optionalAttrs (lib.versionOlder old.version "0.7.1") {
-                  version = "0.7.1";
-                  src = pkgsR.fetchFromGitHub {
-                    owner = "randy3k";
-                    repo = "radian";
-                    tag = "v0.7.1";
-                    hash = "sha256-M7NyL0arkM9VNnOf65Dt3ITWCmiwmXWwLGXc0/Td+iw=";
-                  };
-                  # Its terminal tests time out on busy machines (#360); r-console tests nullkomma's wiring.
-                  doCheck = false;
-                }
-              );
 
           lock =
             if !builtins.pathExists (cfg.root + "/DESCRIPTION") then
@@ -206,7 +169,7 @@
               inherit (pkgsR.R) version;
               paths = [
                 pkgsR.R
-                radian
+                pkgsR.radian
               ];
               # R's setup hook resolves the same transitive libraries as rWrapper.
               buildInputs = [ pkgsR.R ] ++ pkgsR.rWrapper.recommendedPackages ++ map lookup pcfg.packages;
