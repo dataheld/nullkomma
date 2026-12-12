@@ -14,6 +14,7 @@
           domain = "maxheld.de";
         };
         gitignore = [ ".claude/" ];
+        nix.mcp.enable = true;
         quarto = {
           enable = true;
           brand.enable = true;
@@ -41,19 +42,11 @@
           };
         };
       };
-      perSystem =
-        { lib, pkgs, ... }:
-        {
-          nullkomma = {
-            agents.mcpServers.nixos = {
-              type = "stdio";
-              command = lib.getExe pkgs.mcp-nixos;
-            };
-            # Tracked and hand-edited.
-            links.".vscode/settings.json".enable = false;
-            links.".vscode/extensions.json".enable = false;
-            files.".github/workflows/push.yml".enable = false;
-          };
-        };
+      perSystem.nullkomma = {
+        # Tracked and hand-edited.
+        links.".vscode/settings.json".enable = false;
+        links.".vscode/extensions.json".enable = false;
+        files.".github/workflows/push.yml".enable = false;
+      };
     };
 }
