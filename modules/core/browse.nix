@@ -17,7 +17,8 @@
             };
             command = lib.mkOption {
               type = lib.types.str;
-              default = if pkgs.stdenv.hostPlatform.isDarwin then "/usr/bin/open" else "${pkgs.xdg-utils}/bin/xdg-open";
+              default =
+                if pkgs.stdenv.hostPlatform.isDarwin then "/usr/bin/open" else "${pkgs.xdg-utils}/bin/xdg-open";
               defaultText = lib.literalMD "`open` on macOS, `xdg-open` on Linux, which follows `$BROWSER` outside desktop environments";
               description = "Program that opens a URL, its only argument, in the browser.";
             };
