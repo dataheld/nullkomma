@@ -3,7 +3,6 @@
     {
       harness,
       lib,
-      pkgs,
       system,
       ...
     }:
@@ -44,22 +43,6 @@
             tests = [ "testTrue" ];
             schema = true;
             withoutTests = { };
-          };
-        };
-        testMcpNixosIsOptIn = {
-          expr = {
-            default = (perSystem (nix { })).nullkomma.agents.mcpServers ? nixos;
-            enabled =
-              (perSystem (nix {
-                nullkomma.nix.mcp.enable = true;
-              })).nullkomma.agents.mcpServers.nixos;
-          };
-          expected = {
-            default = false;
-            enabled = {
-              type = "stdio";
-              command = lib.getExe pkgs.mcp-nixos;
-            };
           };
         };
         testNixPluginWorksWithoutOthers = {

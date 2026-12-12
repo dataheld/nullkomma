@@ -14,7 +14,6 @@
           domain = "maxheld.de";
         };
         gitignore = [ ".claude/" ];
-        nix.mcp.enable = true;
         quarto = {
           enable = true;
           brand.enable = true;

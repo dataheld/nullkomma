@@ -24,8 +24,6 @@
           }
         )
       ];
-      options.nullkomma.nix.mcp.enable =
-        lib.mkEnableOption "[mcp-nixos](https://github.com/utensils/mcp-nixos), an MCP server through which agents look up Nixpkgs packages and NixOS, Home Manager and nix-darwin options";
       options.perSystem = flake-parts-lib.mkPerSystemOption {
         options.nullkomma.nix.unit = {
           tests = lib.mkOption {
@@ -111,7 +109,7 @@
               });
           in
           {
-            nullkomma.agents.mcpServers.nixos = lib.mkIf cfg.nix.mcp.enable {
+            nullkomma.agents.mcpServers.nixos = {
               type = "stdio";
               command = lib.getExe pkgs.mcp-nixos;
             };

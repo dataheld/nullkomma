@@ -503,27 +503,35 @@
                   (callFlakeWith { nullkomma.opentofu.enable = true; } template)
                 ];
                 expected = [
-                  [ "nullkomma" ]
+                  [
+                    "nixos"
+                    "nullkomma"
+                  ]
                   [
                     "cloudflare-api"
                     "cloudflare-docs"
+                    "nixos"
                     "nullkomma"
                     "opentofu"
                   ]
                   [
+                    "nixos"
                     "nullkomma"
                     "playwright"
                   ]
                   [
+                    "nixos"
                     "nullkomma"
                     "playwright"
                     "r"
                   ]
                   [
+                    "nixos"
                     "nullkomma"
                     "r"
                   ]
                   [
+                    "nixos"
                     "nullkomma"
                     "opentofu"
                   ]
