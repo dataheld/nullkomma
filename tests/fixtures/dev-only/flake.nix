@@ -2,7 +2,7 @@
   description = "A project that other flakes consume, with nullkomma only in dev/flake.nix, as README describes";
 
   inputs = {
-    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2605.*";
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2611.*";
     flake-parts = {
       url = "https://flakehub.com/f/hercules-ci/flake-parts/0.1.*";
       inputs.nixpkgs-lib.follows = "nixpkgs";

@@ -82,12 +82,12 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795001422,
-        "narHash": "sha256-/Bq+SBX2XT7ngMtitY43qRlX/KshVx6KfKuzxaMbg+8=",
-        "rev": "7643cc37ff423404e5b71939d63bf9a07d0e65b4",
-        "revCount": 884,
+        "lastModified": 1795361311,
+        "narHash": "sha256-h2JQgs46brp73aDPH79d8Bqeeew31R6CAi1VIPKKfd0=",
+        "rev": "98f37d23f15e0039a5aed4d54c23b007d5a3d08d",
+        "revCount": 919,
         "type": "tarball",
-        "url": "https://api.flakehub.com/f/pinned/dataheld/nullkomma/0.1.884%2Brev-7643cc37ff423404e5b71939d63bf9a07d0e65b4/01a1ee73-eb7e-79f1-8dac-b22169315173/source.tar.gz"
+        "url": "https://api.flakehub.com/f/pinned/dataheld/nullkomma/0.1.919%2Brev-98f37d23f15e0039a5aed4d54c23b007d5a3d08d/01a203e7-7468-7eb1-a3f8-d7a06d1a961b/source.tar.gz"
       },
       "original": {
         "type": "tarball",

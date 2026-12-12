@@ -556,8 +556,7 @@ With `brand.enable`, list the linked `_nullkomma-brand.yml` in `_quarto.yml`'s `
   # nullkomma.quarto.root = self.outPath;
 
   # Quarto, without R, Python or TeX; override to add execution engines.
-  # Default: `pkgs.quartoMinimal`, patched for Nixpkgs' Pandoc.
-  # perSystem.nullkomma.quarto.package = …;
+  # perSystem.nullkomma.quarto.package = pkgs.quartoMinimal;
 }
 ```
 

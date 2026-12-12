@@ -72,22 +72,8 @@
         {
           options.nullkomma.quarto.package = lib.mkOption {
             type = lib.types.package;
-            default = pkgs.quartoMinimal.overrideAttrs (old: {
-              # shortcut: `patches` and `postPatch` make Nixpkgs 26.05's Quarto 1.9 work with
-              # its Pandoc 3.7; drop them once NixOS/nixpkgs#569134 reaches our pin, see
-              # https://github.com/dataheld/nullkomma/issues/212.
-              patches = (old.patches or [ ]) ++ [ ../../../patches/quarto.patch ];
-              postPatch = (old.postPatch or "") + ''
-                substituteInPlace bin/quarto.js --replace-fail syntax-highlighting highlight-style
-              '';
-              # shortcut: add Quarto's missing runtime dependency;
-              # drop once Nixpkgs supplies it, see
-              # https://github.com/dataheld/nullkomma/issues/107.
-              postFixup = (old.postFixup or "") + ''
-                wrapProgram $out/bin/quarto --prefix PATH : ${lib.makeBinPath [ pkgs.which ]}
-              '';
-            });
-            defaultText = lib.literalMD "`pkgs.quartoMinimal`, patched for Nixpkgs' Pandoc";
+            default = pkgs.quartoMinimal;
+            defaultText = lib.literalExpression "pkgs.quartoMinimal";
             description = "Quarto, without R, Python or TeX; override to add execution engines.";
           };
         }

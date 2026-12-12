@@ -4,7 +4,7 @@
   # Every input lands in every consumer's flake.lock, so keep this list short.
   # Tools come from nixpkgs; schemas describe both our and consumers' outputs.
   inputs = {
-    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2605.*";
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2611.*";
     # Override this input to select another R/CRAN package set.
     nixpkgs-r.follows = "nixpkgs";
     flake-parts = {
