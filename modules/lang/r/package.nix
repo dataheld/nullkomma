@@ -22,7 +22,7 @@
             type = lib.types.nullOr lib.types.package;
             default =
               if
-                pkgs.stdenv.isLinux
+                pkgs.stdenv.hostPlatform.isLinux
                 && lib.elem "chromote" (map (p: p.package) (cfg.locked.packages or [ ]) ++ cfg.extraPackages)
               then
                 pkgs.writeShellApplication {
@@ -177,13 +177,13 @@
                 for bin in R Rscript radian; do
                   wrapProgram "$out/bin/$bin" --prefix R_LIBS_SITE : "$R_LIBS_SITE" ${
                     lib.escapeShellArgs (
-                      lib.optionals pkgs.stdenv.isLinux [
+                      lib.optionals pkgs.stdenv.hostPlatform.isLinux [
                         "--set"
                         "LOCALE_ARCHIVE"
                         "${pkgs.glibcLocales}/lib/locale/locale-archive"
                       ]
                       # mcptools locates its sockets with TMPDIR on macOS, which dev shells set per shell.
-                      ++ lib.optionals pkgs.stdenv.isDarwin [
+                      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
                         "--run"
                         ''export MCPTOOLS_SOCKET_DIR="''${MCPTOOLS_SOCKET_DIR:-$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)mcptools}"''
                       ]

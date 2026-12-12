@@ -43,7 +43,7 @@
             readOnly = true;
             # Playwright finds each browser at its path, so the wrappers replace the executables there.
             default =
-              if pkgs.stdenv.isLinux then
+              if pkgs.stdenv.hostPlatform.isLinux then
                 pkgs.runCommand "playwright-browsers" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
                   cp -rLs ${browsers} "$out"
                   chmod -R u+w "$out"

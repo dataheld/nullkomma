@@ -66,7 +66,7 @@
             small = [ ];
             smallBrowser = false;
             shinyMissing = [ ];
-            shinyBrowser = pkgs.stdenv.isLinux;
+            shinyBrowser = pkgs.stdenv.hostPlatform.isLinux;
           };
         };
       };
@@ -200,7 +200,7 @@
             '';
       }
       # Nixpkgs has no Chromium for macOS.
-      // lib.optionalAttrs pkgs.stdenv.isLinux {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         r-shinytest2 =
           pkgs.runCommand "r-shinytest2" { nativeBuildInputs = [ (perSystem plain).nullkomma.r.package ]; }
             ''

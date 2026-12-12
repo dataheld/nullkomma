@@ -18,7 +18,7 @@
     in
     {
       # Nixpkgs has no Chromium for macOS, where Chromium does not use fontconfig.
-      checks = lib.optionalAttrs pkgs.stdenv.isLinux {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         browser-fonts =
           pkgs.runCommand "browser-fonts"
             {
