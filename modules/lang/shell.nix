@@ -60,7 +60,12 @@
               ];
               treefmt.programs = {
                 shellcheck.enable = lib.mkDefault true;
-                shfmt.enable = lib.mkDefault true;
+                shfmt = {
+                  enable = lib.mkDefault true;
+                  # treefmt-nix no longer defaults to these; keep projects' existing style.
+                  indent_size = lib.mkDefault 2;
+                  simplify = lib.mkDefault true;
+                };
               };
               treefmt.settings.formatter = {
                 shellcheck = lib.mkIf config.treefmt.programs.shellcheck.enable {
