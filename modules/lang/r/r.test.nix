@@ -473,16 +473,11 @@
           cmp ${root + "/tests/fixtures/r-brand/assets/brand.svg"} docs/brand.svg
           test ! -e .github/privacy.md -a ! -e privacy.md
         '';
-        r-pkgdown-destination = check "r-pkgdown-destination" ''
-          printf 'destination: yaml-destination\n' >> _pkgdown.yml
-          ${task customDestination "r-build-site"}
-          test -s public/index.html
-          test ! -e yaml-destination
-        '';
         r-pkgdown-live =
           (check "r-pkgdown-live" ''
             # A stopped `process-compose run` signals its whole process group, so the builder needs its own.
             set -m
+            printf 'destination: yaml-destination\n' >> _pkgdown.yml
             PC_DISABLE_TUI=1 ${task customDestination "r-preview-site"} > preview.log 2>&1 &
             preview=$!
             trap 'kill "$preview" 2>/dev/null; wait || true' EXIT
@@ -493,6 +488,7 @@
               exit 1
             fi
             ${task customDestination "r-build-site"}
+            test ! -e yaml-destination
             awaiting 'test -s "$TMPDIR/opened"' "$preview"
             curl --noproxy '*' --fail --silent "$(cat "$TMPDIR/opened")" > index.html || { cat preview.log >&2; exit 1; }
             grep -qF servr:reload index.html
