@@ -57,7 +57,7 @@ const served = async ([command, ...args]) => {
     clientInfo: { name: "check", version: "0" },
   });
   send(1, "tools/call", {
-    name: "browser_run_code",
+    name: "browser_run_code_unsafe",
     arguments: { code: rendered.toString() },
   });
   try {
