@@ -92,8 +92,8 @@
                   # Restarts replace Shiny's autoreload, which devmode() would turn on.
                   options(warn = 1, shiny.autoreload = FALSE, shiny.reactlog = TRUE)
                   shiny::devmode()
-                  # Lets the r MCP server's agents inspect this app; earlier mcptools exposes it to all local users.
-                  if (packageVersion("mcptools") >= "1.0.1") mcptools::mcp_session()
+                  # Lets the r MCP server's agents inspect this app.
+                  mcptools::mcp_session()
                 ''}
                 app_function <- ${builtins.toJSON function}
                 entrypoint <- getExportedValue(package, app_function)

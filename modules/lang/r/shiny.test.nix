@@ -190,13 +190,11 @@
                 "$(call 2 btw_tool_docs_help_page '{"_intent":"check","topic":"runApp","package_name":"shiny"}')"
               jq -e 'select(.id == 1).result.content[0].text == "[1] 2"' mcp.jsonl
               jq -e 'select(.id == 2).result.content[0].text | contains("Run Shiny Application")' mcp.jsonl
-              if ${mcpServer.command} -e 'quit(status = packageVersion("mcptools") < "1.0.1")'; then
-                mcp "$(call 1 list_r_sessions '{}')" \
-                  "$(call 2 select_r_session '{"session":1}')" \
-                  "$(call 3 btw_tool_run_r '{"_intent":"check","code":"app_function"}')"
-                jq -e 'select(.id == 1).result.content[0].text | split("\n") | length == 2' mcp.jsonl
-                jq -e 'select(.id == 3).result.content[0].text | test("\"(app|greeting_app)\"")' mcp.jsonl
-              fi
+              mcp "$(call 1 list_r_sessions '{}')" \
+                "$(call 2 select_r_session '{"session":1}')" \
+                "$(call 3 btw_tool_run_r '{"_intent":"check","code":"app_function"}')"
+              jq -e 'select(.id == 1).result.content[0].text | split("\n") | length == 2' mcp.jsonl
+              jq -e 'select(.id == 3).result.content[0].text | test("\"(app|greeting_app)\"")' mcp.jsonl
               stop
               touch "$out"
             '';

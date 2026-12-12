@@ -141,11 +141,10 @@
           config.nullkomma.agents.mcpServers.r = {
             type = "stdio";
             command = lib.getExe' pcfg.package "Rscript";
-            # Before 1.0.1, mcptools let other local users' R sessions receive tool calls.
             args = [
               "--vanilla"
               "-e"
-              ''invisible(mcptools::mcp_server(btw::btw_tools(c("docs", "env", "run", "sessioninfo")), session_tools = packageVersion("mcptools") >= "1.0.1"))''
+              ''invisible(mcptools::mcp_server(btw::btw_tools(c("docs", "env", "run", "sessioninfo"))))''
             ];
           };
           config.nullkomma.r = {
