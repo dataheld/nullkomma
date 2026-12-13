@@ -944,12 +944,9 @@
                 grep -qxF -- "--add-root $previous --realise $(readlink $previous)" ../roots
                 fails Usage ${at "old"} --replace
                 fails "Not replaced: none.txt, as nullkomma links no file there" ${at "old"} --replace none.txt
-                # Replacing keeps what was in the way, in Git's directory.
                 ${at "old"} --replace own.txt blocked/inner > out
                 test "$(grep -c 'linked ' out)" = 2
-                replaced="$(git rev-parse --path-format=absolute --git-path nullkomma/replaced)"
-                test "$(cat "$replaced/own.txt")" = mine
-                test "$(cat "$replaced/blocked")" = mine
+                grep -qxF "removed blocked" out
                 test "$(cat own.txt)" = old
                 test "$(cat blocked/inner)" = old
                 # Unchanged links stay as they are, so watchers such as `quarto preview` see no change.
@@ -961,7 +958,6 @@
                 fails "  linked.txt (Git tracks it)" ${at "old"}
                 ${at "old"} --replace linked.txt
                 test -z "$(git ls-files linked.txt)"
-                test -L "$replaced/linked.txt"
                 rm linked.txt
                 (${(perSystem fileVersions.old).nullkomma.devShell.shellHook})
                 test "$(cat linked.txt)" = old
@@ -994,11 +990,12 @@
                 ln -s ../outside dir
                 fails "  dir/linked/a.nix (dir is not a directory)" ${at "new"}
                 test -z "$(ls ../outside)"
+                # Only the link is deleted, not what it points to.
+                touch ../outside/theirs
                 ${at "new"} --replace dir/linked/a.nix
-                test "$(readlink "$replaced/dir")" = ../outside
                 test ! -L dir
                 test -L dir/linked/a.nix
-                test -z "$(ls ../outside)"
+                test "$(ls ../outside)" = theirs
                 touch $out
               '';
             # nullkomma creates missing project files and checks the rest; it replaces one only on `--overwrite`.

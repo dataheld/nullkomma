@@ -1,10 +1,9 @@
 # shellcheck shell=bash
 # Links each file of `$bundle` at the same path, in real directories, as tools such as Quarto
 # don't follow linked ones, after removing the links into the previous bundle that this one lacks.
-# Whatever else is in the way is the project's, so it is reported, or moved aside on request.
+# Whatever else is in the way is the project's, so it is reported, or deleted on request.
 bundle="${bundle:?the bundle of links must be set by the caller}"
 previous=.nullkomma/gcroots/links
-replaced="$(git rev-parse --path-format=absolute --git-path nullkomma/replaced)"
 status=0
 unignored=()
 conflicts=()
@@ -39,26 +38,19 @@ prune() {
   done < <(find -L "$old" -type f -printf '%P\0')
 }
 
-# Moves aside what is in the way of the paths named by `--replace`, before any is linked.
+# Deletes what is in the way of the paths named by `--replace`, before any is linked.
 replace() {
   local path obstacle reason
   for path in "${replacing[@]}"; do
     if [ ! -f "$bundle/$path" ]; then
       echo "Not replaced: $path, as nullkomma links no file there." >&2
       status=1
-    elif [ -z "$blocked" ] && in_the_way "$path"; then
-      set_aside "$obstacle" || status=1
+    elif in_the_way "$path"; then
+      git rm -rqf --cached --ignore-unmatch -- "$obstacle"
+      rm -rf -- "$obstacle"
+      echo "removed $obstacle"
     fi
   done
-}
-
-# Git's directory is never committed, and an earlier file moved to the same place stays, numbered.
-set_aside() {
-  local to="$replaced/$1"
-  mkdir -p -- "$(dirname -- "$to")" &&
-    git rm -rq --cached --ignore-unmatch -- "$1" &&
-    mv --backup=numbered -T -- "$1" "$to" &&
-    echo "moved $1 to $to"
 }
 
 # Usage: link <declared path>, a file or directory.
@@ -89,7 +81,7 @@ in_the_way() {
   local parent
   obstacle='' reason=''
   parent="$(dirname -- "$1")"
-  # The topmost, so that moving it aside moves nothing outside the project.
+  # The topmost, so that deleting it deletes nothing outside the project.
   while [ "$parent" != . ]; do
     if [ -L "$parent" ] || { [ -e "$parent" ] && [ ! -d "$parent" ]; }; then
       obstacle="$parent"
@@ -120,9 +112,8 @@ finish() {
     {
       echo "Not linked, as files of yours are in the way:"
       printf '  %s\n' "${conflicts[@]}"
-      echo "To replace them with nullkomma's links, run:"
+      echo "To delete what is in the way and link nullkomma's files there, run:"
       echo "  nk link-files --replace$(printf ' %q' "${conflicting[@]}")"
-      echo "This moves yours to $replaced/ and stops Git tracking them."
       echo "To keep yours, set perSystem.nullkomma.links.<path>.enable = false."
     } >&2
     status=1
