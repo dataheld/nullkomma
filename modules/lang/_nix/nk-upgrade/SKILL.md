@@ -1,11 +1,25 @@
 ---
 name: nk-upgrade
 description: >-
-  Upgrade nullkomma using intervening commits and PR descriptions to review
-  project configuration and workarounds and verify the result.
+  Upgrade nullkomma, keeping the project files or regenerating them and merging
+  back the project's own lines; use intervening commits and PR descriptions to
+  review project configuration and workarounds, and verify the result.
 ---
 
 # Upgrading nullkomma
+
+There are two ways to upgrade the project files that `nk write-files` created,
+such as `AGENTS.md`, `.gitignore` and CI configuration.
+Ask the user which one, unless they said:
+
+- **Keep**: add only the lines nullkomma now requires.
+  The project's files change least,
+  but what older versions of nullkomma wrote there stays.
+- **Regenerate**: replace the files with nullkomma's version,
+  then merge back the project's own lines.
+  This also removes what older versions wrote, but each file needs review.
+
+Links, such as `.vscode/settings.json`, follow the Nix configuration either way.
 
 1. Start from a clean Git working tree.
    Before updating, save nullkomma's locked revision from `flake.lock`,
@@ -17,11 +31,16 @@ description: >-
    It updates `flake.lock` and `dev/flake.lock`.
    Do not treat a failed input update as a completed upgrade.
 1. Reload the dev shell (`direnv reload`) so later commands use the new version.
-1. Run `nk project-files` and add the lines it reports where they fit.
-   Where that is impractical, as for `.gitlab-ci.yml`,
-   commit the file, run `nk write-files --overwrite <file>`,
-   and restore the project's own lines from `git diff -- <file>`;
-   stage nothing else until a replaced `.gitignore` has them back.
+1. Update the project files.
+   Stage nothing else until a replaced `.gitignore` has the project's lines back.
+   If `.envrc` changed, the user must run `direnv allow` again.
+   - Keep: run `nk project-files` and add the lines it reports where they fit.
+     Where that is impractical, as for `.gitlab-ci.yml`,
+     run `nk write-files --overwrite <file>`
+     and [merge the replaced file](#merging-a-replaced-file).
+   - Regenerate: run `nk write-files --overwrite`,
+     which replaces every project file that Git has committed,
+     and [merge each replaced file](#merging-a-replaced-file).
 1. Run `nk link-files` and report to the user any file it does not link.
 1. Read nullkomma's new locked revision.
    Before adapting the project, review the history between the saved revisions,
@@ -75,7 +94,33 @@ description: >-
 Do not update `README.md` or otherwise record the upgrade in the repository;
 report it to the user instead.
 Include the old and new revisions, relevant commit/PR links,
-adaptations made, workarounds retained and any limits of the history review.
+adaptations made, workarounds retained, lines dropped from project files,
+and any limits of the history review.
 
 The point of nullkomma is to *reduce* its footprint in the project's sources:
 this makes upgrades easier and leaves less to distract or drift.
+
+## Merging a replaced file
+
+`git diff -- <file>` shows the project's version against nullkomma's new one.
+Decide for each removed line, or paragraph in prose:
+
+- If it is from the old version of nullkomma,
+  leave it out: the new version changed or dropped it on purpose.
+- Otherwise, it is the project's own:
+  restore it where it fits in the new version,
+  adapted to renamed tasks, options or sections.
+  Restore it also when you are unsure if it is still needed, and say so.
+
+To see the old version of nullkomma's files for this project's configuration,
+write them from the commit before the upgrade, which is still `HEAD`,
+in a temporary worktree; `<files>` are those that `git status` lists:
+
+```sh
+tmp="$(mktemp -d)"
+git worktree add --detach "$tmp" HEAD
+(cd "$tmp" && rm -- <files> && nix develop --command nk write-files)
+git worktree remove --force "$tmp"
+```
+
+A line the project edited from the old version is its own only in what it adds.

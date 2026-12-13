@@ -155,6 +155,14 @@ The template's `nixpkgs.follows = "nullkomma/nixpkgs"` uses nullkomma's tested N
 To use your own, declare `nixpkgs.url` and set `nullkomma.inputs.nixpkgs.follows = "nixpkgs"`.
 After editing your Nix files, run `direnv reload`.
 
+### Upgrading nullkomma
+
+Run `nk flake-update nullkomma`, then `direnv reload`; links follow on their own.
+Then either keep your [project files](#files-in-your-repository) and add the lines `nk project-files` lists,
+or regenerate them with `nk write-files --overwrite`, which also removes what older versions of nullkomma wrote there.
+Coding agents can follow the [`nk-upgrade` skill](#mcp-servers-and-skills): it does either,
+reviews nullkomma's commits and pull requests since your locked revision, and adapts your configuration to them.
+
 ## Configuring
 
 `nullkomma.lib.mkFlake` is flake-parts' `mkFlake` with every plugin imported and the default ones enabled,
