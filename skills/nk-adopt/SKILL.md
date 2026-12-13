@@ -7,7 +7,7 @@ description: Set up nullkomma (Nix devshells, formatters, checks, tasks, CI and 
 
 Use this only in a project without a nullkomma `flake.nix`.
 Once nullkomma is set up, the project's `AGENTS.md` and
-`.agents/skills/nk-*` replace this plugin.
+`nk-*` skills replace this plugin.
 
 1. Find out whether other flakes have this project as an input,
    for example for its `lib`, modules or packages.

@@ -277,6 +277,8 @@
                   links = [
                     ".agents/skills/demo"
                     ".agents/skills/nk-audit-output"
+                    ".claude/skills/demo"
+                    ".claude/skills/nk-audit-output"
                     ".mcp.json"
                   ];
                   files = [ "AGENTS.md" ];
@@ -420,6 +422,8 @@
                   "/.nullkomma/gcroots/"
                   "/.agents/skills/nk-audit-output"
                   "/.agents/skills/nk-upgrade"
+                  "/.claude/skills/nk-audit-output"
+                  "/.claude/skills/nk-upgrade"
                   "/.mcp.json"
                   "/.nvim.lua"
                   "/.vscode/extensions.json"
@@ -433,6 +437,8 @@
                   "/.nullkomma/gcroots/"
                   "/.agents/skills/nk-audit-output"
                   "/.agents/skills/nk-upgrade"
+                  "/.claude/skills/nk-audit-output"
+                  "/.claude/skills/nk-upgrade"
                   "/.mcp.json"
                   "/.nvim.lua"
                   "/.vscode/mcp.json"

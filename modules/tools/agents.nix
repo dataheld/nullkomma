@@ -18,7 +18,7 @@
       options.nullkomma.agents.skills = lib.mkOption {
         type = lib.types.attrsOf lib.types.path;
         default = { };
-        description = "Agent Skill directories by name, each with a `SKILL.md` whose `name` matches; plugins add here. The `agents` plugin links them as `.agents/skills/<name>`.";
+        description = "Agent Skill directories by name, each with a `SKILL.md` whose `name` matches; plugins add here. The `agents` plugin links them as `.agents/skills/<name>` and `.claude/skills/<name>`.";
       };
       options.perSystem = flake-parts-lib.mkPerSystemOption (
         { config, pkgs, ... }:
@@ -86,9 +86,11 @@
             nullkomma.links = {
               ".mcp.json".text = builtins.toJSON { mcpServers = config.nullkomma.agents.linkedMcpServers; };
             }
-            // lib.mapAttrs' (
-              name: source: lib.nameValuePair ".agents/skills/${name}" { inherit source; }
-            ) cfg.skills;
+            # Claude Code reads only `.claude/skills`, other agents `.agents/skills`.
+            // lib.concatMapAttrs (name: source: {
+              ".agents/skills/${name}" = { inherit source; };
+              ".claude/skills/${name}" = { inherit source; };
+            }) cfg.skills;
           };
       };
     };

@@ -110,7 +110,7 @@ The [`agents`](#agents) plugin [links](#files-in-your-repository) two things tha
   The agent starts each server when it needs it, so they are not processes of the `dev` tree.
   Stdio servers start in the development shell (`nix develop --command`),
   so they and the processes they start see its environment.
-- `.agents/skills/` holds the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`.
+- `.agents/skills/`, and `.claude/skills/` for Claude Code, hold the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`.
 
 This repository is also an [Agent Plugin](https://agent-plugins.org):
 in a project without nullkomma, its nk-adopt skill adds nullkomma,
@@ -330,7 +330,7 @@ Where that is impractical, `nk write-files --overwrite <file>...` replaces the n
 if Git has them committed; restore your own lines from `git diff` before you commit.
 
 **Links** are Git-ignored, read-only links into the Nix store, so they follow your Nix configuration:
-`.mcp.json`, `.vscode/*.json`, `.nvim.lua`, `.Rprofile`, `.agents/skills/*`,
+`.mcp.json`, `.vscode/*.json`, `.nvim.lua`, `.Rprofile`, `.agents/skills/*`, `.claude/skills/*`,
 Quarto brand, extensions and privacy page, and pkgdown assets.
 Entering the dev shell runs `link-files`, which links only paths that Git ignores and that hold nothing of yours,
 and removes the links nullkomma no longer declares.
@@ -438,7 +438,7 @@ agents operate the previews in [Playwright's](https://github.com/microsoft/playw
 
   # Agent Skill directories by name, each with a `SKILL.md` whose `name`
   # matches; plugins add here. The `agents` plugin links them as
-  # `.agents/skills/<name>`.
+  # `.agents/skills/<name>` and `.claude/skills/<name>`.
   # nullkomma.agents.skills = { };
 
   # MCP servers by name, each with a `type` (`stdio` with `command` and `args`,
