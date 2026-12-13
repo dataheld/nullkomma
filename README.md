@@ -158,10 +158,17 @@ After editing your Nix files, run `direnv reload`.
 ### Upgrading nullkomma
 
 Run `nk flake-update nullkomma`, then `direnv reload`; links follow on their own.
-Then either keep your [project files](#files-in-your-repository) and add the lines `nk project-files` lists,
-or regenerate them with `nk write-files --overwrite`, which also removes what older versions of nullkomma wrote there.
-Coding agents can follow the [`nk-upgrade` skill](#mcp-servers-and-skills): it does either,
-reviews nullkomma's commits and pull requests since your locked revision, and adapts your configuration to them.
+For your [project files](#files-in-your-repository), choose one of two ways:
+
+- **Keep** them, and add only the lines that `nk project-files` lists.
+- **Regenerate** them with `nk write-files --overwrite`,
+  then restore your own lines from `git diff`.
+  This also removes what older versions of nullkomma wrote there.
+
+Coding agents can follow the [`nk-upgrade` skill](#mcp-servers-and-skills).
+It asks you which way to upgrade, and does it.
+It also reviews nullkomma's commits and pull requests since your locked revision,
+and adapts your configuration to them.
 
 ## Configuring
 
