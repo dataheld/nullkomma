@@ -214,7 +214,7 @@
                 } fixture
               );
             in
-            enabled.nullkomma.links ? ".agents/skills/nullkomma-r-package-development";
+            enabled.nullkomma.links ? ".agents/skills/nk-r-package-development";
           expected = true;
         };
         testRRejectsInvalidPkgdownDestination = {
