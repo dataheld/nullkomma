@@ -6,7 +6,7 @@ Available recipes:
     all *args               # Format, build and run every check
     check *args             # Run the checks that `nix flake check` also runs
     flake-check *args       # Run every check sandboxed, on Git-tracked files, as CI does; args go to `nix flake check`
-    link-files *args        # Link nullkomma's files from the Nix store; entering the dev shell does this too
+    link-files *args        # Link nullkomma's files from the Nix store, as entering the dev shell does; --replace <path>... first moves files of yours there into Git's directory
     project-files *args     # Check that project files have the lines nullkomma requires
     treefmt *args           # Format and lint all files
     write-files *args       # Create missing project files; --overwrite <file>... replaces committed ones that lack lines, to reconcile with git diff
