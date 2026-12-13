@@ -24,7 +24,7 @@ Available recipes:
     flake-update *args         # Update flake inputs in flake.lock and dev/flake.lock, all or those named
 
     [r]
-    r-build-site *args         # Build the pkgdown website; --preview opens it in a browser
+    r-build-site *args         # Build the pkgdown website
     r-check *args              # Build the package and run R CMD check
     r-document *args           # Generate R manuals and NAMESPACE with roxygen2
     r-document-namespace *args # Generate NAMESPACE with roxygen2; --check fails if it was stale

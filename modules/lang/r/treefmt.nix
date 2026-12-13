@@ -19,7 +19,7 @@
             command = lib.getExe (
               pkgs.writeShellApplication {
                 name = "nullkomma-jarl";
-                # Jarl 0.5 cannot ignore config files, so refuse the project's and the user's.
+                # Jarl cannot ignore config files, so refuse the project's and the user's.
                 # shortcut: nested ones (e.g. R/jarl.toml) still apply; check every parent if that bites.
                 text = ''
                   for config in {.,"''${XDG_CONFIG_HOME:-$HOME/.config}/jarl","$HOME/Library/Application Support/jarl"}/{,.}jarl.toml; do

@@ -109,6 +109,10 @@
               });
           in
           {
+            nullkomma.agents.mcpServers.nixos = {
+              type = "stdio";
+              command = lib.getExe pkgs.mcp-nixos;
+            };
             nullkomma.editor.languageServers.nixd = {
               package = pkgs.nixd;
               command = [ "nixd" ];

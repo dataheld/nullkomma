@@ -344,7 +344,7 @@ Those marked under Default are enabled unless you opt out.
 | Plugin                                                                 | Default | `devShells`                                                                                                    | `formatter`                                | `checks`                                                  | `packages`         | `apps`                     | `taskRunners`                                                                                                                                  | `processTrees`                                                                                                                                | MCP                                           |
 | ---------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | ------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks) |                    |                            | `all`, `check`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `mcp`, `graph`                                         | `dev`: `treefmt`                                                                                                                              | `nullkomma`                                   |
-| [`nix`](#nix)                                                          | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                   |                                               |
+| [`nix`](#nix)                                                          | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                   | `nixos` ([mcp-nixos])                         |
 | [`markdown`][md]                                                       | ✅      | [`rumdl`]                                                                                                      | [`mdformat`], [`rumdl`]                    |                                                           |                    |                            |                                                                                                                                                |                                                                                                                                               |                                               |
 | [`json`][json]                                                         | ✅      | [JSON language server][jsonls]                                                                                 | [`jsonfmt`]                                |                                                           |                    |                            |                                                                                                                                                |                                                                                                                                               |                                               |
 | [`yaml`][yaml]                                                         | ✅      | [yaml-language-server]                                                                                         | [`yamlfmt`], [`yamllint`], [`actionlint`]  |                                                           |                    |                            |                                                                                                                                                |                                                                                                                                               |                                               |
@@ -556,8 +556,7 @@ With `brand.enable`, list the linked `_nullkomma-brand.yml` in `_quarto.yml`'s `
   # nullkomma.quarto.root = self.outPath;
 
   # Quarto, without R, Python or TeX; override to add execution engines.
-  # Default: `pkgs.quartoMinimal`, patched for Nixpkgs' Pandoc.
-  # perSystem.nullkomma.quarto.package = …;
+  # perSystem.nullkomma.quarto.package = pkgs.quartoMinimal;
 }
 ```
 
@@ -699,9 +698,8 @@ If loading fails, R still starts.
   # branding.
   # nullkomma.r.pkgdown.config = { };
 
-  # Build a pkgdown website with r-build-site (`--preview` opens it in a
-  # browser) and packages.site, both built by `all`, and serve it with live
-  # reload with r-preview-site.
+  # Build a pkgdown website with r-build-site and packages.site, both built by
+  # `all`, and serve it with live reload with r-preview-site.
   # nullkomma.r.pkgdown.enable = true;
 
   # Page at the site root rendering `nullkomma.privacy`, built by pkgdown
@@ -787,7 +785,7 @@ restarts them when `r-document-namespace` reruns or another file that R installs
 and reloads open pages once a new app process serves them.
 They run in [Shiny's developer mode](https://shiny.posit.co/r/reference/shiny/latest/devmode.html)
 and record a [reactlog](https://rstudio.github.io/reactlog/).
-With mcptools 1.0.1 or later, they register as sessions of the `r` MCP server.
+They register as sessions of the `r` MCP server.
 Test the app with [shinytest2](https://rstudio.github.io/shinytest2/articles/use-package.html) by passing the exported function, `shinytest2::AppDriver$new(app)`:
 with a pre-created app object or a wrapper defined in a test file, it runs the installed package instead of the working tree.
 For an app with arguments, create a function in the package namespace, e.g. `rlang::new_function(NULL, quote(run_app(x = 1)), asNamespace("mypkg"))`.
@@ -839,6 +837,7 @@ It is **not**:
 [languageserver]: https://github.com/REditorSupport/languageserver
 [later]: https://later.r-lib.org
 [mcp]: https://modelcontextprotocol.io
+[mcp-nixos]: https://github.com/utensils/mcp-nixos
 [mcptools]: https://posit-dev.github.io/mcptools/
 [md]: https://commonmark.org
 [nix-direnv]: https://github.com/nix-community/nix-direnv
