@@ -310,18 +310,16 @@
                 fi
                 cache="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch"
                 # Like Nix's indirect roots: a link to its working directory keeps a project's copies.
-                # A dangling one goes last, so an interrupted removal resumes on the next run.
                 for owner in "$cache"/*.owner; do
-                  if [[ -L "$owner" && ! -e "$owner" ]] && rm -rf "''${owner%.owner}"; then rm "$owner"; fi
+                  if [[ ! -e "$owner" ]] && rm -rf "''${owner%.owner}"; then rm -f "$owner"; fi
                 done
                 project="$cache/$(pwd | cksum | cut -d' ' -f1)"
                 scratch="$project/${name}"
-                mkdir -p "$cache"
+                mkdir -p "$scratch"
                 ln -sn "$PWD" "$project.owner" 2>/dev/null || true
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
-                mkdir -p "$scratch"
                 rsync --archive --delete --exclude=/.git ${
                   lib.escapeShellArgs (map (pattern: "--exclude=${pattern}") keep)
                 } ./ "$scratch/"

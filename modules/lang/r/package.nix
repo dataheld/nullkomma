@@ -124,27 +124,26 @@
                 })
             )
           ) lock.sources;
-          systemLibraries = lib.mapAttrs' (
-            name: libs:
-            let
-              attr = rlib.attrName name;
-            in
-            lib.nameValuePair attr (
-              (original attr).overrideAttrs (old: {
-                buildInputs = (old.buildInputs or [ ]) ++ libs;
+          changes =
+            lib.mapAttrs' (
+              name: libs:
+              lib.nameValuePair (rlib.attrName name) (old: {
+                buildInputs = old.buildInputs or [ ] ++ libs;
               })
-            )
-          ) pcfg.buildInputs;
-          # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop with its release.
-          chromote = (systemLibraries.chromote or (original "chromote")).overrideAttrs (old: {
-            patches =
-              old.patches or [ ] ++ lib.optional (old.version == "0.5.1") ../../../patches/chromote.patch;
-          });
-          overrides = sourceOverrides // systemLibraries // { inherit chromote; };
-          # A package before nullkomma's changes to it, with its R dependencies as in `final`.
-          original =
+            ) pcfg.buildInputs
+            // {
+              # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop with its release.
+              chromote = old: {
+                patches =
+                  old.patches or [ ] ++ lib.optional (old.version == "0.5.1") ../../../patches/chromote.patch;
+              };
+            };
+          # A changed package takes its R dependencies from `final`, as the lockfile's do.
+          change =
             attr:
-            sourceOverrides.${attr} or (base.override { overrides = removeAttrs overrides [ attr ]; }).${attr};
+            (sourceOverrides.${attr} or (base.override { overrides = removeAttrs overrides [ attr ]; }).${attr})
+            .overrideAttrs;
+          overrides = sourceOverrides // lib.mapAttrs change changes;
           final = base.override { inherit overrides; };
         in
         {
