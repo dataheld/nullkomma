@@ -164,7 +164,7 @@
               fi
               substituteInPlace ../inst/greeting.txt --replace-fail 'nullkomma greeting' 'edited greeting'
               await http://127.0.0.1:38381 'edited greeting'
-              await http://127.0.0.1:38382 'edited Shiny fixture'
+              awaiting "curl --noproxy '*' --fail --silent http://127.0.0.1:38382 > response.html && ! grep -qF ''${server@Q} response.html" "$pid"
               if grep -qi 'address already in use' server.log; then
                 cat server.log >&2
                 exit 1
