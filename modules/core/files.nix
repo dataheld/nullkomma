@@ -101,7 +101,7 @@
               bundle=${bundle}
             ''
             + builtins.readFile ./_links.sh
-            + "prune\n"
+            + "prune\nreplace\n"
             + lib.concatMapStrings (path: "link ${lib.escapeShellArg path}\n") (lib.attrNames links)
             + "finish\n"
           );
@@ -198,7 +198,7 @@
             cp -RL --update=none ${bundle}/. "$out" || true
           '';
           process-compose.dev.settings.processes = {
-            link-files = task "Link nullkomma's files from the Nix store; entering the dev shell does this too" link;
+            link-files = task "Link nullkomma's files from the Nix store, as entering the dev shell does; --replace <path>... first deletes files of yours there" link;
             write-files = task "Create missing project files; --overwrite <file>... replaces committed ones that lack lines, to reconcile with git diff" write;
             project-files = lib.mkIf (files != { }) (
               task "Check that project files have the lines nullkomma requires" check

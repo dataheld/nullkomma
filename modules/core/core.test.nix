@@ -930,8 +930,9 @@
                 printf '%s\n' '*.txt' /dir/ /stale/ /blocked /morph /shape .nullkomma/ > .git/info/exclude
                 printf mine > own.txt
                 printf mine > blocked
-                fails "own.txt, as the project has its own" ${at "old"}
-                grep -qF "blocked/inner, as blocked is not a real directory" "$TMPDIR/failure.log"
+                fails "nk link-files --replace blocked/inner own.txt" ${at "old"}
+                grep -qxF "  blocked/inner (blocked is not a directory)" "$TMPDIR/failure.log"
+                grep -qxF "  own.txt" "$TMPDIR/failure.log"
                 test "$(cat own.txt)" = mine
                 test "$(cat linked.txt)" = old
                 test -L dir/linked/sub/b.nix
@@ -941,17 +942,22 @@
                 previous=.nullkomma/gcroots/links
                 test "$(readlink $previous)/linked.txt" = "$(readlink linked.txt)"
                 grep -qxF -- "--add-root $previous --realise $(readlink $previous)" ../roots
-                rm own.txt blocked
-                ${at "old"} > out
+                fails Usage ${at "old"} --replace
+                fails "Not replaced: none.txt, as nullkomma links no file there" ${at "old"} --replace none.txt
+                ${at "old"} --replace own.txt blocked/inner > out
                 test "$(grep -c 'linked ' out)" = 2
+                grep -qxF "removed blocked" out
+                test "$(cat own.txt)" = old
+                test "$(cat blocked/inner)" = old
                 # Unchanged links stay as they are, so watchers such as `quarto preview` see no change.
                 touch -h -d @0 linked.txt
                 ${at "old"} > out
                 test "$(wc -l < out)" = 0
                 test "$(stat -c %Y linked.txt)" = 0
                 git add -f linked.txt
-                fails "linked.txt, as Git tracks it" ${at "old"}
-                git rm -q --cached linked.txt
+                fails "  linked.txt (Git tracks it)" ${at "old"}
+                ${at "old"} --replace linked.txt
+                test -z "$(git ls-files linked.txt)"
                 rm linked.txt
                 (${(perSystem fileVersions.old).nullkomma.devShell.shellHook})
                 test "$(cat linked.txt)" = old
@@ -982,8 +988,14 @@
                 test "$(readlink $previous)/linked.txt" = "$(readlink linked.txt)"
                 rm -r dir
                 ln -s ../outside dir
-                fails "as dir is not a real directory" ${at "new"}
+                fails "  dir/linked/a.nix (dir is not a directory)" ${at "new"}
                 test -z "$(ls ../outside)"
+                # Only the link is deleted, not what it points to.
+                touch ../outside/theirs
+                ${at "new"} --replace dir/linked/a.nix
+                test ! -L dir
+                test -L dir/linked/a.nix
+                test "$(ls ../outside)" = theirs
                 touch $out
               '';
             # nullkomma creates missing project files and checks the rest; it replaces one only on `--overwrite`.
