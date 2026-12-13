@@ -42,6 +42,8 @@ Links, such as `.vscode/settings.json`, follow the Nix configuration either way.
      which replaces every project file that Git has committed,
      and [merge each replaced file](#merging-a-replaced-file).
 1. Run `nk link-files` and report to the user any file it does not link.
+   Where files of the project's are in the way, ask the user before running
+   the `nk link-files --replace` command it prints, as that deletes them.
 1. Read nullkomma's new locked revision.
    Before adapting the project, review the history between the saved revisions,
    even if the upgrade reports nothing and the checks pass.

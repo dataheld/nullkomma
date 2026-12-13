@@ -343,6 +343,7 @@ if Git has them committed; restore your own lines from `git diff` before you com
 Quarto brand, extensions and privacy page, and pkgdown assets.
 Entering the dev shell runs `link-files`, which links only paths that Git ignores and that hold nothing of yours,
 and removes the links nullkomma no longer declares.
+`nk link-files --replace <path>...` deletes your files at those paths, and links nullkomma's instead.
 To own a file instead, set `perSystem.nullkomma.links.<path>.enable = false` and remove `/<path>` from `.gitignore`.
 
 ## Plugins
