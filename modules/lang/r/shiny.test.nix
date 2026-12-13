@@ -177,14 +177,15 @@
               answered() {
                 [ "$(jq -n '[inputs | select(has("id"))] | length' mcp.jsonl 2>/dev/null)" = "$1" ]
               }
-              # Keeps the server's input open until it answers the initialization and every call.
+              # Sends each request once the previous one is answered, as clients do:
+              # select_r_session answers before it has connected to the session.
               mcp() {
                 rm -f mcp.jsonl
-                {
-                  echo '{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}'
-                  printf '%s\n' "$@"
-                  awaiting "answered $(($# + 1))"
-                } | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} > mcp.jsonl
+                answers=0
+                for request in '{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}' "$@"; do
+                  printf '%s\n' "$request"
+                  awaiting "answered $((answers += 1))"
+                done | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} > mcp.jsonl
               }
               mcp "$(call 1 btw_tool_run_r '{"_intent":"check","code":"1 + 1"}')" \
                 "$(call 2 btw_tool_docs_help_page '{"_intent":"check","topic":"runApp","package_name":"shiny"}')"
