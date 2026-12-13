@@ -326,7 +326,8 @@ and each file has one author, your project or Nix.
 `.github/workflows/push.yml` and `.gitlab-ci.yml` from `write-files`, which creates the missing ones.
 The `project-files` check lists the lines nullkomma requires that a file lacks,
 for example after an upgrade; add them wherever they fit.
-Where that is impractical, `nk write-files --overwrite <file>...` replaces the named files with nullkomma's version,
+Where that is impractical, or to drop what older versions wrote,
+`nk write-files --overwrite [<file>...]` replaces the named files, or all of them, with nullkomma's version,
 if Git has them committed; restore your own lines from `git diff` before you commit.
 
 **Links** are Git-ignored, read-only links into the Nix store, so they follow your Nix configuration:

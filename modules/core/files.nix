@@ -78,6 +78,7 @@
           );
           links = lib.mapAttrs (_: f: f.source) (enabled config.nullkomma.links);
           files = enabled config.nullkomma.files;
+          paths = lib.escapeShellArgs (lib.attrNames files);
           # Links point into it at their own path, which marks them as nullkomma's.
           bundle = pkgs.linkFarm "nullkomma-links" links;
           script =
@@ -114,17 +115,16 @@
               [
                 pkgs.coreutils
                 pkgs.git
-                pkgs.gnugrep
               ]
               (
-                lacking
-                + ''
+                ''
                   status=0
                   overwrite=()
-                  if [ "''${1-}" = --overwrite ] && [ "$#" -gt 1 ]; then
+                  if [ "''${1-}" = --overwrite ]; then
                     overwrite=("''${@:2}")
+                    [ "$#" -gt 1 ] || overwrite=(${paths})
                   elif [ "$#" != 0 ]; then
-                    echo "Usage: write-files [--overwrite <file>...]; nk project-files lists the files that lack lines." >&2
+                    echo "Usage: write-files [--overwrite [<file>...]]; nk project-files lists the files that lack lines." >&2
                     exit 1
                   fi
                   among() {
@@ -135,7 +135,7 @@
                     return 1
                   }
                   for path in "''${overwrite[@]}"; do
-                    if ! among "$path" ${lib.escapeShellArgs (lib.attrNames files)}; then
+                    if ! among "$path" ${paths}; then
                       echo "Not overwritten: $path, as nullkomma requires no lines in it." >&2
                       status=1
                     fi
@@ -143,10 +143,6 @@
                   write() {
                     if [ -e "$1" ]; then
                       among "$1" "''${overwrite[@]}" || return 0
-                      if [ -z "$(lacking "$1" "$2")" ]; then
-                        echo "kept $1, which has every line nullkomma requires"
-                        return
-                      fi
                       # Git keeps what the project had, for reconciling with `git diff`.
                       if ! git ls-files --error-unmatch -- "$1" >/dev/null 2>&1 || ! git diff --quiet HEAD -- "$1" 2>/dev/null; then
                         echo "Not overwritten: $1, as Git could not restore it; commit it first." >&2
@@ -199,7 +195,7 @@
           '';
           process-compose.dev.settings.processes = {
             link-files = task "Link nullkomma's files from the Nix store; entering the dev shell does this too" link;
-            write-files = task "Create missing project files; --overwrite <file>... replaces committed ones that lack lines, to reconcile with git diff" write;
+            write-files = task "Create missing project files; --overwrite [<file>...] replaces committed ones, all by default, to reconcile with git diff" write;
             project-files = lib.mkIf (files != { }) (
               task "Check that project files have the lines nullkomma requires" check
             );
