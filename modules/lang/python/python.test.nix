@@ -40,7 +40,7 @@
       linted = harness.callFlakeWith {
         nullkomma.lint = {
           ruff.lint.ignore = [ "F401" ];
-          ty.rules.invalid-return-type = "ignore";
+          ty.rules.invalid-explicit-return = "ignore";
         };
       } fixture;
       customized = harness.callFlakeWith {
@@ -301,7 +301,7 @@
         printf '[rules]\ninvalid-assignment = "ignore"\n' | tee ty.toml > "$HOME/.config/ty/ty.toml"
         printf 'def broken() -> int:\n    return "wrong"\n\n\nvalue: int = "wrong"\n' > src/nk_example/broken.py
         fails "invalid-assignment" ${task linted "python-typecheck"}
-        if grep -qF invalid-return-type "$TMPDIR/failure.log"; then exit 1; fi
+        if grep -qF invalid-explicit-return "$TMPDIR/failure.log"; then exit 1; fi
         ${task linted "python-typecheck"} tests
         touch "$out"
       '';

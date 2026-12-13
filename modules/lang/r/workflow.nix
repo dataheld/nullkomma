@@ -56,7 +56,7 @@
         pkgdown.enable = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = "Build a pkgdown website with r-build-site (`--preview` opens it in a browser) and packages.site, both built by `all`, and serve it with live reload with r-preview-site.";
+          description = "Build a pkgdown website with r-build-site and packages.site, both built by `all`, and serve it with live reload with r-preview-site.";
         };
         pkgdown.privacy.page = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "[^/\n]+[.]html");
@@ -178,11 +178,6 @@
                 pkgs.pandoc
               ];
               text = ''
-                preview=FALSE
-                if [[ "''${1-}" == --preview ]]; then
-                  preview=TRUE
-                  shift
-                fi
                 R_USER_CACHE_DIR="$(mktemp -d)"
                 export R_USER_CACHE_DIR
                 trap 'rm -rf "$R_USER_CACHE_DIR"' EXIT
@@ -196,7 +191,7 @@
                   )
                 } "$R_USER_CACHE_DIR/R/pkgdown"
                 chmod -R u+w "$R_USER_CACHE_DIR"
-                r-contain Rscript --vanilla - "$preview" <<'RS'
+                r-contain Rscript --vanilla - <<'RS'
                 # Cached Sass paths make repeated Bootstrap copies overwrite read-only Nix assets.
                 options(sass.cache = FALSE)
                 # pkgdown looks up CRAN, Bioconductor and release dates online; offline, none exist.
@@ -212,7 +207,7 @@
                   body <- paste(readLines("${privacyBody}", encoding = "UTF-8"), collapse = "\n")
                   pkgdown::render_page(pkg, "title-body", list(pagetitle = ${builtins.toJSON privacy.title}, body = body), "${cfg.pkgdown.privacy.page}")
                 ''}
-                pkgdown::build_site(override = override, preview = identical(commandArgs(TRUE)[[1]], "TRUE"), new_process = FALSE)
+                pkgdown::build_site(override = override, new_process = FALSE)
                 if (nzchar(Sys.getenv("SOURCE_DATE_EPOCH"))) {
                   # pkgdown records wall-clock time even in otherwise reproducible builds.
                   metadata_path <- file.path(override$destination, "pkgdown.yml")
@@ -302,7 +297,7 @@
               })
               (lib.mkIf cfg.pkgdown.enable {
                 r-build-site = rInterrupted // {
-                  description = "Build the pkgdown website; --preview opens it in a browser";
+                  description = "Build the pkgdown website";
                   depends_on = after "r-document";
                   command = config.nullkomma.scratch {
                     name = "r-build-site";

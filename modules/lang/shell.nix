@@ -60,7 +60,11 @@
               ];
               treefmt.programs = {
                 shellcheck.enable = lib.mkDefault true;
-                shfmt.enable = lib.mkDefault true;
+                shfmt = {
+                  enable = lib.mkDefault true;
+                  indent_size = lib.mkDefault 2;
+                  simplify = lib.mkDefault true;
+                };
               };
               treefmt.settings.formatter = {
                 shellcheck = lib.mkIf config.treefmt.programs.shellcheck.enable {

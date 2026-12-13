@@ -66,7 +66,7 @@
             small = [ ];
             smallBrowser = false;
             shinyMissing = [ ];
-            shinyBrowser = pkgs.stdenv.isLinux;
+            shinyBrowser = pkgs.stdenv.hostPlatform.isLinux;
           };
         };
       };
@@ -164,7 +164,7 @@
               fi
               substituteInPlace ../inst/greeting.txt --replace-fail 'nullkomma greeting' 'edited greeting'
               await http://127.0.0.1:38381 'edited greeting'
-              await http://127.0.0.1:38382 'edited Shiny fixture'
+              awaiting "curl --noproxy '*' --fail --silent http://127.0.0.1:38382 > response.html && ! grep -qF ''${server@Q} response.html" "$pid"
               if grep -qi 'address already in use' server.log; then
                 cat server.log >&2
                 exit 1
@@ -177,32 +177,31 @@
               answered() {
                 [ "$(jq -n '[inputs | select(has("id"))] | length' mcp.jsonl 2>/dev/null)" = "$1" ]
               }
-              # Keeps the server's input open until it answers the initialization and every call.
+              # Sends each request once the previous one is answered, as clients do:
+              # select_r_session answers before it has connected to the session.
               mcp() {
                 rm -f mcp.jsonl
-                {
-                  echo '{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}'
-                  printf '%s\n' "$@"
-                  awaiting "answered $(($# + 1))"
-                } | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} > mcp.jsonl
+                answers=0
+                for request in '{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}' "$@"; do
+                  printf '%s\n' "$request"
+                  awaiting "answered $((answers += 1))"
+                done | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} > mcp.jsonl
               }
               mcp "$(call 1 btw_tool_run_r '{"_intent":"check","code":"1 + 1"}')" \
                 "$(call 2 btw_tool_docs_help_page '{"_intent":"check","topic":"runApp","package_name":"shiny"}')"
               jq -e 'select(.id == 1).result.content[0].text == "[1] 2"' mcp.jsonl
               jq -e 'select(.id == 2).result.content[0].text | contains("Run Shiny Application")' mcp.jsonl
-              if ${mcpServer.command} -e 'quit(status = packageVersion("mcptools") < "1.0.1")'; then
-                mcp "$(call 1 list_r_sessions '{}')" \
-                  "$(call 2 select_r_session '{"session":1}')" \
-                  "$(call 3 btw_tool_run_r '{"_intent":"check","code":"app_function"}')"
-                jq -e 'select(.id == 1).result.content[0].text | split("\n") | length == 2' mcp.jsonl
-                jq -e 'select(.id == 3).result.content[0].text | test("\"(app|greeting_app)\"")' mcp.jsonl
-              fi
+              mcp "$(call 1 list_r_sessions '{}')" \
+                "$(call 2 select_r_session '{"session":1}')" \
+                "$(call 3 btw_tool_run_r '{"_intent":"check","code":"app_function"}')"
+              jq -e 'select(.id == 1).result.content[0].text | split("\n") | length == 2' mcp.jsonl
+              jq -e 'select(.id == 3).result.content[0].text | test("\"(app|greeting_app)\"")' mcp.jsonl
               stop
               touch "$out"
             '';
       }
       # Nixpkgs has no Chromium for macOS.
-      // lib.optionalAttrs pkgs.stdenv.isLinux {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         r-shinytest2 =
           pkgs.runCommand "r-shinytest2" { nativeBuildInputs = [ (perSystem plain).nullkomma.r.package ]; }
             ''

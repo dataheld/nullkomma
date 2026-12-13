@@ -27,7 +27,7 @@
             type = "stdio";
             # nixpkgs' playwright-mcp fixes PLAYWRIGHT_BROWSERS_PATH, but its Chromium takes FONTCONFIG_FILE.
             command =
-              if pkgs.stdenv.isLinux then
+              if pkgs.stdenv.hostPlatform.isLinux then
                 "${pkgs.writeShellScript "playwright-mcp" ''
                   export FONTCONFIG_FILE=${config.nullkomma.fontconfig}
                   exec ${lib.getExe pkgs.playwright-mcp} "$@"

@@ -37,7 +37,7 @@
                     # drop once Nixpkgs catches up, see
                     # https://github.com/dataheld/nullkomma/issues/306.
                     package = lib.mkDefault (
-                      (pkgs.process-compose.override { buildGoModule = pkgs.buildGo127Module; }).overrideAttrs (old: {
+                      pkgs.process-compose.overrideAttrs (old: {
                         version = "1.124.0";
                         src = pkgs.fetchFromGitHub {
                           owner = "F1bonacc1";

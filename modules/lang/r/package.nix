@@ -22,7 +22,7 @@
             type = lib.types.nullOr lib.types.package;
             default =
               if
-                pkgs.stdenv.isLinux
+                pkgs.stdenv.hostPlatform.isLinux
                 && lib.elem "chromote" (map (p: p.package) (cfg.locked.packages or [ ]) ++ cfg.extraPackages)
               then
                 pkgs.writeShellApplication {
@@ -73,43 +73,6 @@
           '';
           pkgsR = inputs.nixpkgs-r.legacyPackages.${system};
           base = pkgsR.rPackages;
-          # shortcut: backports radian 0.7.1 and rchitect 0.5.2 to Nixpkgs 26.05; drop with 26.11 (#302).
-          python = pkgsR.python3Packages.overrideScope (
-            _: prev: {
-              rchitect =
-                if lib.versionAtLeast prev.rchitect.version "0.5.2" then
-                  prev.rchitect
-                else
-                  (prev.rchitect.override { R = pkgsR.R; }).overridePythonAttrs {
-                    version = "0.5.2";
-                    src = pkgsR.fetchFromGitHub {
-                      owner = "randy3k";
-                      repo = "rchitect";
-                      tag = "v0.5.2";
-                      hash = "sha256-/p77OoEJWc7aME7itWkwZAHJW7sNEB1iAUwvbCis//U=";
-                    };
-                  };
-            }
-          );
-          radian =
-            (pkgsR.radian.override {
-              R = pkgsR.R;
-              python3Packages = python;
-            }).overridePythonAttrs
-              (
-                old:
-                lib.optionalAttrs (lib.versionOlder old.version "0.7.1") {
-                  version = "0.7.1";
-                  src = pkgsR.fetchFromGitHub {
-                    owner = "randy3k";
-                    repo = "radian";
-                    tag = "v0.7.1";
-                    hash = "sha256-M7NyL0arkM9VNnOf65Dt3ITWCmiwmXWwLGXc0/Td+iw=";
-                  };
-                  # Its terminal tests time out on busy machines (#360); r-console tests nullkomma's wiring.
-                  doCheck = false;
-                }
-              );
 
           lock =
             if !builtins.pathExists (cfg.root + "/DESCRIPTION") then
@@ -188,11 +151,10 @@
           config.nullkomma.agents.mcpServers.r = {
             type = "stdio";
             command = lib.getExe' pcfg.package "Rscript";
-            # Before 1.0.1, mcptools let other local users' R sessions receive tool calls.
             args = [
               "--vanilla"
               "-e"
-              ''invisible(mcptools::mcp_server(btw::btw_tools(c("docs", "env", "run", "sessioninfo")), session_tools = packageVersion("mcptools") >= "1.0.1"))''
+              ''invisible(mcptools::mcp_server(btw::btw_tools(c("docs", "env", "run", "sessioninfo"))))''
             ];
           };
           config.nullkomma.r = {
@@ -216,7 +178,7 @@
               inherit (pkgsR.R) version;
               paths = [
                 pkgsR.R
-                radian
+                pkgsR.radian
               ];
               # R's setup hook resolves the same transitive libraries as rWrapper.
               buildInputs = [ pkgsR.R ] ++ pkgsR.rWrapper.recommendedPackages ++ map lookup pcfg.packages;
@@ -225,13 +187,13 @@
                 for bin in R Rscript radian; do
                   wrapProgram "$out/bin/$bin" --prefix R_LIBS_SITE : "$R_LIBS_SITE" ${
                     lib.escapeShellArgs (
-                      lib.optionals pkgs.stdenv.isLinux [
+                      lib.optionals pkgs.stdenv.hostPlatform.isLinux [
                         "--set"
                         "LOCALE_ARCHIVE"
                         "${pkgs.glibcLocales}/lib/locale/locale-archive"
                       ]
                       # mcptools locates its sockets with TMPDIR on macOS, which dev shells set per shell.
-                      ++ lib.optionals pkgs.stdenv.isDarwin [
+                      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
                         "--run"
                         ''export MCPTOOLS_SOCKET_DIR="''${MCPTOOLS_SOCKET_DIR:-$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)mcptools}"''
                       ]

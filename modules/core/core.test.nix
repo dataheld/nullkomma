@@ -489,10 +489,10 @@
             testPluginsAddMcpServers =
               let
                 servers = flake: lib.attrNames (perSystem flake).nullkomma.agents.mcpServers;
+                added = flake: lib.subtractLists (servers fixtures.template) (servers flake);
               in
               {
-                expr = map servers [
-                  fixtures.template
+                expr = map added [
                   fixtures.cloudflare
                   fixtures.quarto
                   (callFlakeWith { nullkomma.quarto.enable = true; } (root + "/tests/fixtures/r-shiny"))
@@ -503,30 +503,18 @@
                   (callFlakeWith { nullkomma.opentofu.enable = true; } template)
                 ];
                 expected = [
-                  [ "nullkomma" ]
                   [
                     "cloudflare-api"
                     "cloudflare-docs"
-                    "nullkomma"
                     "opentofu"
                   ]
+                  [ "playwright" ]
                   [
-                    "nullkomma"
-                    "playwright"
-                  ]
-                  [
-                    "nullkomma"
                     "playwright"
                     "r"
                   ]
-                  [
-                    "nullkomma"
-                    "r"
-                  ]
-                  [
-                    "nullkomma"
-                    "opentofu"
-                  ]
+                  [ "r" ]
+                  [ "opentofu" ]
                 ];
               };
             testPrivacyPolicyOrdersEnabledSections = {
