@@ -130,22 +130,22 @@
               attr = rlib.attrName name;
             in
             lib.nameValuePair attr (
-              (sourceOverrides.${attr} or base.${attr}).overrideAttrs (old: {
+              (original attr).overrideAttrs (old: {
                 buildInputs = (old.buildInputs or [ ]) ++ libs;
               })
             )
           ) pcfg.buildInputs;
-          overrides = sourceOverrides // systemLibraries;
           # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop with its release.
-          chromote = (base.override { inherit overrides; }).chromote.overrideAttrs (old: {
+          chromote = (systemLibraries.chromote or (original "chromote")).overrideAttrs (old: {
             patches =
               old.patches or [ ] ++ lib.optional (old.version == "0.5.1") ../../../patches/chromote.patch;
           });
-          final = base.override {
-            overrides = overrides // {
-              inherit chromote;
-            };
-          };
+          overrides = sourceOverrides // systemLibraries // { inherit chromote; };
+          # A package before nullkomma's changes to it, with its R dependencies as in `final`.
+          original =
+            attr:
+            sourceOverrides.${attr} or (base.override { overrides = removeAttrs overrides [ attr ]; }).${attr};
+          final = base.override { inherit overrides; };
         in
         {
           config.nullkomma.agents.mcpServers.r = {

@@ -343,19 +343,34 @@
             )).nullkomma.r.packages;
           expectedError.msg = "do not come from nixpkgs";
         };
-        # Patched packages keep the lockfile's dependencies.
-        testRPatchedChromoteKeepsLockedDependencies = {
+        # Packages nullkomma changes keep the lockfile's dependencies.
+        testRChangedPackagesKeepLockedDependencies = {
           expr =
             let
-              offNixpkgs = callFlakeWith { nullkomma.r.extraPackages = [ "chromote" ]; } (
-                root + "/tests/fixtures/r-off-nixpkgs"
-              );
-              chromote =
-                lib.findFirst (p: p.pname or null == "chromote") null
+              offNixpkgs = callFlakeWith {
+                nullkomma.r.extraPackages = [ "chromote" ];
+                perSystem.nullkomma.r.buildInputs.testthat = [ pkgs.hello ];
+              } (root + "/tests/fixtures/r-off-nixpkgs");
+              package =
+                name:
+                lib.findFirst (p: p.pname or null == name) null
                   (perSystem offNixpkgs).nullkomma.r.package.buildInputs;
+              withr =
+                name:
+                map (p: p.version) (
+                  lib.filter (p: p.pname or null == "withr") (package name).propagatedBuildInputs
+                );
             in
-            map (p: p.version) (lib.filter (p: p.pname or null == "withr") chromote.propagatedBuildInputs);
-          expected = [ "3.0.3.9000" ];
+            {
+              chromote = withr "chromote";
+              testthat = withr "testthat";
+              hello = lib.elem pkgs.hello (package "testthat").buildInputs;
+            };
+          expected = {
+            chromote = [ "3.0.3.9000" ];
+            testthat = [ "3.0.3.9000" ];
+            hello = true;
+          };
         };
       };
       checks = {
