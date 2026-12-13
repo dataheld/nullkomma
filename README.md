@@ -155,6 +155,21 @@ The template's `nixpkgs.follows = "nullkomma/nixpkgs"` uses nullkomma's tested N
 To use your own, declare `nixpkgs.url` and set `nullkomma.inputs.nixpkgs.follows = "nixpkgs"`.
 After editing your Nix files, run `direnv reload`.
 
+### Upgrading nullkomma
+
+Run `nk flake-update nullkomma`, then `direnv reload`; links follow on their own.
+For your [project files](#files-in-your-repository), choose one of two ways:
+
+- **Keep** them, and add only the lines that `nk project-files` lists.
+- **Regenerate** them with `nk write-files --overwrite`,
+  then restore your own lines from `git diff`.
+  This also removes what older versions of nullkomma wrote there.
+
+Coding agents can follow the [`nk-upgrade` skill](#mcp-servers-and-skills).
+It asks you which way to upgrade, and does it.
+It also reviews nullkomma's commits and pull requests since your locked revision,
+and adapts your configuration to them.
+
 ## Configuring
 
 `nullkomma.lib.mkFlake` is flake-parts' `mkFlake` with every plugin imported and the default ones enabled,
@@ -326,7 +341,8 @@ and each file has one author, your project or Nix.
 `.github/workflows/push.yml` and `.gitlab-ci.yml` from `write-files`, which creates the missing ones.
 The `project-files` check lists the lines nullkomma requires that a file lacks,
 for example after an upgrade; add them wherever they fit.
-Where that is impractical, `nk write-files --overwrite <file>...` replaces the named files with nullkomma's version,
+Where that is impractical, or to drop what older versions wrote,
+`nk write-files --overwrite [<file>...]` replaces the named files, or all of them, with nullkomma's version,
 if Git has them committed; restore your own lines from `git diff` before you commit.
 
 **Links** are Git-ignored, read-only links into the Nix store, so they follow your Nix configuration:

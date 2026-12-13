@@ -9,7 +9,7 @@ Available recipes:
     link-files *args        # Link nullkomma's files from the Nix store, as entering the dev shell does; --replace <path>... first deletes files of yours there
     project-files *args     # Check that project files have the lines nullkomma requires
     treefmt *args           # Format and lint all files
-    write-files *args       # Create missing project files; --overwrite <file>... replaces committed ones that lack lines, to reconcile with git diff
+    write-files *args       # Create missing project files; --overwrite [<file>...] replaces committed ones, all by default, to reconcile with git diff
     mcp                     # Serve the tasks as MCP tools over stdio, for agents
     graph *args             # Print the task dependency graph; args go to `process-compose graph` (default: -f mermaid)
 
