@@ -64,6 +64,23 @@ where it needs it, as `cloudflareSite` does with `cloudflare` and `opentofu`.
 Templates only select plugins and options.
 After changing what a plugin adds, use the update-integration-matrix skill.
 
+## Skills
+
+Ship a skill with the plugin it is about,
+so that a project gets only the skills for the plugins it enables.
+Name it `nk-<topic>`:
+consumers can tell it from their own skills,
+and their `AGENTS.md` points agents at `nk-*`.
+Skills for work on nullkomma itself come from the `dev` partition,
+so that they reach agents here, but not consumers.
+Don't commit a skill into `.agents/skills/` or `.claude/skills/`:
+each agent reads only its own folder, and nullkomma links every skill into each.
+
+`skills/nk-adopt` is the exception.
+It is for projects that do not use nullkomma yet, so no flake can deliver it;
+agents get it by installing this repository as an Agent Plugin,
+and that format requires `skills/` at the root.
+
 ## Tests
 
 A plugin's tests sit next to it in `*.test.nix`, using the `harness` from
@@ -107,5 +124,6 @@ Check your work locally, from fastest to strictest:
    `nk flake-check` runs all checks sandboxed, as CI does,
    and sees only files that Git tracks: `git add` new files first.
 
-Skills for nullkomma itself are in `.agents/skills/nk-*`;
+Skills for nullkomma itself are in `.agents/skills/nk-*`,
+and for Claude Code in `.claude/skills/nk-*`;
 if they are missing, run `nk link-files`.

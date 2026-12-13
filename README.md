@@ -110,7 +110,7 @@ The [`agents`](#agents) plugin [links](#files-in-your-repository) two things tha
   The agent starts each server when it needs it, so they are not processes of the `dev` tree.
   Stdio servers start in the development shell (`nix develop --command`),
   so they and the processes they start see its environment.
-- `.agents/skills/` holds the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`.
+- `.agents/skills/`, and `.claude/skills/` for Claude Code, hold the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`.
 
 This repository is also an [Agent Plugin](https://agent-plugins.org):
 in a project without nullkomma, its nk-adopt skill adds nullkomma,
@@ -154,6 +154,21 @@ Entering the dev shell links the rest once Git ignores them, and reports them as
 The template's `nixpkgs.follows = "nullkomma/nixpkgs"` uses nullkomma's tested Nixpkgs.
 To use your own, declare `nixpkgs.url` and set `nullkomma.inputs.nixpkgs.follows = "nixpkgs"`.
 After editing your Nix files, run `direnv reload`.
+
+### Upgrading nullkomma
+
+Run `nk flake-update nullkomma`, then `direnv reload`; links follow on their own.
+For your [project files](#files-in-your-repository), choose one of two ways:
+
+- **Keep** them, and add only the lines that `nk project-files` lists.
+- **Regenerate** them with `nk write-files --overwrite`,
+  then restore your own lines from `git diff`.
+  This also removes what older versions of nullkomma wrote there.
+
+Coding agents can follow the [`nk-upgrade` skill](#mcp-servers-and-skills).
+It asks you which way to upgrade, and does it.
+It also reviews nullkomma's commits and pull requests since your locked revision,
+and adapts your configuration to them.
 
 ## Configuring
 
@@ -326,14 +341,16 @@ and each file has one author, your project or Nix.
 `.github/workflows/push.yml` and `.gitlab-ci.yml` from `write-files`, which creates the missing ones.
 The `project-files` check lists the lines nullkomma requires that a file lacks,
 for example after an upgrade; add them wherever they fit.
-Where that is impractical, `nk write-files --overwrite <file>...` replaces the named files with nullkomma's version,
+Where that is impractical, or to drop what older versions wrote,
+`nk write-files --overwrite [<file>...]` replaces the named files, or all of them, with nullkomma's version,
 if Git has them committed; restore your own lines from `git diff` before you commit.
 
 **Links** are Git-ignored, read-only links into the Nix store, so they follow your Nix configuration:
-`.mcp.json`, `.vscode/*.json`, `.nvim.lua`, `.Rprofile`, `.agents/skills/*`,
+`.mcp.json`, `.vscode/*.json`, `.nvim.lua`, `.Rprofile`, `.agents/skills/*`, `.claude/skills/*`,
 Quarto brand, extensions and privacy page, and pkgdown assets.
 Entering the dev shell runs `link-files`, which links only paths that Git ignores and that hold nothing of yours,
 and removes the links nullkomma no longer declares.
+`nk link-files --replace <path>...` deletes your files at those paths, and links nullkomma's instead.
 To own a file instead, set `perSystem.nullkomma.links.<path>.enable = false` and remove `/<path>` from `.gitignore`.
 
 ## Plugins
@@ -437,7 +454,7 @@ agents operate the previews in [Playwright's](https://github.com/microsoft/playw
 
   # Agent Skill directories by name, each with a `SKILL.md` whose `name`
   # matches; plugins add here. The `agents` plugin links them as
-  # `.agents/skills/<name>`.
+  # `.agents/skills/<name>` and `.claude/skills/<name>`.
   # nullkomma.agents.skills = { };
 
   # MCP servers by name, each with a `type` (`stdio` with `command` and `args`,
@@ -572,7 +589,7 @@ Both need an existing private R2 bucket for Terraform state, and these variables
 env:
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   CLOUDFLARE_STATE_BUCKET: ${{ vars.CLOUDFLARE_STATE_BUCKET }}
-  # Account API token: Workers Scripts Edit
+  # Account API token: Workers Scripts Write, and Workers Routes Write on the zone
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   # R2 API token: Object Read & Write on the state bucket only
   CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}

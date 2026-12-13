@@ -18,6 +18,10 @@ result-*
 /privacy.qmd
 /.agents/skills/nk-audit-output
 /.agents/skills/nk-upgrade
+/.agents/skills/update-integration-matrix
+/.claude/skills/nk-audit-output
+/.claude/skills/nk-upgrade
+/.claude/skills/update-integration-matrix
 /_brand
 /_extensions/nkdocs
 /_extensions/nullkomma-brand
