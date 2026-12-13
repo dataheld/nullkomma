@@ -66,14 +66,20 @@ After changing what a plugin adds, use the update-integration-matrix skill.
 
 ## Skills
 
-A skill sits next to what adds it, in an `_agents/` or `_<plugin>/` folder.
-Plugins add theirs to `nullkomma.agents.skills`,
-which the `agents` plugin links as `.agents/skills/<name>` and `.claude/skills/<name>`;
-name them `nk-<topic>`, as consumers' `AGENTS.md` points agents at `nk-*`.
-Skills for developing nullkomma itself are added in the `dev` partition,
-as in [`modules/dev/dogfood.nix`](modules/dev/dogfood.nix).
-Only `skills/nk-adopt` sits elsewhere: it serves projects without nullkomma through `plugin.json`,
-and the Agent Plugins format requires `skills/` at the root.
+Ship a skill with the plugin it is about,
+so that a project gets only the skills for the plugins it enables.
+Name it `nk-<topic>`:
+consumers can tell it from their own skills,
+and their `AGENTS.md` points agents at `nk-*`.
+Skills for work on nullkomma itself come from the `dev` partition,
+so that they reach agents here, but not consumers.
+Don't commit a skill into `.agents/skills/` or `.claude/skills/`:
+each agent reads only its own folder, and nullkomma links every skill into each.
+
+`skills/nk-adopt` is the exception.
+It is for projects that do not use nullkomma yet, so no flake can deliver it;
+agents get it by installing this repository as an Agent Plugin,
+and that format requires `skills/` at the root.
 
 ## Tests
 
