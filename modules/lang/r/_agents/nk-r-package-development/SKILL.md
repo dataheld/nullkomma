@@ -1,5 +1,5 @@
 ---
-name: nullkomma-r-package-development
+name: nk-r-package-development
 description: Pitfalls when developing an R package with nullkomma; read before editing DESCRIPTION, NAMESPACE, man/, running R or taking screenshots of a Shiny app.
 ---
 
