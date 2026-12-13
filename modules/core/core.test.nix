@@ -790,6 +790,8 @@
               mkdir out
               echo v1 > out/copy
               touch -d @0 out/copy
+              tree() { find . -path ./out -prune -o -print | sort; }
+              tree > "$TMPDIR/tree"
               ${harness.watching isolated "isolated"}
               settled isolated 1
               # Its own writes stay in its copy; unchanged outputs are not rewritten.
@@ -815,6 +817,8 @@
               test ! -e out/slow
               kill "$server"
               wait "$server" || true
+              # Runs add nothing to the working directory but their outputs.
+              tree | diff "$TMPDIR/tree" -
               # Without watches, it runs in place.
               ${task isolated "isolated"}
               test -e side-effect

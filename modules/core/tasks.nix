@@ -317,7 +317,7 @@
                 project="$cache/$(pwd | cksum | cut -d' ' -f1)"
                 scratch="$project/${name}"
                 mkdir -p "$cache"
-                ln -s "$PWD" "$project.owner" 2>/dev/null || true
+                ln -sn "$PWD" "$project.owner" 2>/dev/null || true
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
