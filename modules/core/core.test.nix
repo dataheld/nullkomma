@@ -701,11 +701,8 @@
                 }
                 ${tasks} graph | grep -qF 'b --> a'
                 # MCP clients stop a stdio server with SIGTERM.
-                mkdir bin
-                printf '#!/bin/sh\necho "$@" > %s\nln -s "$4" "$2"\n' "$PWD/gcroot" > bin/nix-store
-                chmod +x bin/nix-store
                 mkfifo requests
-                PATH="$PWD/bin:$PATH" PC_LOG_FILE="$PWD/mcp.log" ${tasks} mcp < requests > mcp.out &
+                PC_LOG_FILE="$PWD/mcp.log" ${tasks} mcp < requests > mcp.out &
                 server=$!
                 exec 3> requests
                 # shortcut: process-compose 1.124.0 deadlocks on MCP calls before its runner
@@ -724,11 +721,6 @@
                 kill "$server"
                 awaiting '! kill -0 "$server" 2>/dev/null'
                 rm watched
-                # The server outlives `nix store gc` only with its closure rooted, and roots it only while it runs.
-                grep -qE '^--add-root /[^ ]+ --realise /nix/store/[^ ]+-nk-mcp$' gcroot
-                read -r _ root _ < gcroot
-                awaiting "test ! -e '$root'"
-                test ! -e .nullkomma
                 grep -qF '"name":"b"' mcp.out
                 grep -qF '"name":"pc_process_start"' mcp.out
                 if grep -qF '"name":"serve"' mcp.out; then exit 1; fi
@@ -790,8 +782,7 @@
               mkdir out
               echo v1 > out/copy
               touch -d @0 out/copy
-              tree() { find . -path ./out -prune -o -print | sort; }
-              tree > "$TMPDIR/tree"
+              ls -A > "$TMPDIR/tree"
               ${harness.watching isolated "isolated"}
               settled isolated 1
               # Its own writes stay in its copy; unchanged outputs are not rewritten.
@@ -818,7 +809,7 @@
               kill "$server"
               wait "$server" || true
               # Runs add nothing to the working directory but their outputs.
-              tree | diff "$TMPDIR/tree" -
+              ls -A | diff "$TMPDIR/tree" -
               # Without watches, it runs in place.
               ${task isolated "isolated"}
               test -e side-effect

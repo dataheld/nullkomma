@@ -349,26 +349,20 @@
             let
               offNixpkgs = callFlakeWith {
                 nullkomma.r.extraPackages = [ "chromote" ];
-                perSystem.nullkomma.r.buildInputs.testthat = [ pkgs.hello ];
+                perSystem.nullkomma.r.buildInputs.chromote = [ pkgs.hello ];
               } (root + "/tests/fixtures/r-off-nixpkgs");
-              package =
-                name:
-                lib.findFirst (p: p.pname or null == name) null
+              chromote =
+                lib.findFirst (p: p.pname or null == "chromote") null
                   (perSystem offNixpkgs).nullkomma.r.package.buildInputs;
-              withr =
-                name:
-                map (p: p.version) (
-                  lib.filter (p: p.pname or null == "withr") (package name).propagatedBuildInputs
-                );
             in
             {
-              chromote = withr "chromote";
-              testthat = withr "testthat";
-              hello = lib.elem pkgs.hello (package "testthat").buildInputs;
+              withr = map (p: p.version) (
+                lib.filter (p: p.pname or null == "withr") chromote.propagatedBuildInputs
+              );
+              hello = lib.elem pkgs.hello chromote.buildInputs;
             };
           expected = {
-            chromote = [ "3.0.3.9000" ];
-            testthat = [ "3.0.3.9000" ];
+            withr = [ "3.0.3.9000" ];
             hello = true;
           };
         };

@@ -124,20 +124,16 @@
                 })
             )
           ) lock.sources;
-          changes =
-            lib.mapAttrs' (
-              name: libs:
-              lib.nameValuePair (rlib.attrName name) (old: {
-                buildInputs = old.buildInputs or [ ] ++ libs;
-              })
-            ) pcfg.buildInputs
-            // {
+          changes = lib.mapAttrs' (
+            name: libs:
+            lib.nameValuePair (rlib.attrName name) (old: {
+              buildInputs = old.buildInputs or [ ] ++ libs;
               # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop with its release.
-              chromote = old: {
-                patches =
-                  old.patches or [ ] ++ lib.optional (old.version == "0.5.1") ../../../patches/chromote.patch;
-              };
-            };
+              patches =
+                old.patches or [ ]
+                ++ lib.optional (name == "chromote" && old.version == "0.5.1") ../../../patches/chromote.patch;
+            })
+          ) ({ chromote = [ ]; } // pcfg.buildInputs);
           # A changed package takes its R dependencies from `final`, as the lockfile's do.
           change =
             attr:

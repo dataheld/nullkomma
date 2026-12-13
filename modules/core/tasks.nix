@@ -141,18 +141,14 @@
                 ++ files
               );
             };
-          # Agents keep the server for a whole session, across `nix store gc`, rooted only while it runs.
+          # Agents keep the server for a whole session: it holds this script open, so `nix store gc` keeps its closure.
           # process-compose ignores the end of its stdin, where MCP clients that quit or crash leave it (#330):
           # relay stdin, and stop process-compose at its end or on a signal.
           mcpServer = serve "nk-mcp" [ mcp ] ''
-            run="$(mktemp -d)"
-            trap 'rm -r "$run"' EXIT
-            if command -v nix-store >/dev/null; then
-              nix-store --add-root "$run/root" --realise "$(dirname "$(dirname "$0")")" >/dev/null
-            fi
             exec 3<&0
-            fifo="$run/stdin"
+            fifo="$(mktemp -d)/stdin"
             mkfifo "$fifo"
+            trap 'rm -r "$(dirname "$fifo")"' EXIT
             PC_NO_SERVER=1 process-compose up -t=false < "$fifo" &
             server=$!
             cat <&3 > "$fifo" &
@@ -309,14 +305,12 @@
                   exec ${lib.getExe command} "$@"
                 fi
                 cache="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch"
-                # Like Nix's indirect roots: a link to its working directory keeps a project's copies.
                 for owner in "$cache"/*.owner; do
                   if [[ ! -e "$owner" ]] && rm -rf "''${owner%.owner}"; then rm -f "$owner"; fi
                 done
-                project="$cache/$(pwd | cksum | cut -d' ' -f1)"
-                scratch="$project/${name}"
+                scratch="$cache/$(pwd | cksum | cut -d' ' -f1)/${name}"
                 mkdir -p "$scratch"
-                ln -sn "$PWD" "$project.owner" 2>/dev/null || true
+                ln -sn "$PWD" "''${scratch%/*}.owner" 2>/dev/null || true
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
