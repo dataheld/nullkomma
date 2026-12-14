@@ -83,7 +83,7 @@
           cyclomatic_complexity.max-complexity = 2;
           undesirable_function.functions = {
             sapply = "Project reason; use vapply().";
-            stopifnot = null;
+            setwd = null;
           };
         };
       } fixture;
@@ -738,7 +738,7 @@
         # A project overrides, and drops, single settings.
         r-jarl-settings = check "r-jarl-settings" ''
           ${treefmt jarlSettings}
-          printf 'stopifnot(TRUE)\n' > R/lint.R
+          printf 'setwd(tempdir())\n' > R/lint.R
           format R/lint.R
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R
           rejects 'Project reason; use vapply().' R/lint.R
