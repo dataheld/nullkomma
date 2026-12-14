@@ -61,10 +61,9 @@
               hash = "sha256-E4I+TOloHcU6y9/tQFjgJAHYYe1BMRvmllGjUKNrVm4=";
             };
             cargoHash = "sha256-zZ1+7adutiJHmlQmud4KxCC0KzH3xAvO6DO/dgfke9w=";
-            # shortcut: Jarl's tests fail on Darwin;
-            # restore once its Nixpkgs build passes, see
-            # https://github.com/dataheld/nullkomma/issues/305.
-            doCheck = !pkgs.stdenv.hostPlatform.isDarwin;
+            # Jarl's CI tested this commit, and its tests compile Jarl a second time on every machine.
+            # With pkgs.jarl, they fail on Darwin; see https://github.com/dataheld/nullkomma/issues/305.
+            doCheck = false;
           };
         in
         {
