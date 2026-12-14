@@ -124,18 +124,23 @@
                 })
             )
           ) lock.sources;
-          systemLibraries = lib.mapAttrs' (
+          changes = lib.mapAttrs' (
             name: libs:
-            let
-              attr = rlib.attrName name;
-            in
-            lib.nameValuePair attr (
-              (sourceOverrides.${attr} or base.${attr}).overrideAttrs (old: {
-                buildInputs = (old.buildInputs or [ ]) ++ libs;
-              })
-            )
-          ) pcfg.buildInputs;
-          final = base.override { overrides = sourceOverrides // systemLibraries; };
+            lib.nameValuePair (rlib.attrName name) (old: {
+              buildInputs = old.buildInputs or [ ] ++ libs;
+              # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop once nixpkgs has chromote 0.6.0.
+              patches =
+                old.patches or [ ]
+                ++ lib.optional (name == "chromote" && old.version == "0.5.1") ../../../patches/chromote.patch;
+            })
+          ) ({ chromote = [ ]; } // pcfg.buildInputs);
+          # A changed package takes its R dependencies from `final`, as the lockfile's do.
+          change =
+            attr:
+            (sourceOverrides.${attr} or (base.override { overrides = removeAttrs overrides [ attr ]; }).${attr})
+            .overrideAttrs;
+          overrides = sourceOverrides // lib.mapAttrs change changes;
+          final = base.override { inherit overrides; };
         in
         {
           config.nullkomma.agents.mcpServers.r = {

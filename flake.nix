@@ -46,6 +46,10 @@
       url = "github:nix-community/nixpkgs-terraform-providers-bin";
       flake = false;
     };
+    posit-skills = {
+      url = "github:posit-dev/skills";
+      flake = false;
+    };
   };
 
   # Dendritic: every file under ./modules is a flake-parts module.

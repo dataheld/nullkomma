@@ -213,19 +213,46 @@
             ignore = true;
           };
         };
-        testRPackageDevelopmentSkill = {
-          expr =
-            let
-              enabled = perSystem (
-                callFlakeWith {
-                  imports = [ nullkomma.flakeModules.default ];
-                  nullkomma.r.enable = true;
-                } fixture
+        testRAgentSkills =
+          let
+            skills =
+              r:
+              lib.filter (lib.hasPrefix ".agents/skills/") (
+                lib.attrNames (perSystem (callFlakeWith { nullkomma.r = r; } fixture)).nullkomma.links
               );
-            in
-            enabled.nullkomma.links ? ".agents/skills/nk-r-package-development";
-          expected = true;
-        };
+            added = r: lib.subtractLists (skills { enable = lib.mkForce false; }) (skills r);
+            linked = map (name: ".agents/skills/${name}");
+          in
+          {
+            expr = {
+              default = added { };
+              notForCran = added {
+                cranBound = false;
+                testthat.enable = false;
+              };
+            };
+            expected = {
+              default = linked [
+                "nk-r-design"
+                "nk-r-package-development"
+                "r-cli"
+                "r-cran-extrachecks"
+                "r-cran-status"
+                "r-lifecycle"
+                "r-mirai"
+                "r-testthat"
+                "r-tidyverse-style"
+              ];
+              notForCran = linked [
+                "nk-r-design"
+                "nk-r-package-development"
+                "r-cli"
+                "r-lifecycle"
+                "r-mirai"
+                "r-tidyverse-style"
+              ];
+            };
+          };
         testRRejectsInvalidPkgdownDestination = {
           expr =
             (callFlakeWith {
@@ -351,6 +378,29 @@
               } (root + "/tests/fixtures/r-off-nixpkgs")
             )).nullkomma.r.packages;
           expectedError.msg = "do not come from nixpkgs";
+        };
+        # Packages nullkomma changes keep the lockfile's dependencies.
+        testRChangedPackagesKeepLockedDependencies = {
+          expr =
+            let
+              offNixpkgs = callFlakeWith {
+                nullkomma.r.extraPackages = [ "chromote" ];
+                perSystem.nullkomma.r.buildInputs.chromote = [ pkgs.hello ];
+              } (root + "/tests/fixtures/r-off-nixpkgs");
+              chromote =
+                lib.findFirst (p: p.pname or null == "chromote") null
+                  (perSystem offNixpkgs).nullkomma.r.package.buildInputs;
+            in
+            {
+              withr = map (p: p.version) (
+                lib.filter (p: p.pname or null == "withr") chromote.propagatedBuildInputs
+              );
+              hello = lib.elem pkgs.hello chromote.buildInputs;
+            };
+          expected = {
+            withr = [ "3.0.3.9000" ];
+            hello = true;
+          };
         };
       };
       checks = {
