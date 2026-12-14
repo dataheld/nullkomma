@@ -304,16 +304,15 @@
                 if [[ -v PC_NO_WATCH ]]; then
                   exec ${lib.getExe command} "$@"
                 fi
-                cache="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch"
-                for owner in "$cache"/*.owner; do
+                scratch="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch/$(pwd | cksum | cut -d' ' -f1)/${name}"
+                for owner in "''${scratch%/*/*}"/*.owner; do
                   if [[ ! -e "$owner" ]] && rm -rf "''${owner%.owner}"; then rm -f "$owner"; fi
                 done
-                scratch="$cache/$(pwd | cksum | cut -d' ' -f1)/${name}"
-                mkdir -p "$scratch"
-                ln -sn "$PWD" "''${scratch%/*}.owner" 2>/dev/null || true
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
+                mkdir -p "$scratch"
+                ln -sn "$PWD" "''${scratch%/*}.owner" 2>/dev/null || true
                 rsync --archive --delete --exclude=/.git ${
                   lib.escapeShellArgs (map (pattern: "--exclude=${pattern}") keep)
                 } ./ "$scratch/"
