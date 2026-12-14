@@ -28,11 +28,12 @@ Links, such as `.vscode/settings.json`, follow the Nix configuration either way.
    Follow the root input's reference, including any `follows` paths,
    rather than assuming its lock node is named `nullkomma`.
    Both GitHub and FlakeHub locks can provide `locked.rev`.
-1. Run `nk update` to update every flake input, then every other lockfile,
-   or `nk flake-update nullkomma` to update only nullkomma.
-   Either updates `flake.lock` and `dev/flake.lock`.
-   Do not treat a failed update as a completed upgrade.
+1. Run `nk flake-update`, or `nk flake-update nullkomma` to update only nullkomma.
+   It updates `flake.lock` and `dev/flake.lock`.
+   Do not treat a failed input update as a completed upgrade.
 1. Reload the dev shell (`direnv reload`) so later commands use the new version.
+   If you updated every input, run `nk update-locks`,
+   which updates the other lockfiles, such as `uv.lock`, against them.
 1. Update the project files.
    Stage nothing else until a replaced `.gitignore` has the project's lines back.
    If `.envrc` changed, the user must run `direnv allow` again.

@@ -1076,17 +1076,15 @@
               }
               touch $out
             '';
-            update-tasks =
+            flake-update-task =
               let
                 nix = pkgs.writeShellScriptBin "nix" ''
                   printf '%s\n' "$*" >> "$NULLKOMMA_TEST_LOG"
                   case "$*" in
                     "flake update --flake . fail") exit 7 ;;
-                    "flake update --flake ./dev") [[ ! -e fail ]] || exit 7 ;;
                   esac
                 '';
                 update = task fixtures.template "flake-update";
-                updateAll = task fixtures.template "update";
                 lock =
                   inputs:
                   builtins.toJSON {
@@ -1095,7 +1093,7 @@
                     version = 7;
                   };
               in
-              pkgs.runCommandLocal "nullkomma-update-tasks" { nativeBuildInputs = [ nix ]; } ''
+              pkgs.runCommandLocal "nullkomma-flake-update-task" { nativeBuildInputs = [ nix ]; } ''
                 mkdir -p project/dev
                 cd project
                 ${lib.getExe pkgs.git} init -q
@@ -1128,16 +1126,6 @@
                 called 'flake update --flake . fail'
 
                 ${update}
-                called 'flake update --flake .' 'flake update --flake ./dev'
-
-                ${updateAll}
-                called 'flake update --flake .' 'flake update --flake ./dev' 'run .#taskRunners.${pkgs.stdenv.hostPlatform.system}.default -- update-locks'
-
-                touch fail
-                if ${updateAll}; then
-                  echo "Lockfiles were updated after a failed input update" >&2
-                  exit 1
-                fi
                 called 'flake update --flake .' 'flake update --flake ./dev'
                 touch $out
               '';
