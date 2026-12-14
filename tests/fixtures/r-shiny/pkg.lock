@@ -37,6 +37,11 @@
       "ref": "chromote",
       "package": "chromote",
       "type": "standard"
+    },
+    {
+      "ref": "withr",
+      "package": "withr",
+      "type": "standard"
     }
   ]
 }

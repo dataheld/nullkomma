@@ -22,7 +22,7 @@ test_that("Chromium renders text with the configured font", {
     height = 100,
     screenshot_args = FALSE
   )
-  on.exit(driver$stop(), add = TRUE)
+  withr::defer(driver$stop())
 
   rendering <- driver$get_js(
     "

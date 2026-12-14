@@ -10,7 +10,8 @@ Imports:
     shiny
 Suggests:
     shinytest2,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
 Config/testthat/edition: 3
 Config/Needs/development: pkgload
 Config/roxygen2/version: 8.1.1
