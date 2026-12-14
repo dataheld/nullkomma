@@ -38,8 +38,6 @@
         in
         { config, ... }:
         {
-          # Linters may read linked files, so the sandboxed check sees them, as the dev shell does.
-          treefmt.projectRoot = lib.mkDefault config.nullkomma.src;
           # Also what jscpd and watchers skip.
           treefmt.settings.excludes =
             generatedPaths
