@@ -8,7 +8,9 @@ description: How to design, validate and document R functions in a nullkomma pro
 Follow the [tidy design principles](https://design.tidyverse.org).
 These points decide what they leave open.
 
-Never add a dependency to follow this skill.
+Never add a dependency to follow this skill,
+except withr for temporary global state and cleanup:
+it imports only base R, and jarl asks for it.
 Use checkmate, cli, dplyr, purrr and rlang
 only where `DESCRIPTION` already lists them in `Imports`;
 otherwise use the fallback named after "else".

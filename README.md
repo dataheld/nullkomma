@@ -220,19 +220,18 @@ Nix's default schemas then list `processTrees`, `taskRunners` and `tests` as unk
 ### Linting
 
 Configure linters in Nix, not in config files.
-Native config files are ignored (Jarl, which can't ignore them, fails instead);
+Native config files are ignored (Jarl fails on them instead);
 suppression comments such as `# shellcheck disable=SC2086` still work.
 Your settings override plugins' `lib.mkDefault` values, and lists concatenate.
-typos, rumdl (`markdown`), actionlint, gitleaks, jscpd, Ruff and ty take their settings
+typos, rumdl (`markdown`), actionlint, gitleaks, jscpd, Ruff, ty and Jarl take their settings
 from `nullkomma.lint.<tool>`; the others from treefmt-nix:
 
-| Linter        | Nix configuration                                   | Settings                                       |
-| ------------- | --------------------------------------------------- | ---------------------------------------------- |
-| yamllint      | `perSystem.treefmt.programs.yamllint.settings`      | yamllint's YAML config                         |
-| ShellCheck    | `perSystem.treefmt.programs.shellcheck`             | treefmt-nix options, e.g. `severity`           |
-| deadnix       | `perSystem.treefmt.programs.deadnix`                | treefmt-nix switches, e.g. `no-lambda-arg`     |
-| nixf-diagnose | `perSystem.treefmt.programs.nixf-diagnose`          | treefmt-nix options, e.g. `ignore`             |
-| Jarl          | `perSystem.treefmt.settings.formatter.jarl.options` | CLI arguments, e.g. `[ "--ignore=any_is_na" ]` |
+| Linter        | Nix configuration                              | Settings                                   |
+| ------------- | ---------------------------------------------- | ------------------------------------------ |
+| yamllint      | `perSystem.treefmt.programs.yamllint.settings` | yamllint's YAML config                     |
+| ShellCheck    | `perSystem.treefmt.programs.shellcheck`        | treefmt-nix options, e.g. `severity`       |
+| deadnix       | `perSystem.treefmt.programs.deadnix`           | treefmt-nix switches, e.g. `no-lambda-arg` |
+| nixf-diagnose | `perSystem.treefmt.programs.nixf-diagnose`     | treefmt-nix options, e.g. `ignore`         |
 
 `perSystem.treefmt.settings.excludes` skips files for every tool, jscpd included;
 see [treefmt-nix's options](https://flake.parts/options/treefmt-nix.html).
@@ -699,9 +698,10 @@ If loading fails, R still starts.
   # <url>`.
   # nullkomma.r.hashes = { };
 
-  # Lint and auto-fix R code with jarl. Configure its CLI switches through
-  # perSystem.treefmt.settings.formatter.jarl.options; native config files are
-  # unsupported.
+  # Lint and auto-fix R code with jarl. Configure it through
+  # `nullkomma.lint.jarl` and its CLI switches through
+  # perSystem.treefmt.settings.formatter.jarl.options; the project's own
+  # jarl.toml and .jarl.toml are refused.
   # nullkomma.r.jarl.enable = true;
 
   # Directory linked as pkgdown/assets and copied by pkgdown to the website root

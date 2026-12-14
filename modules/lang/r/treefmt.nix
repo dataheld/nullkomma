@@ -3,15 +3,69 @@
     { config, lib, ... }:
     let
       cfg = config.nullkomma.r;
+      inherit (config.nullkomma.lint) jarl;
+      # Jarl takes `extend-functions` as a list of tables of messages by function name.
+      settings = lib.recursiveUpdate jarl {
+        lint.undesirable_function.extend-functions = [
+          (lib.filterAttrs (_: message: message != null) jarl.lint.undesirable_function.extend-functions)
+        ];
+      };
     in
     {
       options.nullkomma.r.jarl.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Lint and auto-fix R code with jarl. Configure its CLI switches through perSystem.treefmt.settings.formatter.jarl.options; native config files are unsupported.";
+        description = "Lint and auto-fix R code with jarl. Configure it through `nullkomma.lint.jarl` and its CLI switches through perSystem.treefmt.settings.formatter.jarl.options; the project's own jarl.toml and .jarl.toml are refused.";
+      };
+      config.nullkomma.lint.jarl.lint = lib.mkIf (cfg.enable && cfg.jarl.enable) {
+        extend-select = [ "cyclomatic_complexity" ];
+        cyclomatic_complexity.max-complexity = lib.mkDefault 10;
+        # Added to Jarl's own (browser) from lintr 3.4.0's `all_undesirable_functions`.
+        # Fixes add no dependency except withr, which imports only base R and,
+        # unlike on.exit(), keeps earlier handlers and runs them last in, first out.
+        undesirable_function.extend-functions = lib.mapAttrs (_: lib.mkDefault) {
+          debug = "Pauses execution whenever the function runs; remove it after debugging.";
+          debugcall = "Pauses execution whenever the function runs; remove it after debugging.";
+          debugonce = "Pauses execution the next time the function runs; remove it after debugging.";
+          undebug = "Only undoes debug(); remove both after debugging.";
+          trace = "Inserts debugging code into a function; remove it after debugging.";
+          untrace = "Only undoes trace(); remove both after debugging.";
+          attach = "Puts names on the search path, where they mask others by load order; use `pkg::name` or with().";
+          detach = "Changes the search path for all later code; remove it together with attach().";
+          ".libPaths" = "Changes where all later code finds packages; use withr::local_libpaths().";
+          options = "Changes session options for all later code; use withr::local_options().";
+          par = "Changes graphics parameters for all later plots; use withr::local_par().";
+          setwd = "Changes the working directory for all later code; use withr::local_dir().";
+          sink = "Redirects output for all later code; use withr::local_output_sink().";
+          "Sys.setenv" = "Changes environment variables for all later code; use withr::local_envvar().";
+          "Sys.unsetenv" = "Changes environment variables for all later code; use withr::local_envvar().";
+          "Sys.setlocale" = "Changes the locale for all later code; use withr::local_locale().";
+          "on.exit" =
+            "Replaces earlier exit handlers unless `add = TRUE`, and runs them first in, first out; use withr::defer().";
+          mapply = "Returns a type that depends on its input; use Map(), purrr::map2() or purrr::pmap().";
+          sapply = "Returns a type that depends on its input; use vapply() or purrr::map_*().";
+        };
       };
       config.perSystem = lib.mkIf cfg.enable (
         { config, pkgs, ... }:
+        let
+          file = (pkgs.formats.toml { }).generate "jarl.toml" settings;
+          # shortcut: Jarl 0.7.1 lacks --config, and no release has it yet;
+          # use pkgs.jarl once Nixpkgs ships one, see https://github.com/dataheld/nullkomma/issues/439.
+          package = pkgs.jarl.overrideAttrs {
+            src = pkgs.fetchFromGitHub {
+              owner = "etiennebacher";
+              repo = "jarl";
+              # Merge of etiennebacher/jarl#804, which adds --config; it still reports 0.7.1.
+              rev = "c69512473bf140fcc3aa021a35bbe09b1c91ec4f";
+              hash = "sha256-E4I+TOloHcU6y9/tQFjgJAHYYe1BMRvmllGjUKNrVm4=";
+            };
+            cargoHash = "sha256-zZ1+7adutiJHmlQmud4KxCC0KzH3xAvO6DO/dgfke9w=";
+            # Jarl's CI tested this commit, and its tests compile Jarl a second time on every machine.
+            # With pkgs.jarl, they fail on Darwin; see https://github.com/dataheld/nullkomma/issues/305.
+            doCheck = false;
+          };
+        in
         {
           treefmt.programs.air.enable = lib.mkDefault true;
           nullkomma.devShell.packages = lib.optional config.treefmt.programs.air.enable config.treefmt.programs.air.package;
@@ -19,26 +73,16 @@
             command = lib.getExe (
               pkgs.writeShellApplication {
                 name = "nullkomma-jarl";
-                # Jarl cannot ignore config files, so refuse the project's and the user's.
-                # shortcut: nested ones (e.g. R/jarl.toml) still apply; check every parent if that bites.
+                # --config hides the project's own files from Jarl, so they are refused.
+                # shortcut: only at the root; check every parent if nested ones (e.g. R/jarl.toml) bite.
                 text = ''
-                  for config in {.,"''${XDG_CONFIG_HOME:-$HOME/.config}/jarl","$HOME/Library/Application Support/jarl"}/{,.}jarl.toml; do
-                    if [[ -f "$config" ]]; then
-                      echo "nullkomma: $config is unsupported; configure Jarl in treefmt.settings.formatter.jarl.options" >&2
+                  for name in jarl.toml .jarl.toml; do
+                    if [[ -f $name ]]; then
+                      echo "nullkomma: $name is unsupported; configure Jarl in nullkomma.lint.jarl" >&2
                       exit 1
                     fi
                   done
-                  exec ${
-                    lib.getExe (
-                      # shortcut: Jarl's tests fail on Darwin;
-                      # restore once its Nixpkgs build passes, see
-                      # https://github.com/dataheld/nullkomma/issues/305.
-                      if pkgs.stdenv.hostPlatform.isDarwin then
-                        pkgs.jarl.overrideAttrs { doCheck = false; }
-                      else
-                        pkgs.jarl
-                    )
-                  } "$@"
+                  exec ${lib.getExe package} "$@" --config ${file}
                 '';
               }
             );
