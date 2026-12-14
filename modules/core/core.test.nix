@@ -1076,15 +1076,17 @@
               }
               touch $out
             '';
-            flake-update-task =
+            update-tasks =
               let
                 nix = pkgs.writeShellScriptBin "nix" ''
                   printf '%s\n' "$*" >> "$NULLKOMMA_TEST_LOG"
                   case "$*" in
                     "flake update --flake . fail") exit 7 ;;
+                    "flake update --flake ./dev") [[ ! -e fail ]] || exit 7 ;;
                   esac
                 '';
                 update = task fixtures.template "flake-update";
+                updateAll = task fixtures.template "update";
                 lock =
                   inputs:
                   builtins.toJSON {
@@ -1093,7 +1095,7 @@
                     version = 7;
                   };
               in
-              pkgs.runCommandLocal "nullkomma-flake-update-task" { nativeBuildInputs = [ nix ]; } ''
+              pkgs.runCommandLocal "nullkomma-update-tasks" { nativeBuildInputs = [ nix ]; } ''
                 mkdir -p project/dev
                 cd project
                 ${lib.getExe pkgs.git} init -q
@@ -1127,34 +1129,16 @@
 
                 ${update}
                 called 'flake update --flake .' 'flake update --flake ./dev'
-                touch $out
-              '';
-            update-task =
-              let
-                nix = pkgs.writeShellScriptBin "nix" ''
-                  printf '%s\n' "$*" >> "$NULLKOMMA_TEST_LOG"
-                  [[ "$*" != "flake update --flake ." || ! -e fail ]] || exit 7
-                '';
-                update = task fixtures.template "update";
-              in
-              pkgs.runCommandLocal "nullkomma-update-task" { nativeBuildInputs = [ nix ]; } ''
-                mkdir project
-                cd project
-                ${lib.getExe pkgs.git} init -q
-                export NULLKOMMA_TEST_LOG="$PWD/calls"
-                called() {
-                  printf '%s\n' "$@" | cmp calls -
-                  : > calls
-                }
-                ${update}
-                called 'flake update --flake .' 'run .#taskRunners.${pkgs.stdenv.hostPlatform.system}.default -- update-locks'
+
+                ${updateAll}
+                called 'flake update --flake .' 'flake update --flake ./dev' 'run .#taskRunners.${pkgs.stdenv.hostPlatform.system}.default -- update-locks'
 
                 touch fail
-                if ${update}; then
+                if ${updateAll}; then
                   echo "Lockfiles were updated after a failed input update" >&2
                   exit 1
                 fi
-                called 'flake update --flake .'
+                called 'flake update --flake .' 'flake update --flake ./dev'
                 touch $out
               '';
             # Links stay out of `git status`, beside the project's own skills.
