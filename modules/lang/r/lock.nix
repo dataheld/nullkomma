@@ -59,11 +59,14 @@
             program = lib.getExe lock;
             meta.description = description;
           };
-          process-compose.dev.settings.processes.r-lock = {
-            namespace = "r";
-            inherit description;
-            command = lock;
-            disabled = true;
+          process-compose.dev.settings.processes = {
+            r-lock = {
+              namespace = "r";
+              inherit description;
+              command = lock;
+              disabled = true;
+            };
+            update-locks.depends_on.r-lock.condition = "process_completed_successfully";
           };
         }
       );

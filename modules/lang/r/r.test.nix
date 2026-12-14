@@ -204,6 +204,11 @@
             ignore = true;
           };
         };
+        testRUpdateLocks = {
+          expr = lib.attrNames (perSystem fixtures.r)
+            .process-compose.dev.settings.processes.update-locks.depends_on;
+          expected = [ "r-lock" ];
+        };
         testRPackageDevelopmentSkill = {
           expr =
             let

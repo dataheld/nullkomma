@@ -176,6 +176,7 @@
                 };
               };
               all.depends_on.flake-checker.condition = "process_completed_successfully";
+              update.depends_on.flake-update.condition = "process_completed_successfully";
               nix-unit = lib.mkIf (unit.tests != { }) {
                 namespace = "nix";
                 description = "Run the nix-unit tests";
