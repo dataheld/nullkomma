@@ -87,16 +87,17 @@ The usual `nix` commands use them.
 Tasks reuse the same processes, but run on the uncommitted working tree, for speed;
 builds and checks run sandboxed, on the files Git tracks (`git add` new files first).
 
-| Command                               | Output              | In the working tree                   | Fed by                                     |
-| ------------------------------------- | ------------------- | ------------------------------------- | ------------------------------------------ |
-| `nix develop`, or [direnv]            | `devShells.default` |                                       | `perSystem.nullkomma.devShell.*`           |
-| `nix fmt`                             | `formatter`         | `nk treefmt`                          | `perSystem.treefmt.programs.*`             |
-| `nix flake check`                     | `checks`            | `nk check`                            | `check.depends_on.*` in the `dev` tree     |
-| `nix build .#site`                    | `packages.site`     | `nk quarto-render`, `nk r-build-site` | `perSystem.packages.site`                  |
-| `nix run .#<app>`                     | `apps`              |                                       | `perSystem.apps.*`                         |
-| `nix run .#processTrees.<system>.dev` | `processTrees`      | `process-compose up`                  | `perSystem.process-compose.dev.settings.*` |
-|                                       | `taskRunners`       | `nk`                                  | processes with a `description`             |
-| `nix flake update`                    | (`flake.lock`)      | `nk flake-update`                     |                                            |
+| Command                               | Output              | In the working tree                   | Fed by                                        |
+| ------------------------------------- | ------------------- | ------------------------------------- | --------------------------------------------- |
+| `nix develop`, or [direnv]            | `devShells.default` |                                       | `perSystem.nullkomma.devShell.*`              |
+| `nix fmt`                             | `formatter`         | `nk treefmt`                          | `perSystem.treefmt.programs.*`                |
+| `nix flake check`                     | `checks`            | `nk check`                            | `check.depends_on.*` in the `dev` tree        |
+| `nix build .#site`                    | `packages.site`     | `nk quarto-render`, `nk r-build-site` | `perSystem.packages.site`                     |
+| `nix run .#<app>`                     | `apps`              |                                       | `perSystem.apps.*`                            |
+| `nix run .#processTrees.<system>.dev` | `processTrees`      | `process-compose up`                  | `perSystem.process-compose.dev.settings.*`    |
+|                                       | `taskRunners`       | `nk`                                  | processes with a `description`                |
+| `nix flake update`                    | (`flake.lock`)      | `nk flake-update`                     |                                               |
+|                                       | (other lockfiles)   | `nk update`                           | `update-locks.depends_on.*` in the `dev` tree |
 
 ### MCP servers and skills
 
@@ -157,7 +158,8 @@ After editing your Nix files, run `direnv reload`.
 
 ### Upgrading nullkomma
 
-Run `nk flake-update nullkomma`, then `direnv reload`; links follow on their own.
+Run `nk flake-update nullkomma`, or `nk update` to also update every other input and lockfile,
+then `direnv reload`; links follow on their own.
 For your [project files](#files-in-your-repository), choose one of two ways:
 
 - **Keep** them, and add only the lines that `nk project-files` lists.
@@ -262,6 +264,8 @@ perSystem = { config, pkgs, ... }: {
 ```
 
 Tasks that `nix flake check` can't run, e.g. because they need network, join `all` instead: `all.depends_on.<name>`.
+Tasks that update a lockfile join `update-locks`:
+`nk update` runs them after it updates flake inputs, from the updated flake.
 Use process-compose's own settings, such as
 [`watch`](https://f1bonacc1.github.io/process-compose/launcher/#watching-files) (`cascade = true` also reruns dependents),
 `readiness_probe` and `availability`;
@@ -360,7 +364,7 @@ Those marked under Default are enabled unless you opt out.
 
 | Plugin                                                                 | Default | `devShells`                                                                                                    | `formatter`                                | `checks`                                                  | `packages`         | `apps`                     | `taskRunners`                                                                                                                                  | `processTrees`                                                                                                                                | MCP                                           |
 | ---------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | ------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks) |                    |                            | `all`, `check`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `mcp`, `graph`                                         | `dev`: `treefmt`                                                                                                                              | `nullkomma`                                   |
+| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks) |                    |                            | `all`, `check`, `flake-check`, `update`, `update-locks`, `treefmt`, `write-files`, `link-files`, `project-files`, `mcp`, `graph`               | `dev`: `treefmt`                                                                                                                              | `nullkomma`                                   |
 | [`nix`](#nix)                                                          | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                   | `nixos` ([mcp-nixos])                         |
 | [`markdown`][md]                                                       | ✅      | [`rumdl`]                                                                                                      | [`mdformat`], [`rumdl`]                    |                                                           |                    |                            |                                                                                                                                                |                                                                                                                                               |                                               |
 | [`json`][json]                                                         | ✅      | [JSON language server][jsonls]                                                                                 | [`jsonfmt`]                                |                                                           |                    |                            |                                                                                                                                                |                                                                                                                                               |                                               |
@@ -778,7 +782,8 @@ If loading fails, R still starts.
 
 Declare dependencies in `DESCRIPTION`, including `Config/Needs/*` fields;
 [pak] locks them in `pkg.lock`.
-After changing them or updating Nix, run `nk r-lock` and commit both files.
+After changing them, run `nk r-lock` and commit both files.
+`nk update` runs it after it updates Nix.
 Nix takes package names from `pkg.lock`, but versions and builds from the `nixpkgs-r` input.
 The development environment holds exactly these packages, the tools in the table above,
 and `extraPackages`.
