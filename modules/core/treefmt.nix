@@ -30,6 +30,7 @@
             jscpd = "Jscpd JSON settings; `ignore` extends treefmt's exclusions, `threshold` defaults to zero.";
             ruff = "Ruff TOML settings, shared by its treefmt check and formatter; `target-version` defaults to the lower bound of `requires-python`.";
             ty = "ty TOML settings, shared by type checking and its language server; `environment.python-version` defaults to the lower bound of `requires-python`.";
+            jarl = "Jarl TOML settings; `lint.undesirable_function.functions` is an attribute set of messages by function name, where `null` drops a function.";
           };
       config.perSystem =
         let
@@ -37,6 +38,8 @@
         in
         { config, ... }:
         {
+          # Linters may read linked files, so the sandboxed check sees them, as the dev shell does.
+          treefmt.projectRoot = lib.mkDefault config.nullkomma.src;
           # Also what jscpd and watchers skip.
           treefmt.settings.excludes =
             generatedPaths
