@@ -62,6 +62,22 @@
         "url": "https://flakehub.com/f/NixOS/nixpkgs/0.2611.%2A"
       }
     },
+    "posit-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796668428,
+        "narHash": "sha256-LbQjVCPGMLG1DYLgB3TT+LuZDZmpQxNDmjIsbuMunCc=",
+        "owner": "posit-dev",
+        "repo": "skills",
+        "rev": "da510d6b5fe0a0a93190426f13cc1342a5451a1a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "posit-dev",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "process-compose-flake": {
       "locked": {
         "lastModified": 1791992503,
@@ -131,6 +147,7 @@
         "nixpkgs-r": [
           "nixpkgs"
         ],
+        "posit-skills": "posit-skills",
         "process-compose-flake": "process-compose-flake",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
