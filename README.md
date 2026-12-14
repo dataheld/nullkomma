@@ -110,7 +110,8 @@ The [`agents`](#agents) plugin [links](#files-in-your-repository) two things tha
   The agent starts each server when it needs it, so they are not processes of the `dev` tree.
   Stdio servers start in the development shell (`nix develop --command`),
   so they and the processes they start see its environment.
-- `.agents/skills/`, and `.claude/skills/` for Claude Code, hold the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`.
+- `.agents/skills/`, and `.claude/skills/` for Claude Code, hold the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`,
+  and, with R, [Posit's R skills](https://github.com/posit-dev/skills/tree/main/r-lib) that fit nullkomma's workflow.
 
 This repository is also an [Agent Plugin](https://agent-plugins.org):
 in a project without nullkomma, its nk-adopt skill adds nullkomma,
