@@ -48,7 +48,7 @@
             `scratch { name, command, outputs ? [ ], keep ? [ ] }` wraps the command of a watched
             process that runs project code, so its own writes cannot restart it.
             With watching on, it runs in a private copy of its working directory,
-            kept for inspection until its next run, and copies back only `outputs` whose content changed;
+            kept for inspection until its next run or until that directory is gone, and copies back only `outputs` whose content changed;
             `keep`, rsync patterns such as build caches, persist in the copy between runs.
             With watching off, as in `nk` and builds, it runs in place.
           '';
@@ -141,14 +141,10 @@
                 ++ files
               );
             };
-          # Agents keep the server for a whole session, across `nix store gc`.
+          # Agents keep the server for a whole session: it holds this script open, so `nix store gc` keeps its closure.
           # process-compose ignores the end of its stdin, where MCP clients that quit or crash leave it (#330):
           # relay stdin, and stop process-compose at its end or on a signal.
           mcpServer = serve "nk-mcp" [ mcp ] ''
-            if command -v nix-store >/dev/null; then
-              mkdir -p .nullkomma/gcroots
-              nix-store --add-root .nullkomma/gcroots/nk-mcp --realise "$(dirname "$(dirname "$0")")" >/dev/null
-            fi
             exec 3<&0
             fifo="$(mktemp -d)/stdin"
             mkfifo "$fifo"
@@ -309,10 +305,14 @@
                   exec ${lib.getExe command} "$@"
                 fi
                 scratch="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch/$(pwd | cksum | cut -d' ' -f1)/${name}"
+                for owner in "''${scratch%/*/*}"/*.owner; do
+                  if [[ ! -e "$owner" ]] && rm -rf "''${owner%.owner}"; then rm -f "$owner"; fi
+                done
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
                 mkdir -p "$scratch"
+                ln -sn "$PWD" "''${scratch%/*}.owner" 2>/dev/null || true
                 rsync --archive --delete --exclude=/.git ${
                   lib.escapeShellArgs (map (pattern: "--exclude=${pattern}") keep)
                 } ./ "$scratch/"

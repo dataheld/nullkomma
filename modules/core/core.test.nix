@@ -707,11 +707,8 @@
                 }
                 ${tasks} graph | grep -qF 'b --> a'
                 # MCP clients stop a stdio server with SIGTERM.
-                mkdir bin
-                printf '#!/bin/sh\necho "$@" > %s\n' "$PWD/gcroot" > bin/nix-store
-                chmod +x bin/nix-store
                 mkfifo requests
-                PATH="$PWD/bin:$PATH" PC_LOG_FILE="$PWD/mcp.log" ${tasks} mcp < requests > mcp.out &
+                PC_LOG_FILE="$PWD/mcp.log" ${tasks} mcp < requests > mcp.out &
                 server=$!
                 exec 3> requests
                 # shortcut: process-compose 1.124.0 deadlocks on MCP calls before its runner
@@ -730,8 +727,6 @@
                 kill "$server"
                 awaiting '! kill -0 "$server" 2>/dev/null'
                 rm watched
-                # The server outlives `nix store gc` only with its closure rooted.
-                grep -qE '^--add-root \.nullkomma/gcroots/nk-mcp --realise /nix/store/[^ ]+-nk-mcp$' gcroot
                 grep -qF '"name":"b"' mcp.out
                 grep -qF '"name":"pc_process_start"' mcp.out
                 if grep -qF '"name":"serve"' mcp.out; then exit 1; fi
@@ -786,10 +781,14 @@
             scratch = pkgs.runCommand "nullkomma-scratch" { } ''
               ${harness.project template}
               export KEPT="$TMPDIR/kept" XDG_CACHE_HOME="$TMPDIR/cache"
+              stale="$XDG_CACHE_HOME/nullkomma/scratch/stale"
+              mkdir -p "$stale/isolated"
+              ln -s "$TMPDIR/removed" "$stale.owner"
               echo v1 > input
               mkdir out
               echo v1 > out/copy
               touch -d @0 out/copy
+              ls -A > "$TMPDIR/tree"
               ${harness.watching isolated "isolated"}
               settled isolated 1
               # Its own writes stay in its copy; unchanged outputs are not rewritten.
@@ -798,6 +797,10 @@
               copy="$(sed -n 's/.*Running in scratch copy //p' "$TMPDIR/up.log" | head -n 1)"
               [[ "$copy" == "$XDG_CACHE_HOME"/nullkomma/scratch/* ]]
               test -e "$copy/side-effect"
+              # Each copy records its working directory; copies of directories that no longer exist go.
+              test "''${copy%/*}.owner" -ef .
+              test ! -e "$stale"
+              test ! -L "$stale.owner"
               # An edit reruns it, and its changed output once more.
               echo v2 > input
               settled isolated 3
@@ -812,6 +815,8 @@
               test ! -e out/slow
               kill "$server"
               wait "$server" || true
+              # Runs add nothing to the working directory but their outputs.
+              ls -A | diff "$TMPDIR/tree" -
               # Without watches, it runs in place.
               ${task isolated "isolated"}
               test -e side-effect
