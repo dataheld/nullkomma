@@ -128,7 +128,7 @@
             name: libs:
             lib.nameValuePair (rlib.attrName name) (old: {
               buildInputs = old.buildInputs or [ ] ++ libs;
-              # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop with its release.
+              # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop once nixpkgs has chromote 0.6.0.
               patches =
                 old.patches or [ ]
                 ++ lib.optional (name == "chromote" && old.version == "0.5.1") ../../../patches/chromote.patch;
