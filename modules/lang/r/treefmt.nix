@@ -4,10 +4,10 @@
     let
       cfg = config.nullkomma.r;
       inherit (config.nullkomma.lint) jarl;
-      # Jarl takes `functions` as a list of tables of messages by function name.
+      # Jarl takes `extend-functions` as a list of tables of messages by function name.
       settings = lib.recursiveUpdate jarl {
-        lint.undesirable_function.functions = [
-          (lib.filterAttrs (_: message: message != null) jarl.lint.undesirable_function.functions)
+        lint.undesirable_function.extend-functions = [
+          (lib.filterAttrs (_: message: message != null) jarl.lint.undesirable_function.extend-functions)
         ];
       };
     in
@@ -20,9 +20,9 @@
       config.nullkomma.lint.jarl.lint = lib.mkIf (cfg.enable && cfg.jarl.enable) {
         extend-select = [ "cyclomatic_complexity" ];
         cyclomatic_complexity.max-complexity = lib.mkDefault 10;
-        # Seeded from lintr 3.4.0's `all_undesirable_functions`; each message names a fix that needs no new dependency.
-        undesirable_function.functions = lib.mapAttrs (_: lib.mkDefault) {
-          browser = "Pauses execution for interactive debugging; remove it.";
+        # Added to Jarl's own (browser) from lintr 3.4.0's `all_undesirable_functions`;
+        # each message names a fix that needs no new dependency.
+        undesirable_function.extend-functions = lib.mapAttrs (_: lib.mkDefault) {
           debug = "Pauses execution whenever the function runs; remove it after debugging.";
           debugcall = "Pauses execution whenever the function runs; remove it after debugging.";
           debugonce = "Pauses execution the next time the function runs; remove it after debugging.";
