@@ -30,14 +30,6 @@ Pick the fix by what the code branches on:
   else `usethis::use_standalone("r-lib/rlang", "purrr")`;
   else `vapply()` or `Map()`.
 
-## Choose the toolkit
-
-Neither vctrs nor rlang is a general functional programming toolkit:
-
-- vctrs only to define vector classes,
-  or for size- and type-stable primitives in packages;
-- rlang for tidy eval, `arg_match()` and conditions.
-
 ## Validate and signal
 
 - Validate arguments with checkmate: `assert_*()`,
@@ -53,11 +45,8 @@ Neither vctrs nor rlang is a general functional programming toolkit:
   (`@param`, `@returns`, `@family`, `@seealso`, `@examples`) over prose.
 - Keep `@description` and `@details` terse, or omit them:
   roxygen2 copies the title into `\description`.
-
-## Keep families consistent
-
-Similar functions take the same argument names in the same order.
-Share their docs with `@inheritParams`, `@inherit`, `@inheritDotParams`
-and `@family`; see
-[reusing documentation](https://roxygen2.r-lib.org/articles/reuse.html)
-and [cross-references](https://roxygen2.r-lib.org/articles/index-crossref.html).
+- Give similar functions the same argument names in the same order,
+  and share their docs with `@inheritParams`, `@inherit`, `@inheritDotParams`
+  and `@family`; see
+  [reusing documentation](https://roxygen2.r-lib.org/articles/reuse.html)
+  and [cross-references](https://roxygen2.r-lib.org/articles/index-crossref.html).
