@@ -713,13 +713,14 @@
         '';
         r-formatting = check "r-formatting" ''
           ${treefmt fixtures.r}
-          ${task fixtures.r "link-files"}
           printf 'x <- any(is.na(y))\n' > R/lint.R
           format R/lint.R
           grep -qx 'x <- anyNA(y)' R/lint.R
-          printf '[lint]\nignore = ["any_is_na"]\n' > jarl.toml
-          rejects 'configure Jarl in' R/lint.R
-          rm jarl.toml
+          for name in jarl.toml .jarl.toml; do
+            printf '[lint]\nignore = ["any_is_na"]\n' > $name
+            rejects 'configure Jarl in' R/lint.R
+            rm $name
+          done
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R
           rejects 'purrr::map_*()' R/lint.R
           cat > R/lint.R <<'RS'
@@ -728,8 +729,7 @@
           }
           RS
           rejects 'complexity of 11, above the maximum of 10' R/lint.R
-          rm R/lint.R .jarl.toml
-          rejects 'nk link-files' R/hello.R
+          rm R/lint.R
           # `fnd` (funder) is an Authors@R role, not a typo.
           printf 'Config/nullkomma/test: fnd teh\n' >> DESCRIPTION
           format --formatters typos DESCRIPTION
@@ -738,7 +738,6 @@
         # A project overrides, and drops, single settings.
         r-jarl-settings = check "r-jarl-settings" ''
           ${treefmt jarlSettings}
-          ${task jarlSettings "link-files"}
           printf 'stopifnot(TRUE)\n' > R/lint.R
           format R/lint.R
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R

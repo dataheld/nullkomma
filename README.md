@@ -219,7 +219,7 @@ Nix's default schemas then list `processTrees`, `taskRunners` and `tests` as unk
 ### Linting
 
 Configure linters in Nix, not in config files.
-Native config files are ignored (Jarl, which can't ignore them, fails instead);
+Native config files are ignored (Jarl fails on them instead);
 suppression comments such as `# shellcheck disable=SC2086` still work.
 Your settings override plugins' `lib.mkDefault` values, and lists concatenate.
 typos, rumdl (`markdown`), actionlint, gitleaks, jscpd, Ruff, ty and Jarl take their settings
@@ -345,7 +345,7 @@ Where that is impractical, or to drop what older versions wrote,
 if Git has them committed; restore your own lines from `git diff` before you commit.
 
 **Links** are Git-ignored, read-only links into the Nix store, so they follow your Nix configuration:
-`.mcp.json`, `.vscode/*.json`, `.nvim.lua`, `.Rprofile`, `.jarl.toml`, `.agents/skills/*`, `.claude/skills/*`,
+`.mcp.json`, `.vscode/*.json`, `.nvim.lua`, `.Rprofile`, `.agents/skills/*`, `.claude/skills/*`,
 Quarto brand, extensions and privacy page, and pkgdown assets.
 Entering the dev shell runs `link-files`, which links only paths that Git ignores and that hold nothing of yours,
 and removes the links nullkomma no longer declares.
@@ -645,7 +645,6 @@ Enable it, then run `nix run .#r-lock`: the development shell needs the `pkg.loc
 Interactive R sessions started in the package directory load it with `pkgload::load_all()`,
 after running `~/.Rprofile`, from a [linked](#files-in-your-repository) `.Rprofile`.
 If loading fails, R still starts.
-Jarl reads `nullkomma.lint.jarl` from a linked `.jarl.toml`.
 
 ```nix
 {
@@ -701,7 +700,7 @@ Jarl reads `nullkomma.lint.jarl` from a linked `.jarl.toml`.
   # Lint and auto-fix R code with jarl. Configure it through
   # `nullkomma.lint.jarl` and its CLI switches through
   # perSystem.treefmt.settings.formatter.jarl.options; the project's own
-  # jarl.toml is refused.
+  # jarl.toml and .jarl.toml are refused.
   # nullkomma.r.jarl.enable = true;
 
   # Directory linked as pkgdown/assets and copied by pkgdown to the website root

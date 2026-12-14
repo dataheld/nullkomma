@@ -15,7 +15,7 @@
       options.nullkomma.r.jarl.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Lint and auto-fix R code with jarl. Configure it through `nullkomma.lint.jarl` and its CLI switches through perSystem.treefmt.settings.formatter.jarl.options; the project's own jarl.toml is refused.";
+        description = "Lint and auto-fix R code with jarl. Configure it through `nullkomma.lint.jarl` and its CLI switches through perSystem.treefmt.settings.formatter.jarl.options; the project's own jarl.toml and .jarl.toml are refused.";
       };
       config.nullkomma.lint.jarl.lint = lib.mkIf (cfg.enable && cfg.jarl.enable) {
         extend-select = [ "cyclomatic_complexity" ];
@@ -51,41 +51,40 @@
         { config, pkgs, ... }:
         let
           file = (pkgs.formats.toml { }).generate "jarl.toml" settings;
+          # shortcut: Jarl 0.7.1 lacks --config, and no release has it yet;
+          # use pkgs.jarl once Nixpkgs ships one, see https://github.com/dataheld/nullkomma/issues/439.
+          package = pkgs.jarl.overrideAttrs {
+            src = pkgs.fetchFromGitHub {
+              owner = "etiennebacher";
+              repo = "jarl";
+              # Merge of etiennebacher/jarl#804, which adds --config; it still reports 0.7.1.
+              rev = "c69512473bf140fcc3aa021a35bbe09b1c91ec4f";
+              hash = "sha256-E4I+TOloHcU6y9/tQFjgJAHYYe1BMRvmllGjUKNrVm4=";
+            };
+            cargoHash = "sha256-zZ1+7adutiJHmlQmud4KxCC0KzH3xAvO6DO/dgfke9w=";
+            # shortcut: Jarl's tests fail on Darwin;
+            # restore once its Nixpkgs build passes, see
+            # https://github.com/dataheld/nullkomma/issues/305.
+            doCheck = !pkgs.stdenv.hostPlatform.isDarwin;
+          };
         in
         {
           treefmt.programs.air.enable = lib.mkDefault true;
           nullkomma.devShell.packages = lib.optional config.treefmt.programs.air.enable config.treefmt.programs.air.package;
-          # shortcut: Jarl 0.7.1 reads settings only from the files it finds;
-          # pass them with --config instead, see https://github.com/dataheld/nullkomma/issues/439.
-          nullkomma.links.".jarl.toml".source = lib.mkIf cfg.jarl.enable file;
           treefmt.settings.formatter.jarl = lib.mkIf cfg.jarl.enable {
             command = lib.getExe (
               pkgs.writeShellApplication {
                 name = "nullkomma-jarl";
-                runtimeInputs = [ pkgs.diffutils ];
-                # Jarl uses the first config file up from each R file, so nullkomma's at the root
-                # hides the user's, and only the project's own are refused.
-                # shortcut: nested ones (e.g. R/jarl.toml) still apply; check every parent if that bites.
+                # --config hides the project's own files from Jarl, so they are refused.
+                # shortcut: only at the root; check every parent if nested ones (e.g. R/jarl.toml) bite.
                 text = ''
-                  if [[ -f jarl.toml ]]; then
-                    echo "nullkomma: jarl.toml is unsupported; configure Jarl in nullkomma.lint.jarl" >&2
-                    exit 1
-                  fi
-                  if ! cmp -s .jarl.toml ${file}; then
-                    echo "nullkomma: .jarl.toml lacks the settings of nullkomma.lint.jarl; nk link-files links them" >&2
-                    exit 1
-                  fi
-                  exec ${
-                    lib.getExe (
-                      # shortcut: Jarl's tests fail on Darwin;
-                      # restore once its Nixpkgs build passes, see
-                      # https://github.com/dataheld/nullkomma/issues/305.
-                      if pkgs.stdenv.hostPlatform.isDarwin then
-                        pkgs.jarl.overrideAttrs { doCheck = false; }
-                      else
-                        pkgs.jarl
-                    )
-                  } "$@"
+                  for name in jarl.toml .jarl.toml; do
+                    if [[ -f $name ]]; then
+                      echo "nullkomma: $name is unsupported; configure Jarl in nullkomma.lint.jarl" >&2
+                      exit 1
+                    fi
+                  done
+                  exec ${lib.getExe package} "$@" --config ${file}
                 '';
               }
             );
