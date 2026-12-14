@@ -37,8 +37,11 @@ greeting_app <- function() {
 #' @return A Shiny app object.
 #' @export
 isolated_app <- function() {
-  stopifnot(system.file(package = "pkgload") == "")
-  stopifnot(system.file(package = "testthat") == "")
+  # jarl-ignore undesirable_function: the fixture depends on nothing but shiny.
+  stopifnot(
+    system.file(package = "pkgload") == "",
+    system.file(package = "testthat") == ""
+  )
   app()
 }
 

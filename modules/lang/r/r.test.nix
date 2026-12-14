@@ -78,6 +78,15 @@
         ];
         nullkomma.r.pkgdown.privacy.page = "legal.html";
       } fixture;
+      jarlSettings = callFlakeWith {
+        nullkomma.lint.jarl.lint = {
+          cyclomatic_complexity.max-complexity = 2;
+          undesirable_function.functions = {
+            sapply = "Project reason; use vapply().";
+            stopifnot = null;
+          };
+        };
+      } fixture;
       withoutLock = callFlake (
         builtins.path {
           name = "r-without-lock";
@@ -704,16 +713,42 @@
         '';
         r-formatting = check "r-formatting" ''
           ${treefmt fixtures.r}
+          ${task fixtures.r "link-files"}
           printf 'x <- any(is.na(y))\n' > R/lint.R
           format R/lint.R
           grep -qx 'x <- anyNA(y)' R/lint.R
           printf '[lint]\nignore = ["any_is_na"]\n' > jarl.toml
           rejects 'configure Jarl in' R/lint.R
           rm jarl.toml
+          printf 'x <- sapply(1:3, identity)\n' > R/lint.R
+          rejects 'purrr::map_*()' R/lint.R
+          cat > R/lint.R <<'RS'
+          letter_position <- function(x) {
+            switch(x, a = 1, b = 2, c = 3, d = 4, e = 5, f = 6, g = 7, h = 8, i = 9, j = 10)
+          }
+          RS
+          rejects 'complexity of 11, above the maximum of 10' R/lint.R
+          rm R/lint.R .jarl.toml
+          rejects 'nk link-files' R/hello.R
           # `fnd` (funder) is an Authors@R role, not a typo.
           printf 'Config/nullkomma/test: fnd teh\n' >> DESCRIPTION
           format --formatters typos DESCRIPTION
           grep -qx 'Config/nullkomma/test: fnd the' DESCRIPTION
+        '';
+        # A project overrides, and drops, single settings.
+        r-jarl-settings = check "r-jarl-settings" ''
+          ${treefmt jarlSettings}
+          ${task jarlSettings "link-files"}
+          printf 'stopifnot(TRUE)\n' > R/lint.R
+          format R/lint.R
+          printf 'x <- sapply(1:3, identity)\n' > R/lint.R
+          rejects 'Project reason; use vapply().' R/lint.R
+          cat > R/lint.R <<'RS'
+          sign_of <- function(x) {
+            if (x > 0) "positive" else if (x < 0) "negative" else "zero"
+          }
+          RS
+          rejects 'complexity of 3, above the maximum of 2' R/lint.R
         '';
         r-nested-root = check "r-nested-root" ''
           cd ..
