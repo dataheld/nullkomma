@@ -204,19 +204,46 @@
             ignore = true;
           };
         };
-        testRPackageDevelopmentSkill = {
-          expr =
-            let
-              enabled = perSystem (
-                callFlakeWith {
-                  imports = [ nullkomma.flakeModules.default ];
-                  nullkomma.r.enable = true;
-                } fixture
+        testRAgentSkills =
+          let
+            skills =
+              r:
+              lib.filter (lib.hasPrefix ".agents/skills/") (
+                lib.attrNames (perSystem (callFlakeWith { nullkomma.r = r; } fixture)).nullkomma.links
               );
-            in
-            enabled.nullkomma.links ? ".agents/skills/nk-r-package-development";
-          expected = true;
-        };
+            added = r: lib.subtractLists (skills { enable = lib.mkForce false; }) (skills r);
+            linked = map (name: ".agents/skills/${name}");
+          in
+          {
+            expr = {
+              default = added { };
+              notForCran = added {
+                cranBound = false;
+                testthat.enable = false;
+              };
+            };
+            expected = {
+              default = linked [
+                "nk-r-design"
+                "nk-r-package-development"
+                "r-cli"
+                "r-cran-extrachecks"
+                "r-cran-status"
+                "r-lifecycle"
+                "r-mirai"
+                "r-testthat"
+                "r-tidyverse-style"
+              ];
+              notForCran = linked [
+                "nk-r-design"
+                "nk-r-package-development"
+                "r-cli"
+                "r-lifecycle"
+                "r-mirai"
+                "r-tidyverse-style"
+              ];
+            };
+          };
         testRRejectsInvalidPkgdownDestination = {
           expr =
             (callFlakeWith {
