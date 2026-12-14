@@ -1,7 +1,7 @@
 ---
 name: nk-upgrade
 description: >-
-  Upgrade nullkomma, alone or with every other input and lockfile,
+  Upgrade nullkomma, alone or with every other flake input and upstream pin,
   keeping the project files or regenerating them and merging
   back the project's own lines; use intervening commits and PR descriptions to
   review project configuration and workarounds, and verify the result.
@@ -28,12 +28,12 @@ Links, such as `.vscode/settings.json`, follow the Nix configuration either way.
    Follow the root input's reference, including any `follows` paths,
    rather than assuming its lock node is named `nullkomma`.
    Both GitHub and FlakeHub locks can provide `locked.rev`.
-1. Run `nk flake-update`, or `nk flake-update nullkomma` to update only nullkomma.
-   It updates `flake.lock` and `dev/flake.lock`.
+1. Run `nk flake-update nullkomma` to update only nullkomma,
+   or `nk update` to update every flake input and other upstream pins,
+   such as `uv.lock`.
+   Both update `flake.lock` and `dev/flake.lock`.
    Do not treat a failed input update as a completed upgrade.
 1. Reload the dev shell (`direnv reload`) so later commands use the new version.
-   If you updated every input, run `nk update-locks`,
-   which updates the other lockfiles, such as `uv.lock`, against them.
 1. Update the project files.
    Stage nothing else until a replaced `.gitignore` has the project's lines back.
    If `.envrc` changed, the user must run `direnv allow` again.
@@ -94,6 +94,8 @@ Links, such as `.vscode/settings.json`, follow the Nix configuration either way.
    Ask the user if the repository does not show whether other flakes use it.
    If the project has the other setup, propose the move to the user.
 1. Run `nk all`, then `nk flake-check`, and fix what fails.
+   Where a failing check names a task that updates a file, such as `nk r-lock`,
+   run that task.
 1. Commit the updated lock files and other files together.
 
 Do not update `README.md` or otherwise record the upgrade in the repository;

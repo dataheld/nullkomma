@@ -1,6 +1,7 @@
 # `nix run .#r-lock`: pak resolves DESCRIPTION into `pkg.lock`
 # against the PPM snapshot matching nixpkgs (source packages, so the lockfile
-# does not depend on the platform it was created on).
+# does not depend on the platform it was created on);
+# `r-lock-check` fails once that snapshot moves on, as it does with nixpkgs-r.
 { inputs, ... }:
 {
   plugins.r =
@@ -19,6 +20,8 @@
         let
           pkgsR = inputs.nixpkgs-r.legacyPackages.${system};
           description = "Resolve DESCRIPTION into the R lockfile (pkg.lock) with pak";
+          repo = "https://packagemanager.posit.co/cran/${cfg.snapshot}";
+          lockfile = lib.escapeShellArg "./${cfg.prefix}pkg.lock";
           lock = pkgs.writeShellApplication {
             name = "r-lock";
             runtimeInputs = [
@@ -29,7 +32,7 @@
             text = ''
               while [ ! -f flake.nix ] && [ "$PWD" != / ]; do cd ..; done
               description=${lib.escapeShellArg "./${cfg.prefix}DESCRIPTION"}
-              lockfile=${lib.escapeShellArg "./${cfg.prefix}pkg.lock"}
+              lockfile=${lockfile}
               if [ ! -f "$description" ]; then
                 echo "nullkomma: $description not found; R projects must be packages" >&2
                 exit 1
@@ -41,7 +44,7 @@
               (
                 cd "$tmp"
                 Rscript --vanilla - <<'EOF'
-                  options(repos = c(CRAN = ${builtins.toJSON "https://packagemanager.posit.co/cran/${cfg.snapshot}"}), pkg.platforms = "source")
+                  options(repos = c(CRAN = ${builtins.toJSON repo}), pkg.platforms = "source")
                   pak::lockfile_create("deps::.", lockfile = "pkg.lock", lib = "library", dependencies = c(${fields}))
               EOF
               )
@@ -66,7 +69,25 @@
               command = lock;
               disabled = true;
             };
-            update-locks.depends_on.r-lock.condition = "process_completed_successfully";
+            r-lock-check = {
+              namespace = "r";
+              description = "Check that pkg.lock is resolved against the PPM snapshot `nullkomma.r.snapshot`";
+              command = pkgs.writeShellApplication {
+                name = "r-lock-check";
+                runtimeInputs = [ pkgs.jq ];
+                runtimeEnv.REPO = repo;
+                text = ''
+                  lockfile=${lockfile}
+                  jq -e 'all(.packages[] | select(.repotype == "cran"); .metadata.RemoteRepos == env.REPO)' \
+                    "$lockfile" > /dev/null || {
+                    echo "nullkomma: $lockfile is not resolved against $REPO; run nk r-lock." >&2
+                    exit 1
+                  }
+                '';
+              };
+              watch.paths = [ { path = "${cfg.prefix}pkg.lock"; } ];
+            };
+            check.depends_on.r-lock-check.condition = "process_completed_successfully";
           };
         }
       );

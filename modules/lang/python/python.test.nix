@@ -74,7 +74,7 @@
             formatters = lib.filter (lib.hasPrefix "ruff") (lib.attrNames cfg.treefmt.build.programs);
             ignored = lib.elem ".venv" fixtures.python.debug.config.nullkomma.gitignore;
             program = cfg.packages.default.meta.mainProgram;
-            updates = lib.attrNames cfg.process-compose.dev.settings.processes.update-locks.depends_on;
+            updates = lib.attrNames cfg.process-compose.dev.settings.processes.update.depends_on;
           };
           expected = {
             apps = [
@@ -92,7 +92,10 @@
             ];
             ignored = true;
             program = "nk-example";
-            updates = [ "python-lock-upgrade" ];
+            updates = [
+              "flake-update"
+              "python-lock-upgrade"
+            ];
           };
         };
         testPythonEditorFilesIgnoreSource =
