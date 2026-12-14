@@ -797,7 +797,8 @@
               copy="$(sed -n 's/.*Running in scratch copy //p' "$TMPDIR/up.log" | head -n 1)"
               [[ "$copy" == "$XDG_CACHE_HOME"/nullkomma/scratch/* ]]
               test -e "$copy/side-effect"
-              # Copies of working directories that no longer exist go.
+              # Each copy records its working directory; copies of directories that no longer exist go.
+              test "''${copy%/*}.owner" -ef .
               test ! -e "$stale"
               test ! -L "$stale.owner"
               # An edit reruns it, and its changed output once more.
