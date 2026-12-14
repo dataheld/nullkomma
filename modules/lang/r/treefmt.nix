@@ -20,8 +20,9 @@
       config.nullkomma.lint.jarl.lint = lib.mkIf (cfg.enable && cfg.jarl.enable) {
         extend-select = [ "cyclomatic_complexity" ];
         cyclomatic_complexity.max-complexity = lib.mkDefault 10;
-        # Added to Jarl's own (browser) from lintr 3.4.0's `all_undesirable_functions`;
-        # each message names a fix that needs no new dependency.
+        # Added to Jarl's own (browser) from lintr 3.4.0's `all_undesirable_functions`.
+        # Fixes add no dependency except withr, which imports only base R and,
+        # unlike on.exit(), keeps earlier handlers and runs them last in, first out.
         undesirable_function.extend-functions = lib.mapAttrs (_: lib.mkDefault) {
           debug = "Pauses execution whenever the function runs; remove it after debugging.";
           debugcall = "Pauses execution whenever the function runs; remove it after debugging.";
@@ -31,18 +32,16 @@
           untrace = "Only undoes trace(); remove both after debugging.";
           attach = "Puts names on the search path, where they mask others by load order; use `pkg::name` or with().";
           detach = "Changes the search path for all later code; remove it together with attach().";
-          ".libPaths" =
-            "Changes where all later code finds packages; use withr::local_libpaths() or restore the old value with on.exit().";
-          options = "Changes session options for all later code; use withr::local_options() or restore the old value with on.exit().";
-          par = "Changes graphics parameters for all later plots; use withr::local_par() or restore the old value with on.exit().";
-          setwd = "Changes the working directory for all later code; use withr::local_dir() or restore the old value with on.exit().";
-          sink = "Redirects output for all later code; use withr::local_output_sink() or end it with on.exit(sink()).";
-          "Sys.setenv" =
-            "Changes environment variables for all later code; use withr::local_envvar() or restore the old value with on.exit().";
-          "Sys.unsetenv" =
-            "Changes environment variables for all later code; use withr::local_envvar() or restore the old value with on.exit().";
-          "Sys.setlocale" =
-            "Changes the locale for all later code; use withr::local_locale() or restore the old value with on.exit().";
+          ".libPaths" = "Changes where all later code finds packages; use withr::local_libpaths().";
+          options = "Changes session options for all later code; use withr::local_options().";
+          par = "Changes graphics parameters for all later plots; use withr::local_par().";
+          setwd = "Changes the working directory for all later code; use withr::local_dir().";
+          sink = "Redirects output for all later code; use withr::local_output_sink().";
+          "Sys.setenv" = "Changes environment variables for all later code; use withr::local_envvar().";
+          "Sys.unsetenv" = "Changes environment variables for all later code; use withr::local_envvar().";
+          "Sys.setlocale" = "Changes the locale for all later code; use withr::local_locale().";
+          "on.exit" =
+            "Replaces earlier exit handlers unless `add = TRUE`, and runs them first in, first out; use withr::defer().";
           mapply = "Returns a type that depends on its input; use Map(), purrr::map2() or purrr::pmap().";
           sapply = "Returns a type that depends on its input; use vapply() or purrr::map_*().";
         };
