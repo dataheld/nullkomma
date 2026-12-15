@@ -62,6 +62,9 @@ A plugin that builds on another imports its `flakeModules.<name>`,
 which flake-parts loads once, and sets `nullkomma.<name>.enable = true`
 where it needs it, as `cloudflareSite` does with `cloudflare` and `opentofu`.
 Templates only select plugins and options.
+Plugins don't update pins themselves:
+for a file that follows from pinned versions,
+a plugin adds a check whose failure names the task that regenerates it.
 After changing what a plugin adds, use the update-integration-matrix skill.
 
 ## Skills

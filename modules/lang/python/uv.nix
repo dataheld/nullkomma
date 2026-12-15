@@ -10,7 +10,7 @@
             UV_PYTHON_DOWNLOADS = "never";
             UV_NO_SYNC = "1";
           };
-          description = "Resolve pyproject.toml into uv.lock; then commit it and run `direnv reload`";
+          description = "Resolve pyproject.toml into uv.lock, keeping locked versions unless --upgrade; then commit it and run `direnv reload`";
           lock = pkgs.writeShellApplication {
             name = "python-lock";
             runtimeInputs = [ pkgs.uv ];
@@ -34,12 +34,6 @@
               command = lock;
               disabled = true;
             };
-            python-lock-upgrade = {
-              namespace = "python";
-              command = "${lib.getExe lock} --upgrade";
-              disabled = true;
-            };
-            update.depends_on.python-lock-upgrade.condition = "process_completed_successfully";
             python-lock-check = {
               namespace = "python";
               description = "Check uv.lock without changing it or accessing the network; needs static dependencies";

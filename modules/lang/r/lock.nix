@@ -19,7 +19,7 @@
         }:
         let
           pkgsR = inputs.nixpkgs-r.legacyPackages.${system};
-          description = "Resolve DESCRIPTION into the R lockfile (pkg.lock) with pak";
+          description = "Resolve DESCRIPTION into the R lockfile (pkg.lock) with pak, at the PPM snapshot `nullkomma.r.snapshot`";
           repo = "https://packagemanager.posit.co/cran/${cfg.snapshot}";
           lockfile = lib.escapeShellArg "./${cfg.prefix}pkg.lock";
           lock = pkgs.writeShellApplication {

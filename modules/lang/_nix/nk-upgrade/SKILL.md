@@ -1,7 +1,7 @@
 ---
 name: nk-upgrade
 description: >-
-  Upgrade nullkomma, alone or with every other flake input and upstream pin,
+  Upgrade nullkomma, alone or with every other flake input,
   keeping the project files or regenerating them and merging
   back the project's own lines; use intervening commits and PR descriptions to
   review project configuration and workarounds, and verify the result.
@@ -28,10 +28,8 @@ Links, such as `.vscode/settings.json`, follow the Nix configuration either way.
    Follow the root input's reference, including any `follows` paths,
    rather than assuming its lock node is named `nullkomma`.
    Both GitHub and FlakeHub locks can provide `locked.rev`.
-1. Run `nk flake-update nullkomma` to update only nullkomma,
-   or `nk update` to update every flake input and other upstream pins,
-   such as `uv.lock`.
-   Both update `flake.lock` and `dev/flake.lock`.
+1. Run `nk flake-update`, or `nk flake-update nullkomma` to update only nullkomma.
+   It updates `flake.lock` and `dev/flake.lock`.
    Do not treat a failed input update as a completed upgrade.
 1. Reload the dev shell (`direnv reload`) so later commands use the new version.
 1. Update the project files.
@@ -103,6 +101,9 @@ report it to the user instead.
 Include the old and new revisions, relevant commit/PR links,
 adaptations made, workarounds retained, lines dropped from project files,
 and any limits of the history review.
+Name the kinds of update and upgrade in nullkomma's README
+("Updating and upgrading") that this upgrade left out
+and that the project has, such as language lockfiles.
 
 The point of nullkomma is to *reduce* its footprint in the project's sources:
 this makes upgrades easier and leaves less to distract or drift.

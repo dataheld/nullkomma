@@ -97,7 +97,6 @@ builds and checks run sandboxed, on the files Git tracks (`git add` new files fi
 | `nix run .#processTrees.<system>.dev` | `processTrees`      | `process-compose up`                  | `perSystem.process-compose.dev.settings.*` |
 |                                       | `taskRunners`       | `nk`                                  | processes with a `description`             |
 | `nix flake update`                    | (`flake.lock`)      | `nk flake-update`                     |                                            |
-|                                       | (upstream pins)     | `nk update`                           | `update.depends_on.*` in the `dev` tree    |
 
 ### MCP servers and skills
 
@@ -157,22 +156,32 @@ The template's `nixpkgs.follows = "nullkomma/nixpkgs"` uses nullkomma's tested N
 To use your own, declare `nixpkgs.url` and set `nullkomma.inputs.nixpkgs.follows = "nixpkgs"`.
 After editing your Nix files, run `direnv reload`.
 
-### Upgrading nullkomma
+### Updating and upgrading
 
-Run `nk flake-update nullkomma`, or `nk update` to also update every other flake input
-and other pins of upstream versions, such as `uv.lock`.
-Then run `direnv reload`; links follow on their own.
-Run `nk all`, and the tasks its failing checks name, such as `nk r-lock`.
-For your [project files](#files-in-your-repository), choose one of two ways:
+To **update** is to move a lockfile to newer versions that your files allow;
+to **upgrade** is to change your files: what they allow, configure or contain.
 
-- **Keep** them, and add only the lines that `nk project-files` lists.
-- **Regenerate** them with `nk write-files --overwrite`,
-  then restore your own lines from `git diff`.
-  This also removes what older versions of nullkomma wrote there.
+| Kind                                               | Files                                                        | With                                                                              | Caught by                                 |
+| -------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------- |
+| Update flake inputs                                | `flake.lock`, `dev/flake.lock`                               | `nk flake-update [<input>...]`                                                    | `flake-checker`, once Nixpkgs is outdated |
+| Update language lockfiles                          | `uv.lock`, `pkg.lock`                                        | `nk python-lock --upgrade`, `nk r-lock`                                           | `python-lock-check`, `r-lock-check`       |
+| Upgrade pins in your Nix code                      | input URLs such as `0.1.*`, versions and hashes of overrides | editing, then `nk flake-update`                                                   |                                           |
+| Upgrade language manifests                         | ranges and pinned remotes in `pyproject.toml`, `DESCRIPTION` | editing, then the lockfile's task                                                 |                                           |
+| Upgrade your nullkomma configuration               | options in `flake.nix`, `nix/*.nix`                          | editing, after reading nullkomma's changes                                        | evaluation errors and warnings            |
+| Upgrade [project files](#files-in-your-repository) | `.envrc`, `.gitignore`, `AGENTS.md`, CI files                | adding what `nk project-files` lists, or `nk write-files --overwrite [<file>...]` | `project-files`                           |
+| Upgrade files your tools write                     | your sources, `man/`, `NAMESPACE`                            | `nk treefmt`, `nk r-document`                                                     | `treefmt`, `r-document-namespace`         |
 
-Coding agents can follow the [`nk-upgrade` skill](#mcp-servers-and-skills).
-It asks you which way to upgrade, and does it.
-It also reviews nullkomma's commits and pull requests since your locked revision,
+The template follows nullkomma's Nixpkgs, which brings every tool, interpreter and R package,
+so updating nullkomma updates them too.
+`nix flake update` misses `dev/flake.lock`.
+After any of these, run `direnv reload` and `nk all`, run the task that each failing check names, and commit.
+Links follow on their own, and stale ones are removed; `git status --ignored` lists other leftovers.
+GitHub CI runs nullkomma's reusable workflows at `nullkomma.github.workflows.ref`, by default `main`,
+not at your locked revision.
+
+Coding agents can upgrade nullkomma with the [`nk-upgrade` skill](#mcp-servers-and-skills).
+It asks you whether to keep or regenerate project files, updates nullkomma,
+reviews nullkomma's commits and pull requests since your locked revision,
 and adapts your configuration to them.
 
 ## Configuring
@@ -266,8 +275,6 @@ perSystem = { config, pkgs, ... }: {
 ```
 
 Tasks that `nix flake check` can't run, e.g. because they need network, join `all` instead: `all.depends_on.<name>`.
-Tasks that update pins of upstream versions join `update`: `update.depends_on.<name>`.
-Give what derives from such pins a check whose failure names the task that updates it.
 Use process-compose's own settings, such as
 [`watch`](https://f1bonacc1.github.io/process-compose/launcher/#watching-files) (`cascade = true` also reruns dependents),
 `readiness_probe` and `availability`;
@@ -366,7 +373,7 @@ Those marked under Default are enabled unless you opt out.
 
 | Plugin                                                                 | Default | `devShells`                                                                                                    | `formatter`                                | `checks`                                                    | `packages`         | `apps`                     | `taskRunners`                                                                                                                                                  | `processTrees`                                                                                                                                                | MCP                                           |
 | ---------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- | ------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks)   |                    |                            | `all`, `check`, `flake-check`, `update`, `treefmt`, `write-files`, `link-files`, `project-files`, `mcp`, `graph`                                               | `dev`: `treefmt`                                                                                                                                              | `nullkomma`                                   |
+| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks)   |                    |                            | `all`, `check`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `mcp`, `graph`                                                         | `dev`: `treefmt`                                                                                                                                              | `nullkomma`                                   |
 | [`nix`](#nix)                                                          | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                  |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                                   | `nixos` ([mcp-nixos])                         |
 | [`markdown`][md]                                                       | ✅      | [`rumdl`]                                                                                                      | [`mdformat`], [`rumdl`]                    |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`json`][json]                                                         | ✅      | [JSON language server][jsonls]                                                                                 | [`jsonfmt`]                                |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
