@@ -156,33 +156,35 @@ The template's `nixpkgs.follows = "nullkomma/nixpkgs"` uses nullkomma's tested N
 To use your own, declare `nixpkgs.url` and set `nullkomma.inputs.nixpkgs.follows = "nixpkgs"`.
 After editing your Nix files, run `direnv reload`.
 
-### Updating and upgrading
+### Upgrading
 
-To **update** is to move a lockfile to newer versions that your files allow;
-to **upgrade** is to change your files: what they allow, configure or contain.
+An upgrade is one or more of six kinds of change, each with its own verb.
+To **relock** is to move a lockfile to the newest versions that your files allow;
+to **bump** is to change what they allow.
+Nix and uv call relocking `update` and `--upgrade`.
 
-| Kind                                               | Files                                                        | With                                                                              | Caught by                                 |
-| -------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------- |
-| Update flake inputs                                | `flake.lock`, `dev/flake.lock`                               | `nk flake-update [<input>...]`                                                    | `flake-checker`, once Nixpkgs is outdated |
-| Update language lockfiles                          | `uv.lock`, `pkg.lock`                                        | `nk python-lock --upgrade`, `nk r-lock`                                           | `python-lock-check`, `r-lock-check`       |
-| Upgrade pins in your Nix code                      | input URLs such as `0.1.*`, versions and hashes of overrides | editing, then `nk flake-update`                                                   |                                           |
-| Upgrade language manifests                         | ranges and pinned remotes in `pyproject.toml`, `DESCRIPTION` | editing, then the lockfile's task                                                 |                                           |
-| Upgrade your nullkomma configuration               | options in `flake.nix`, `nix/*.nix`                          | editing, after reading nullkomma's changes                                        | evaluation errors and warnings            |
-| Upgrade [project files](#files-in-your-repository) | `.envrc`, `.gitignore`, `AGENTS.md`, CI files                | adding what `nk project-files` lists, or `nk write-files --overwrite [<file>...]` | `project-files`                           |
-| Upgrade files your tools write                     | your sources, `man/`, `NAMESPACE`                            | `nk treefmt`, `nk r-document`                                                     | `treefmt`, `r-document-namespace`         |
+| Kind                                                     | Files                                                        | With                                                                              | Caught by                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------- |
+| **Relock** flake inputs                                  | `flake.lock`, `dev/flake.lock`                               | `nk flake-update [<input>...]`                                                    | `flake-checker`, once Nixpkgs is outdated |
+| **Relock** language dependencies                         | `uv.lock`, `pkg.lock`                                        | `nk python-lock --upgrade`, `nk r-lock`                                           | `python-lock-check`, `r-lock-check`       |
+| **Bump** pins in your Nix code                           | input URLs such as `0.1.*`, versions and hashes of overrides | editing, then relocking                                                           |                                           |
+| **Bump** language dependencies                           | ranges and pinned remotes in `pyproject.toml`, `DESCRIPTION` | editing, then relocking                                                           |                                           |
+| **Migrate** your nullkomma configuration                 | options in `flake.nix`, `nix/*.nix`                          | editing, after reading nullkomma's changes                                        | evaluation errors and warnings            |
+| **Reconcile** [project files](#files-in-your-repository) | `.envrc`, `.gitignore`, `AGENTS.md`, CI files                | adding what `nk project-files` lists, or `nk write-files --overwrite [<file>...]` | `project-files`                           |
+| **Regenerate** files your tools write                    | your sources, `man/`, `NAMESPACE`                            | `nk treefmt`, `nk r-document`                                                     | `treefmt`, `r-document-namespace`         |
+| **Prune** leftovers of older versions                    | Git-ignored files                                            | deleting what `git status --ignored` lists; `link-files` prunes links             |                                           |
 
 The template follows nullkomma's Nixpkgs, which brings every tool, interpreter and R package,
-so updating nullkomma updates them too.
+so relocking nullkomma moves them too.
 `nix flake update` misses `dev/flake.lock`.
 After any of these, run `direnv reload` and `nk all`, run the task that each failing check names, and commit.
-Links follow on their own, and stale ones are removed; `git status --ignored` lists other leftovers.
 GitHub CI runs nullkomma's reusable workflows at `nullkomma.github.workflows.ref`, by default `main`,
 not at your locked revision.
 
 Coding agents can upgrade nullkomma with the [`nk-upgrade` skill](#mcp-servers-and-skills).
-It asks you whether to keep or regenerate project files, updates nullkomma,
+It relocks nullkomma, reconciles project files by keeping or replacing them, as you choose,
 reviews nullkomma's commits and pull requests since your locked revision,
-and adapts your configuration to them.
+and migrates your configuration where they require it.
 
 ## Configuring
 
@@ -793,7 +795,7 @@ If loading fails, R still starts.
 Declare dependencies in `DESCRIPTION`, including `Config/Needs/*` fields;
 [pak] locks them in `pkg.lock`.
 After changing them, run `nk r-lock` and commit both files.
-`r-lock-check` asks for that also after updates of `nixpkgs-r`, which move `nullkomma.r.snapshot`.
+`r-lock-check` asks for that also once relocking `nixpkgs-r` moves `nullkomma.r.snapshot`.
 Nix takes package names from `pkg.lock`, but versions and builds from the `nixpkgs-r` input.
 The development environment holds exactly these packages, the tools in the table above,
 and `extraPackages`.
