@@ -67,7 +67,17 @@
         nullkomma.r.pkgdown.brand.enable = true;
         nullkomma.privacy.sections.local = local;
       } fixture;
+      # pkgdown renders every Markdown file at the package root as a page.
+      agentNotes = "agent-notes-marker";
+      unpublished = site: ''
+        if grep -rlF ${agentNotes} ${site}; then
+          echo "The site publishes AGENTS.md" >&2
+          exit 1
+        fi
+      '';
       english = callFlakeWith {
+        # Sandboxed builds start from a source with the targets of links in place.
+        perSystem.nullkomma.links."AGENTS.md".text = agentNotes;
         nullkomma.cloudflareSite = cloudflare;
         nullkomma.privacy.sections.local = local;
         nullkomma.privacy.languages = [
@@ -483,6 +493,7 @@
               grep -qF '#123456' "$site"/deps/bootstrap-*/*.css
               cmp ${root + "/tests/fixtures/r-brand/assets/brand.svg"} "$site/brand.svg"
               grep -qxF 'shared R workflow' "$site/workflow.txt"
+              ${unpublished english.packages.${system}.site}
               python - "$site" ${english.packages.${system}.site} <<'PY'
               import sys
               from html.parser import HTMLParser
@@ -523,6 +534,7 @@
           cat ${(perSystem branded).nullkomma.files.".gitignore".source} >> .gitignore
           (${(perSystem branded).nullkomma.devShell.shellHook})
           test -L pkgdown/assets/brand.svg
+          echo ${agentNotes} > AGENTS.md
           # Repeated builds must not trip over read-only assets copied from the store.
           ${task branded "r-build-site"}
           ${task branded "r-build-site"}
@@ -531,6 +543,7 @@
           grep -qF 'Lokaler Abschnitt auf Deutsch' docs/privacy.html
           cmp ${root + "/tests/fixtures/r-brand/assets/brand.svg"} docs/brand.svg
           test ! -e .github/privacy.md -a ! -e privacy.md
+          ${unpublished "docs"}
         '';
         r-pkgdown-live =
           (check "r-pkgdown-live" ''

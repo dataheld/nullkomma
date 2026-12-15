@@ -1,0 +1,12 @@
+--- a/R/build-home-md.R
++++ b/R/build-home-md.R
+@@ -27,7 +27,8 @@
+   no_render <- c(
+     "issue_template.md",
+     "pull_request_template.md",
+-    "cran-comments.md"
++    "cran-comments.md",
++    "AGENTS.md"
+   )
+   mds <- mds[!path_file(mds) %in% no_render]
+ 

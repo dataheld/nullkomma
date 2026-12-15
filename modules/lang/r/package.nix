@@ -131,9 +131,11 @@
               # shortcut: rstudio/chromote#245 keeps each Chrome profile in R's tempdir; drop once nixpkgs has chromote 0.6.0.
               patches =
                 old.patches or [ ]
-                ++ lib.optional (name == "chromote" && old.version == "0.5.1") ../../../patches/chromote.patch;
+                ++ lib.optional (name == "chromote" && old.version == "0.5.1") ../../../patches/chromote.patch
+                # r-lib/pkgdown#2959: pkgdown publishes every Markdown file at the package root, AGENTS.md included.
+                ++ lib.optional (name == "pkgdown") ../../../patches/pkgdown.patch;
             })
-          ) ({ chromote = [ ]; } // pcfg.buildInputs);
+          ) (lib.genAttrs [ "chromote" "pkgdown" ] (_: [ ]) // pcfg.buildInputs);
           # A changed package takes its R dependencies from `final`, as the lockfile's do.
           change =
             attr:
