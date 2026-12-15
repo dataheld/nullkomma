@@ -10,7 +10,7 @@
             UV_PYTHON_DOWNLOADS = "never";
             UV_NO_SYNC = "1";
           };
-          description = "Resolve pyproject.toml into uv.lock; then commit it and run `direnv reload`";
+          description = "Resolve pyproject.toml into uv.lock, keeping locked versions unless --upgrade; then commit it and run `direnv reload`";
           lock = pkgs.writeShellApplication {
             name = "python-lock";
             runtimeInputs = [ pkgs.uv ];

@@ -28,7 +28,8 @@ Available recipes:
     r-check *args              # Build the package and run R CMD check
     r-document *args           # Generate R manuals and NAMESPACE with roxygen2
     r-document-namespace *args # Generate NAMESPACE with roxygen2; --check fails if it was stale
-    r-lock *args               # Resolve DESCRIPTION into the R lockfile (pkg.lock) with pak
+    r-lock *args               # Resolve DESCRIPTION into the R lockfile (pkg.lock) with pak, at the PPM snapshot `nullkomma.r.snapshot`
+    r-lock-check *args         # Check that pkg.lock is resolved against the PPM snapshot `nullkomma.r.snapshot`
     r-preview-site             # Serve the pkgdown website on localhost, reloading pages when r-build-site rewrites them
     r-test *args               # Run testthat on the working-tree package, loaded with pkgload; --installed tests the installed package; other arguments select test files by regex
 ```

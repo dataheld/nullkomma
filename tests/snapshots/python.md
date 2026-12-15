@@ -24,7 +24,7 @@ Available recipes:
     flake-update *args      # Update flake inputs in flake.lock and dev/flake.lock, all or those named
 
     [python]
-    python-lock *args       # Resolve pyproject.toml into uv.lock; then commit it and run `direnv reload`
+    python-lock *args       # Resolve pyproject.toml into uv.lock, keeping locked versions unless --upgrade; then commit it and run `direnv reload`
     python-lock-check *args # Check uv.lock without changing it or accessing the network; needs static dependencies
     python-test *args       # Run pytest from a dependency group on the editable working tree; --installed tests the installed package, other arguments go to pytest
     python-typecheck *args  # Check Python types with ty

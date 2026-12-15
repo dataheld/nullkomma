@@ -372,9 +372,13 @@
             lib.concatMapAttrs (
               name: flake:
               lib.mapAttrs' (check: lib.nameValuePair "fixture-${name}-${check}") (
-                # Fixtures commit only the project files their checks need;
-                # the `required-lines` test covers that check.
-                removeAttrs flake.checks.${system} [ "project-files" ]
+                # Fixtures commit only the project files their checks need,
+                # and keep their pkg.lock across Nixpkgs updates;
+                # the `required-lines` and `r-lock-check` tests cover those checks.
+                removeAttrs flake.checks.${system} [
+                  "project-files"
+                  "r-lock-check"
+                ]
                 // {
                   devshell = flake.devShells.${system}.default;
                 }
