@@ -1,0 +1,5 @@
+## Zugangskontrolle durch Cloudflare Access
+
+Nur eingeladene Personen haben Zugang zu dieser Website; der Verantwortliche führt ihre E-Mail-Adressen in der Zugangsliste der Website. Die Anmeldung übernimmt Cloudflare Access, ein Dienst von Cloudflare (siehe oben). Bei der Anmeldung verarbeitet Cloudflare Ihre E-Mail-Adresse, die Anmeldemethode, Ihre IP-Adresse und den Zeitpunkt der Anmeldung; je nach Anmeldemethode sendet Cloudflare einen Einmalcode an Ihre E-Mail-Adresse. Nach erfolgreicher Anmeldung speichert Cloudflare das Cookie `CF_Authorization` in Ihrem Browser, das die Anmeldung für die Dauer der Sitzung nachweist. Cloudflare protokolliert Anmeldeversuche für den Verantwortlichen.
+
+Zweck ist, den Zugang auf die eingeladenen Personen zu beschränken. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse des Verantwortlichen besteht darin, nicht öffentliche Inhalte zu schützen. Das Speichern des Cookies ist für den von Ihnen gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).

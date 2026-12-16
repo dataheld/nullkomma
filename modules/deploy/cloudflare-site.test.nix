@@ -30,6 +30,16 @@
             packages.site = pkgs.writeTextDir "content.txt" "Independent static assets\n";
           };
       };
+      private =
+        access:
+        raw {
+          imports = [ bare ];
+          nullkomma.cloudflareSite = {
+            domain = "example.org";
+            name = "private";
+            inherit access;
+          };
+        };
       inherit (fixtures) cloudflare;
       # What the plugin adds to the framework's outputs.
       added =
@@ -56,6 +66,13 @@
             nullkomma.opentofu.enable = false;
           }).debug.config.nullkomma.opentofu.enable;
         expectedError.msg = "conflicting definition values";
+      };
+      nullkomma.nix.unit.tests.testPrivateSitePrivacy = {
+        expr = (added (private [ ])).privacy;
+        expected = [
+          "cloudflare"
+          "cloudflareAccess"
+        ];
       };
       nullkomma.nix.unit.tests.testToolingWithoutSite = {
         expr = map added [
@@ -159,6 +176,26 @@
                 keys == ["cloudflare_workers_script.site", "cloudflare_workers_script_subdomain.site"]
                   and (."cloudflare_workers_script.site".assets.config | .headers == null and .redirects == null)
               '
+              plan ${
+                tfConfig (private [
+                  "jane@example.org"
+                  "joe@example.com"
+                ])
+              } | jq -e '
+                ."cloudflare_zero_trust_access_application.site" as $app
+                | $app.type == "self_hosted"
+                  and ($app.destinations | map(.type)) == ["worker"]
+                  and ($app.policies | map(.decision)) == ["allow"]
+                  and ($app.policies[0].include | map(.email.email) | sort) == ["jane@example.org", "joe@example.com"]
+              '
+              plan ${tfConfig (private [ ])} | jq -e '
+                ."cloudflare_zero_trust_access_application.site".policies // [] | length == 0
+              '
+              # Publish the hostname only once Access guards the Worker.
+              jq -e '
+                .resource.cloudflare_workers_custom_domain.subdomain.depends_on
+                  == ["cloudflare_zero_trust_access_application.site"]
+              ' ${tfConfig (private [ ])}
               bareAssets=$(jq -r .resource.cloudflare_workers_script.site.assets.directory ${tfConfig (raw bare)})
               diff -r ${(raw bare).packages.${system}.site} "$bareAssets"
               mkdir identity && cd identity

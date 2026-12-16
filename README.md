@@ -604,7 +604,8 @@ Both need an existing private R2 bucket for Terraform state, and these variables
 env:
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   CLOUDFLARE_STATE_BUCKET: ${{ vars.CLOUDFLARE_STATE_BUCKET }}
-  # Account API token: Workers Scripts Write, and Workers Routes Write on the zone
+  # Account API token: Workers Scripts Write, Access: Apps and Policies Write
+  # if `access` is set, and Workers Routes Write on the zone
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   # R2 API token: Object Read & Write on the state bucket only
   CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
@@ -617,6 +618,11 @@ OpenTofu's S3 backend gets the R2 credentials as `AWS_*`; no AWS account is invo
 {
   # Whether to enable the cloudflareSite plugin.
   nullkomma.cloudflareSite.enable = true;
+
+  # Email addresses that may sign in to the Worker through Cloudflare Access;
+  # null makes it public, `[ ]` admits no one. The account needs Zero Trust and
+  # a login method for invitees, such as One-time PIN.
+  # nullkomma.cloudflareSite.access = null;
 
   # Existing Cloudflare zone serving `<name>.<domain>`; null disables the
   # shorthand.

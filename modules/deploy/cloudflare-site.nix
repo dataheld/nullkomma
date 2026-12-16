@@ -19,6 +19,12 @@ in
         opentofu
       ];
       options.nullkomma.cloudflareSite = {
+        access = lib.mkOption {
+          type = lib.types.nullOr (lib.types.listOf (lib.types.strMatching "[^@[:space:]]+@[^@[:space:]]+"));
+          default = null;
+          example = [ "jane@example.org" ];
+          description = "Email addresses that may sign in to the Worker through Cloudflare Access; null makes it public, `[ ]` admits no one. The account needs Zero Trust and a login method for invitees, such as One-time PIN.";
+        };
         domain = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
           default = null;
@@ -46,6 +52,13 @@ in
           markdown = {
             en = ./_cloudflare-site/privacy.en.md;
             de = ./_cloudflare-site/privacy.de.md;
+          };
+        };
+        nullkomma.privacy.sections.cloudflareAccess = lib.mkIf (cfg.access != null) {
+          order = 210;
+          markdown = {
+            en = ./_cloudflare-site/access.en.md;
+            de = ./_cloudflare-site/access.de.md;
           };
         };
         perSystem =
@@ -180,7 +193,26 @@ in
                       error_message = "Cloudflare name must be a lowercase DNS label (1-63 characters).";
                     };
                   };
+                  # Referencing the script defers the read until the Worker exists.
+                  data.cloudflare_worker.site = lib.mkIf (cfg.access != null) {
+                    inherit account_id;
+                    worker_id = "\${cloudflare_workers_script.site.id}";
+                  };
                   resource = {
+                    # Guards the Worker on every hostname, not only the ones set here.
+                    cloudflare_zero_trust_access_application.site = lib.mkIf (cfg.access != null) {
+                      inherit account_id;
+                      name = workerName;
+                      type = "self_hosted";
+                      destinations = lib.singleton {
+                        type = "worker";
+                        worker_id = "\${data.cloudflare_worker.site.immutable_id}";
+                      };
+                      policies = lib.optional (cfg.access != [ ]) {
+                        decision = "allow";
+                        include = map (email: { email = { inherit email; }; }) cfg.access;
+                      };
+                    };
                     cloudflare_workers_script.site = {
                       inherit account_id;
                       script_name = workerName;
@@ -205,6 +237,9 @@ in
                         hostname = "${siteName}.${cfg.domain}";
                         zone_name = cfg.domain;
                         service = script_name;
+                      }
+                      // lib.optionalAttrs (cfg.access != null) {
+                        depends_on = [ "cloudflare_zero_trust_access_application.site" ];
                       };
                     };
                   };
