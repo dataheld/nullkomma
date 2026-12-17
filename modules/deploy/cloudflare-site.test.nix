@@ -40,7 +40,7 @@
             inherit access;
           };
         };
-      inherit (fixtures) cloudflare;
+      inherit (fixtures) cloudflare closed;
       # What the plugin adds to the framework's outputs.
       added =
         let
@@ -179,6 +179,13 @@
               jq -e '
                 .resource.cloudflare_workers_custom_domain.subdomain.depends_on == ["cloudflare_worker_version.site"]
               ' ${tfConfig cloudflare}
+              # Below the zone apex, Cloudflare finds the zone from the hostname.
+              plan ${tfConfig closed} | jq -e '
+                ."cloudflare_workers_custom_domain.subdomain".hostname == "closed.nullkomma.maxheld.de"
+              '
+              jq -e '
+                .resource.cloudflare_workers_custom_domain.subdomain | has("zone_name") | not
+              ' ${tfConfig closed}
               plan ${tfConfig (raw bare)} | jq -e '
                 keys == ["cloudflare_worker.site", "cloudflare_worker_version.site"]
                   and (."cloudflare_worker_version.site".modules // [] | length == 0)
