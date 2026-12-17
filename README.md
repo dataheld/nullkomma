@@ -606,12 +606,10 @@ env:
   CLOUDFLARE_STATE_BUCKET: ${{ vars.CLOUDFLARE_STATE_BUCKET }}
   # Account API token: Workers Scripts Write, and Workers Routes Write on the zone
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-  # R2 API token: Object Read & Write on the state bucket only
-  CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
-  CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
 ```
 
-OpenTofu's S3 backend gets the R2 credentials as `AWS_*`; no AWS account is involved.
+The token also needs Object Read & Write on the state bucket:
+OpenTofu's S3 backend gets R2 credentials derived from it as `AWS_*`; no AWS account is involved.
 
 ```nix
 {
