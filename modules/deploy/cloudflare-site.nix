@@ -69,10 +69,15 @@ in
             provider =
               (import inputs.terraform-providers-bin { nixpkgs = pkgs; }).providers.cloudflare.cloudflare;
             account_id = "\${var.account_id}";
-            script_name = "\${cloudflare_workers_script.site.script_name}";
-            # Like Wrangler, pass these as settings rather than publishing them;
+            worker_id = "\${cloudflare_worker.site.id}";
+            # Like Wrangler, upload these as settings rather than publishing them;
             # the provider uploads every file in the assets directory.
-            optionalFile = name: "\${fileexists(\"${site}/${name}\") ? file(\"${site}/${name}\") : null}";
+            settings = ''
+              ''${[for name in ["_headers", "_redirects"] : {
+                name = name
+                content_type = "text/plain"
+                content_file = "${site}/''${name}"
+              } if fileexists("${site}/''${name}")]}'';
             assets = pkgs.runCommand "site-assets" { } ''
               cp -r ${site} $out
               chmod -R u+w $out
@@ -193,12 +198,28 @@ in
                       error_message = "Cloudflare name must be a lowercase DNS label (1-63 characters).";
                     };
                   };
-                  # Referencing the script defers the read until the Worker exists.
-                  data.cloudflare_worker.site = lib.mkIf (cfg.access != null) {
-                    inherit account_id;
-                    worker_id = "\${cloudflare_workers_script.site.id}";
-                  };
+                  # Sites deployed before cloudflare_worker keep their Worker,
+                  # once `tofu import cloudflare_worker.site <account_id>/<worker>` adopts it.
+                  removed =
+                    map
+                      (from: {
+                        inherit from;
+                        lifecycle.destroy = false;
+                      })
+                      [
+                        "cloudflare_workers_script.site"
+                        "cloudflare_workers_script_subdomain.site"
+                      ];
                   resource = {
+                    cloudflare_worker.site = {
+                      inherit account_id;
+                      name = workerName;
+                      # Serve only on the custom domains.
+                      subdomain = {
+                        enabled = false;
+                        previews_enabled = false;
+                      };
+                    };
                     # Guards the Worker on every hostname, not only the ones set here.
                     cloudflare_zero_trust_access_application.site = lib.mkIf (cfg.access != null) {
                       inherit account_id;
@@ -206,40 +227,32 @@ in
                       type = "self_hosted";
                       destinations = lib.singleton {
                         type = "worker";
-                        worker_id = "\${data.cloudflare_worker.site.immutable_id}";
+                        inherit worker_id;
                       };
                       policies = lib.optional (cfg.access != [ ]) {
                         decision = "allow";
                         include = map (email: { email = { inherit email; }; }) cfg.access;
                       };
                     };
-                    cloudflare_workers_script.site = {
-                      inherit account_id;
-                      script_name = workerName;
+                    cloudflare_worker_version.site = {
+                      inherit account_id worker_id;
+                      deploy = true;
                       assets = {
                         directory = "${assets}";
-                        config = {
-                          not_found_handling = "404-page";
-                          headers = optionalFile "_headers";
-                          redirects = optionalFile "_redirects";
-                        };
+                        config.not_found_handling = "404-page";
                       };
-                    };
-                    # Serve only on the custom domains.
-                    cloudflare_workers_script_subdomain.site = {
-                      inherit account_id script_name;
-                      enabled = false;
-                      previews_enabled = false;
+                      modules = settings;
+                    }
+                    // lib.optionalAttrs (cfg.access != null) {
+                      depends_on = [ "cloudflare_zero_trust_access_application.site" ];
                     };
                     cloudflare_workers_custom_domain = lib.optionalAttrs (cfg.domain != null) {
                       subdomain = {
                         inherit account_id;
                         hostname = "${siteName}.${cfg.domain}";
                         zone_name = cfg.domain;
-                        service = script_name;
-                      }
-                      // lib.optionalAttrs (cfg.access != null) {
-                        depends_on = [ "cloudflare_zero_trust_access_application.site" ];
+                        service = "\${cloudflare_worker.site.name}";
+                        depends_on = [ "cloudflare_worker_version.site" ];
                       };
                     };
                   };

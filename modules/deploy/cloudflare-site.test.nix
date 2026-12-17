@@ -156,25 +156,32 @@
                 tofu show -json plan | jq '.planned_values.root_module.resources | map({key: .address, value: .values}) | from_entries'
               }
               site=${cloudflare.packages.${system}.site}
-              assets=$(jq -r .resource.cloudflare_workers_script.site.assets.directory ${tfConfig cloudflare})
+              assets=$(jq -r .resource.cloudflare_worker_version.site.assets.directory ${tfConfig cloudflare})
               cp -r "$site" expected-assets
               chmod -R u+w expected-assets
               rm expected-assets/_headers expected-assets/_redirects
               diff -r expected-assets "$assets"
-              plan ${tfConfig cloudflare} | jq -e \
-                --rawfile headers "$site/_headers" \
-                --rawfile redirects "$site/_redirects" '
-                ."cloudflare_workers_script.site" as $worker
+              plan ${tfConfig cloudflare} | jq -e --arg site "$site" '
+                ."cloudflare_worker.site" as $worker
+                | ."cloudflare_worker_version.site" as $version
                 | ."cloudflare_workers_custom_domain.subdomain" as $domain
-                | $worker.script_name == "fixture-site"
-                  and $worker.assets.config.headers == $headers
-                  and $worker.assets.config.redirects == $redirects
+                | $worker.name == "fixture-site"
+                  and $worker.subdomain == {enabled: false, previews_enabled: false}
+                  and $version.deploy
+                  and ($version.modules | map({name, content_type, content_file}) | sort_by(.name)) == [
+                    {name: "_headers", content_type: "text/plain", content_file: "\($site)/_headers"},
+                    {name: "_redirects", content_type: "text/plain", content_file: "\($site)/_redirects"}
+                  ]
                   and $domain.hostname == "www.example.org"
                   and $domain.service == "fixture-site"
               '
+              # Serve the domain only once the Worker has content.
+              jq -e '
+                .resource.cloudflare_workers_custom_domain.subdomain.depends_on == ["cloudflare_worker_version.site"]
+              ' ${tfConfig cloudflare}
               plan ${tfConfig (raw bare)} | jq -e '
-                keys == ["cloudflare_workers_script.site", "cloudflare_workers_script_subdomain.site"]
-                  and (."cloudflare_workers_script.site".assets.config | .headers == null and .redirects == null)
+                keys == ["cloudflare_worker.site", "cloudflare_worker_version.site"]
+                  and (."cloudflare_worker_version.site".modules // [] | length == 0)
               '
               plan ${
                 tfConfig (private [
@@ -191,13 +198,33 @@
               plan ${tfConfig (private [ ])} | jq -e '
                 ."cloudflare_zero_trust_access_application.site".policies // [] | length == 0
               '
-              # Publish the hostname only once Access guards the Worker.
+              # Deploy content only once Access guards the Worker.
               jq -e '
-                .resource.cloudflare_workers_custom_domain.subdomain.depends_on
+                .resource.cloudflare_worker_version.site.depends_on
                   == ["cloudflare_zero_trust_access_application.site"]
               ' ${tfConfig (private [ ])}
-              bareAssets=$(jq -r .resource.cloudflare_workers_script.site.assets.directory ${tfConfig (raw bare)})
+              bareAssets=$(jq -r .resource.cloudflare_worker_version.site.assets.directory ${tfConfig (raw bare)})
               diff -r ${(raw bare).packages.${system}.site} "$bareAssets"
+              # Sites deployed with cloudflare_workers_script must keep their Worker.
+              tofu providers schema -json | jq '
+                .provider_schemas[].resource_schemas as $schemas
+                | {version: 4, serial: 1, lineage: "nullkomma", resources: [
+                    {type: "cloudflare_workers_script", attributes: {script_name: "fixture-site"}},
+                    {type: "cloudflare_workers_script_subdomain", attributes: {script_name: "fixture-site", enabled: false}}
+                  ] | map({
+                    mode: "managed",
+                    name: "site",
+                    type,
+                    provider: "provider[\"registry.opentofu.org/cloudflare/cloudflare\"]",
+                    instances: [{schema_version: $schemas[.type].version, attributes: (.attributes + {account_id: "0", id: "fixture-site"})}]
+                  })}
+              ' > terraform.tfstate
+              plan ${tfConfig (raw bare)} > /dev/null
+              tofu show -json plan | jq -e '
+                [.resource_changes[] | select(.type | startswith("cloudflare_workers_script")) | .change.actions]
+                  == [["forget"], ["forget"]]
+              '
+              rm terraform.tfstate
               mkdir identity && cd identity
               export TF_VAR_site_name=lap
               # Exercise our state-key wiring locally, without R2 credentials.
@@ -339,8 +366,8 @@
               ${task flake "cloudflare-plan"}
               printf '%s\n' plan > expected
               cmp expected "$CALLED"
-              ${task flake "cloudflare-plan"} -target=cloudflare_workers_script.site
-              printf '%s\n' plan -target=cloudflare_workers_script.site > expected
+              ${task flake "cloudflare-plan"} -target=cloudflare_worker.site
+              printf '%s\n' plan -target=cloudflare_worker.site > expected
               cmp expected "$CALLED"
               touch $out
             '';
