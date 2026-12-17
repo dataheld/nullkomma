@@ -60,12 +60,6 @@
                 command = ''echo b "$@" >> log'';
                 depends_on.a.condition = "process_completed_successfully";
               };
-              inspect = {
-                description = "Inspect";
-                command = "echo inspected";
-                disabled = true;
-                mcp.type = "resource";
-              };
               broken = {
                 description = "Broken";
                 command = "exit 3";
@@ -75,13 +69,8 @@
                 command = "sleep 60";
                 ready_log_line = "serving";
               };
-              # Records its own and process-compose's PID.
-              hold = {
-                command = ''echo "$$ $PPID" > held; exec sleep 600'';
-                disabled = true;
-              };
               watched = {
-                command = "echo w >> watched";
+                command = "echo w | tee -a watched";
                 disabled = true;
                 watch.paths = [ { path = "trigger"; } ];
               };
@@ -282,10 +271,7 @@
                     ".mcp.json"
                   ];
                   files = [ "AGENTS.md" ];
-                  servers = [
-                    "demo"
-                    "nullkomma"
-                  ];
+                  servers = [ "demo" ];
                   disabled = {
                     links = { };
                     files = { };
@@ -599,16 +585,6 @@
                         "--flag"
                       ];
                     };
-                    nullkomma = {
-                      type = "stdio";
-                      command = "nix";
-                      args = [
-                        "develop"
-                        "--command"
-                        "nk"
-                        "mcp"
-                      ];
-                    };
                   };
                   withoutDevShell = {
                     inherit docs;
@@ -616,16 +592,6 @@
                       type = "stdio";
                       command = "demo";
                       args = [ "--flag" ];
-                    };
-                    nullkomma = {
-                      type = "stdio";
-                      command = "nix";
-                      args = [
-                        "run"
-                        ".#taskRunners.${pkgs.stdenv.hostPlatform.system}.default"
-                        "--"
-                        "mcp"
-                      ];
                     };
                   };
                 };
@@ -683,9 +649,8 @@
               pkgs.runCommand "nullkomma-tasks" (devShell.env // { nativeBuildInputs = devShell.packages; }) ''
                 ${harness.project template}
                 export HOME="$TMPDIR" PC_LOG_FILE="$TMPDIR/pc.log"
-                logs=(mcp.out preview.out "$PC_LOG_FILE" mcp.log)
+                logs=(preview.out "$PC_LOG_FILE")
                 rewatched() { [ "$(wc -l < watched)" -eq 2 ]; }
-                answered() { [ "$(grep -cE '"id":[0-9]+,' mcp.out)" -eq 5 ]; }
                 ${tasks} > menu
                 grep -qF '[demo]' menu
                 ${tasks} b 'local value'
@@ -706,69 +671,19 @@
                   }
                 }
                 ${tasks} graph | grep -qF 'b --> a'
-                # MCP clients stop a stdio server with SIGTERM.
-                mkfifo requests
-                PC_LOG_FILE="$PWD/mcp.log" ${tasks} mcp < requests > mcp.out &
-                server=$!
-                exec 3> requests
-                # shortcut: process-compose 1.124.0 deadlocks on MCP calls before its runner
-                # starts, which logs this; drop the wait once upstream serves MCP only after (#285).
-                awaiting "grep -qsF 'Scheduler started' mcp.log" "$server"
-                printf '%s\n' >&3 \
-                  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}' \
-                  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
-                  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-                  '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"b","arguments":{"args":"mcp value"}}}' \
-                  '{"jsonrpc":"2.0","id":4,"method":"resources/read","params":{"uri":"process://inspect"}}' \
-                  '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"pc_process_start","arguments":{"name":"preview"}}}'
-                # Servers start with their prerequisites.
-                awaiting 'test -e watched' "$server"
-                awaiting answered "$server"
-                kill "$server"
-                awaiting '! kill -0 "$server" 2>/dev/null'
-                rm watched
-                grep -qF '"name":"b"' mcp.out
-                grep -qF '"name":"pc_process_start"' mcp.out
-                if grep -qF '"name":"serve"' mcp.out; then exit 1; fi
-                if grep -qF '"name":"preview"' mcp.out; then exit 1; fi
-                if grep -qF '"name":"inspect"' mcp.out; then exit 1; fi
-                grep -qF 'inspected' mcp.out
-                tail -n 1 log | grep -qx 'b mcp value'
                 touch trigger
                 ${tasks} rerun 'once'
                 tail -n 1 log | grep -qx 'r once'
-                # Servers run with their prerequisites' watches.
-                PC_DISABLE_TUI=1 ${tasks} preview > preview.out 2>&1 &
+                # Servers start without a terminal, as agents start them, with their prerequisites,
+                # whose logs the dev shell's `process-compose` reads, and run with their watches.
+                ${tasks} preview > preview.out 2>&1 &
                 server=$!
-                awaiting 'test -e watched' "$server"
+                awaiting 'process-compose process logs watched | grep -qx w' "$server"
                 echo >> trigger
                 awaiting rewatched "$server"
                 kill "$server"
                 touch $out
               '';
-            # An MCP client that quits closes the server's stdin, then may SIGKILL it; a crashed client only closes stdin.
-            mcp-without-client = pkgs.runCommand "nullkomma-mcp-without-client" { } ''
-              ${harness.project template}
-              export HOME="$TMPDIR"
-              logs=(mcp.out mcp.log)
-              mkfifo requests
-              PC_LOG_FILE="$PWD/mcp.log" ${lib.getExe (perSystem contract).taskRunners.default} mcp < requests > mcp.out &
-              client=$!
-              exec 3> requests
-              awaiting "grep -qsF 'Scheduler started' mcp.log" "$client"
-              printf '%s\n' >&3 \
-                '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}' \
-                '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
-                '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"pc_process_start","arguments":{"name":"hold"}}}'
-              awaiting 'test -s held' "$client"
-              read -r held server < held
-              trap 'kill -KILL "$held" "$server" 2>/dev/null || true' EXIT
-              exec 3>&-
-              kill -KILL "$client"
-              awaiting "! kill -0 $server 2>/dev/null"
-              awaiting "! kill -0 $held 2>/dev/null"
-              touch $out
-            '';
             # `all` formats before any check reads the tree; `check` doesn't format.
             all-formats-first = pkgs.runCommand "nullkomma-all-formats-first" { } ''
               ${harness.project template}

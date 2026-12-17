@@ -30,10 +30,9 @@
               lib.types.submoduleWith {
                 modules = [
                   {
-                    # MCP tools (`mcp`) and file watches (`watch`) are newer than
-                    # process-compose-flake's typed options.
+                    # File watches (`watch`) are newer than process-compose-flake's typed options.
                     defaults.processSettings.freeformType = (pkgs.formats.json { }).type;
-                    # shortcut: pin process-compose for MCP and watches;
+                    # shortcut: pin process-compose for its fixes to `process logs`;
                     # drop once Nixpkgs catches up, see
                     # https://github.com/dataheld/nullkomma/issues/306.
                     package = lib.mkDefault (
@@ -55,9 +54,11 @@
                       })
                     );
                     # One process-compose server per project in each checkout, without a TCP port.
+                    # Without a terminal, as agents run it, it logs instead of drawing its TUI.
                     cli.preHook = ''
                       cd ${config.nullkomma.root}
                       export PC_SOCKET_PATH="''${PC_SOCKET_PATH:-''${XDG_RUNTIME_DIR:-/tmp}/nk-$(${pkgs.coreutils}/bin/id -u)-$(pwd | ${pkgs.coreutils}/bin/cksum | ${pkgs.coreutils}/bin/cut -d' ' -f1).sock}"
+                      [[ -t 1 ]] || export PC_DISABLE_TUI=1
                     '';
                     cli.environment.PC_HIDE_DISABLED_PROC = lib.mkDefault true;
                   }
