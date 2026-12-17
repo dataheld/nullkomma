@@ -608,7 +608,7 @@ env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 ```
 
-The token also needs Object Read & Write on the state bucket:
+The token also needs Workers R2 Storage Bucket Item Write on the state bucket:
 OpenTofu's S3 backend gets R2 credentials derived from it as `AWS_*`; no AWS account is involved.
 
 ```nix

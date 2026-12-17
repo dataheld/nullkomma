@@ -1,6 +1,6 @@
 # R2's S3 credentials for an API token are its ID and the SHA-256 of its value:
 # https://developers.cloudflare.com/r2/api/tokens/#get-s3-api-credentials-from-an-api-token
-# Account API tokens verify only under their account, not at /user/tokens/verify.
+# Account API tokens verify under their account; /user/tokens/verify is for user tokens.
 {
   coreutils,
   curl,
@@ -12,10 +12,11 @@ let
 in
 ''
   : "''${CLOUDFLARE_API_TOKEN:?${missing}}" "''${CLOUDFLARE_ACCOUNT_ID:?${missing}}"
-  # The token goes to curl on stdin: other processes can read its arguments.
+  # Keep the token out of curl's arguments, which other processes can read,
+  # and out of any logging that a ~/.curlrc might switch on.
   AWS_ACCESS_KEY_ID="$(
     printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_API_TOKEN" |
-      ${lib.getExe curl} --silent --show-error --header @- \
+      ${lib.getExe curl} --disable --silent --show-error --header @- \
         "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" |
       ${lib.getExe jq} --exit-status --raw-output \
         'if .success then .result.id else "Cannot verify CLOUDFLARE_API_TOKEN: \(.errors | map(.message) | join("; "))\n" | halt_error end'
