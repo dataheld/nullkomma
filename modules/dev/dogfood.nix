@@ -48,16 +48,5 @@
         links.".vscode/extensions.json".enable = false;
         files.".github/workflows/push.yml".enable = false;
       };
-      # Adopts the Worker deployed before cloudflare_worker; drop after one deploy.
-      perSystem.terranix.terranixConfigurations.deploy.modules = [
-        {
-          import = [
-            {
-              to = "cloudflare_worker.site";
-              id = "\${var.account_id}/\${var.site_name}";
-            }
-          ];
-        }
-      ];
     };
 }
