@@ -10,15 +10,7 @@
 { inputs, ... }:
 {
   framework =
-    {
-      config,
-      flake-parts-lib,
-      lib,
-      ...
-    }:
-    let
-      inDevShell = config.nullkomma.devShell.enable;
-    in
+    { flake-parts-lib, lib, ... }:
     {
       imports = [
         (inputs.flake-parts.lib.mkTransposedPerSystemModule {
@@ -59,7 +51,6 @@
         {
           config,
           pkgs,
-          system,
           ...
         }:
         let
@@ -98,77 +89,21 @@
             }) processes;
           };
           idle = overlay "idle" { processes = lib.mapAttrs (_: _: { is_disabled = true; }) processes; };
-          # One-shot tasks become MCP tools, unless they declare their own `mcp`;
-          # agents start servers with the `pc_*` control tools.
-          # Both run as `nk` does, since an MCP call or `pc_process_start` doesn't start `depends_on`.
-          mcp = overlay "mcp" {
-            mcp_server = {
-              transport = "stdio";
-              expose_control_tools = true;
-              timeout = "1h";
-            };
-            processes = lib.mapAttrs (
-              name: _:
-              if server name then
-                { command = "${lib.getExe tree.outputs.package} up ${name} -t=false"; }
-              else
-                {
-                  command = "${lib.getExe run} ${name} @{args}";
-                  mcp = {
-                    type = "tool";
-                    arguments = [
-                      {
-                        name = "args";
-                        type = "string";
-                        description = "Shell words passed to the task, as in `nk ${name} <args>`";
-                      }
-                    ];
-                  };
-                }
-            ) (lib.filterAttrs (name: p: server name || p.description != null && !(p ? mcp)) processes);
+          # `graph` needs a project, but no process started.
+          graph = pkgs.writeShellApplication {
+            name = "nk-graph";
+            runtimeInputs = [ tree.package ];
+            runtimeEnv.PC_CONFIG_FILES = "${tree.outputs.settingsFile},${idle}";
+            text = ''
+              [ $# -gt 0 ] || set -- -f mermaid
+              PC_SOCKET_PATH="$(mktemp -u)"
+              export PC_SOCKET_PATH
+              process-compose up -D >/dev/null
+              trap 'process-compose down >/dev/null' EXIT
+              process-compose project is-ready --wait >/dev/null
+              process-compose graph "$@"
+            '';
           };
-          # Graph and MCP commands need a project, but no process started.
-          serve =
-            name: files: text:
-            pkgs.writeShellApplication {
-              inherit name text;
-              runtimeInputs = [ tree.package ];
-              runtimeEnv.PC_CONFIG_FILES = lib.concatMapStringsSep "," toString (
-                [
-                  tree.outputs.settingsFile
-                  idle
-                ]
-                ++ files
-              );
-            };
-          # Agents keep the server for a whole session: it holds this script open, so `nix store gc` keeps its closure.
-          # process-compose ignores the end of its stdin, where MCP clients that quit or crash leave it (#330):
-          # relay stdin, and stop process-compose at its end or on a signal.
-          mcpServer = serve "nk-mcp" [ mcp ] ''
-            exec 3<&0
-            fifo="$(mktemp -d)/stdin"
-            mkfifo "$fifo"
-            trap 'rm -r "$(dirname "$fifo")"' EXIT
-            PC_NO_SERVER=1 process-compose up -t=false < "$fifo" &
-            server=$!
-            cat <&3 > "$fifo" &
-            relay=$!
-            exec 3<&-
-            stop() { kill -TERM "$server" 2>/dev/null || true; }
-            trap stop HUP INT TERM
-            wait "$relay" || true
-            stop
-            wait "$server"
-          '';
-          graph = serve "nk-graph" [ ] ''
-            [ $# -gt 0 ] || set -- -f mermaid
-            PC_SOCKET_PATH="$(mktemp -u)"
-            export PC_SOCKET_PATH
-            process-compose up -D >/dev/null
-            trap 'process-compose down >/dev/null' EXIT
-            process-compose project is-ready --wait >/dev/null
-            process-compose graph "$@"
-          '';
           run = pkgs.writeShellApplication {
             name = "nk-run";
             runtimeInputs = [ tree.package ];
@@ -229,10 +164,6 @@
             ) recipes
             + ''
 
-              [group("nullkomma"), doc("Serve the tasks as MCP tools over stdio, for agents")]
-              mcp:
-                  @exec ${lib.getExe mcpServer}
-
               [group("nullkomma"), doc("Print the task dependency graph; args go to `process-compose graph` (default: -f mermaid)")]
               graph *args:
                   @exec ${lib.getExe graph} "$@"
@@ -254,25 +185,6 @@
         {
           taskRunners.default = runner;
           nullkomma.devShell.packages = [ runner ];
-          # Linked configs start stdio servers in the dev shell, which has `nk`.
-          nullkomma.agents.mcpServers.nullkomma =
-            if inDevShell then
-              {
-                type = "stdio";
-                command = "nk";
-                args = [ "mcp" ];
-              }
-            else
-              {
-                type = "stdio";
-                command = "nix";
-                args = [
-                  "run"
-                  ".#taskRunners.${system}.default"
-                  "--"
-                  "mcp"
-                ];
-              };
           nullkomma.sandbox =
             {
               process,

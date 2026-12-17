@@ -50,8 +50,6 @@ R must get SIGINT, or the kernel must contain its children.
     R runs in a process group of its own, and the first SIGHUP, SIGINT or SIGTERM reaches it as SIGINT.
     Delete it, and its uses in [`default.nix`](default.nix) and `linux.sh`,
     once no supported host lacks user namespaces.
-- `nk mcp` stops process-compose when its stdin ends ([#330](https://github.com/dataheld/nullkomma/issues/330), `modules/core/tasks.nix`).
-  process-compose ignores the end of stdin, which is all an MCP client that quits or crashes leaves behind.
 
 ## Measured
 
@@ -64,21 +62,17 @@ Two parallel testthat workers, each keeping a CPU busy; one way of stopping `r-t
 | `nk r-test`, SIGKILL to its group                              | both workers left                                                         | **both workers left** | stopped      |
 | `nk r-test` in a terminal, Ctrl-C                              | stopped                                                                   | stopped               | not measured |
 | `process-compose up r-test` in a terminal, window closed       | stopped                                                                   | stopped               | not measured |
-| `nk mcp` running `r-test` for an agent, client killed          | everything left, workers at 100% CPU                                      | stopped               | not measured |
 
 The SIGKILL row on macOS, and on Linux without user namespaces, remains open: nothing there contains processes that left their session.
 Measured with the scripts described in [#331](https://github.com/dataheld/nullkomma/pull/331) and with these checks:
 `r-test-stopped-by-{hup,term,kill}` (`kill` on Linux only) and `r-test-stops-workers` in
-[`../r.test.nix`](../r.test.nix), `mcp-without-client` in [`../../../core/core.test.nix`](../../../core/core.test.nix).
+[`../r.test.nix`](../r.test.nix).
 
 ## History
 
 - [#325](https://github.com/dataheld/nullkomma/issues/325): orphaned testthat workers in [dataheld/crow](https://github.com/dataheld/crow) (restarts of `r-test`).
 - [#327](https://github.com/dataheld/nullkomma/pull/327): `shutdown.signal = 2`.
 - [#329](https://github.com/dataheld/nullkomma/issues/329): the cases [#327](https://github.com/dataheld/nullkomma/pull/327) left open; the processx `supervise` analysis.
-- [#330](https://github.com/dataheld/nullkomma/issues/330): `nk mcp` outlives its client.
 - [#331](https://github.com/dataheld/nullkomma/pull/331): this fix; its first version, a watchdog, was reverted.
 - [#332](https://github.com/dataheld/nullkomma/pull/332): scratch copies; its `trap 'exit 130' INT` only keeps stopped runs from copying back, unrelated.
-- [#333](https://github.com/dataheld/nullkomma/issues/333): `nk mcp` already stops tool calls with the task's `shutdown.signal`.
-- [#285](https://github.com/dataheld/nullkomma/issues/285): `nk mcp` hangs and ignores SIGTERM, from a process-compose startup race; a different cause.
 - [processx: cleaning up subprocesses](https://processx.r-lib.org/articles/cleanup.html).

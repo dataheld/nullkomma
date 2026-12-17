@@ -9,17 +9,18 @@ Find output that a clean run should not print, then remove its cause.
 
 ## Run everything
 
-Use the `nullkomma` MCP server from `.mcp.json`;
-without it, run `nk <task>` in the dev shell and read its output.
+In the dev shell, `nk` lists the tasks.
 
-1. Call every task tool, one at a time, so each output belongs to one task.
+1. Run every task that exits with `nk <task>`, one at a time,
+   so each output belongs to one task.
    Skip tasks that change remote state, credentials or `flake.lock`
    (read the descriptions, e.g. `deploy`, `flake-update`),
    unless the user asks for them.
    Run `flake-check` last; it takes longest.
-1. Start each service with `pc_process_start`.
-   Wait until `pc_process_get` reports it ready,
-   read `pc_process_logs`, then stop it with `pc_process_stop`.
+1. Start each task that serves until stopped with `nk <task>` in the background.
+   Wait until `process-compose process list` reports it ready,
+   read `process-compose process logs` of it and of each prerequisite,
+   then stop them with `process-compose down`.
 
 ## Review the output
 

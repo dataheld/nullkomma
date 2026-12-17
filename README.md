@@ -79,6 +79,7 @@ and the `all` and `check` groups are disabled.
 `up` does not report a failed task in its exit status; `nk <task>` does.
 Other commands, e.g. `process-compose process logs r-test`,
 reach the running tree through a per-checkout socket.
+Without a terminal, as agents run it, `up` logs instead of drawing its UI.
 
 ### Flake outputs and `nix`
 
@@ -102,11 +103,7 @@ builds and checks run sandboxed, on the files Git tracks (`git add` new files fi
 
 The [`agents`](#agents) plugin [links](#files-in-your-repository) two things that coding agents read:
 
-- `.mcp.json` lists [MCP] servers.
-  `nullkomma` (`nk mcp`) serves the tasks as tools,
-  and process-compose's own tools to start, stop and read the logs of services.
-  It runs its own process-compose instance, not the one of an interactive `process-compose up`.
-  Plugins add servers for their tools (see the MCP column under [Plugins](#plugins)).
+- `.mcp.json` lists the [MCP] servers that plugins add for their tools (see the MCP column under [Plugins](#plugins)).
   The agent starts each server when it needs it, so they are not processes of the `dev` tree.
   Stdio servers start in the development shell (`nix develop --command`),
   so they and the processes they start see its environment.
@@ -279,8 +276,7 @@ perSystem = { config, pkgs, ... }: {
 Tasks that `nix flake check` can't run, e.g. because they need network, join `all` instead: `all.depends_on.<name>`.
 Use process-compose's own settings, such as
 [`watch`](https://f1bonacc1.github.io/process-compose/launcher/#watching-files) (`cascade = true` also reruns dependents),
-`readiness_probe` and `availability`;
-a task's own `mcp` block, e.g. `mcp.type = "resource"`, changes how `nk mcp` serves it.
+`readiness_probe` and `availability`.
 Change plugins' tasks with ordinary module merging, e.g. `lib.mkForce` on a `command`;
 builds and checks then use the changed task too.
 
@@ -375,7 +371,7 @@ Those marked under Default are enabled unless you opt out.
 
 | Plugin                                                                 | Default | `devShells`                                                                                                    | `formatter`                                | `checks`                                                    | `packages`         | `apps`                     | `taskRunners`                                                                                                                                                  | `processTrees`                                                                                                                                                | MCP                                           |
 | ---------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- | ------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks)   |                    |                            | `all`, `check`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `mcp`, `graph`                                                         | `dev`: `treefmt`                                                                                                                                              | `nullkomma`                                   |
+| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks)   |                    |                            | `all`, `check`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `graph`                                                                | `dev`: `treefmt`                                                                                                                                              |                                               |
 | [`nix`](#nix)                                                          | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                  |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                                   | `nixos` ([mcp-nixos])                         |
 | [`markdown`][md]                                                       | ✅      | [`rumdl`]                                                                                                      | [`mdformat`], [`rumdl`]                    |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`json`][json]                                                         | ✅      | [JSON language server][jsonls]                                                                                 | [`jsonfmt`]                                |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
