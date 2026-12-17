@@ -532,6 +532,27 @@
           cmp ${root + "/tests/fixtures/r-brand/assets/brand.svg"} docs/brand.svg
           test ! -e .github/privacy.md -a ! -e privacy.md
         '';
+        # Quarto knits articles in an R process of its own, which must find the package.
+        r-pkgdown-quarto =
+          let
+            flake = callFlakeWith { nullkomma.r.extraPackages = [ "quarto" ]; } fixture;
+          in
+          check "r-pkgdown-quarto" ''
+            mkdir -p vignettes/articles
+            cat > vignettes/articles/greeting.qmd <<'QMD'
+            ---
+            title: Greeting
+            ---
+
+            ```{r}
+            library(nullkommafixture)
+            ```
+
+            `{r} hello("Quarto")`
+            QMD
+            ${task flake "r-build-site"}
+            grep -qF 'Hello, Quarto!' docs/articles/greeting.html
+          '';
         r-pkgdown-live =
           (check "r-pkgdown-live" ''
             # A stopped `process-compose run` signals its whole process group, so the builder needs its own.

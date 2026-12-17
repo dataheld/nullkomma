@@ -169,6 +169,13 @@
             # start Chrome first, so that this fails r-test instead, and give it time under the dev loop's start-up load.
             # Nix builds without a Nix browser (macOS) have no Chrome and work on a copy, so they still skip.
             chromote = lib.optionalString (lib.elem "chromote" pcfg.packages) ''options(chromote.timeout = 60); if (nzchar(Sys.getenv("CHROMOTE_CHROME")) || !nzchar(Sys.getenv("NIX_BUILD_TOP"))) invisible(chromote::default_chromote_object()$new_session()$close()); '';
+            # R processes started from here on, also those of other programs such as Quarto,
+            # find the working-tree package installed, as in R CMD check.
+            install = scratch: ''
+              export R_LIBS_USER="${scratch}/library"
+              mkdir "$R_LIBS_USER"
+              R CMD INSTALL --library="$R_LIBS_USER" .
+            '';
             pkgdown = pkgs.writeShellApplication {
               name = "r-build-site";
               runtimeInputs = [
@@ -177,10 +184,10 @@
                 pkgs.pandoc
               ];
               text = ''
-                R_USER_CACHE_DIR="$(mktemp -d)"
-                export R_USER_CACHE_DIR
-                trap 'rm -rf "$R_USER_CACHE_DIR"' EXIT
-                mkdir "$R_USER_CACHE_DIR/R"
+                scratch="$(mktemp -d)"
+                trap 'rm -rf "$scratch"' EXIT
+                export R_USER_CACHE_DIR="$scratch/cache"
+                mkdir -p "$R_USER_CACHE_DIR/R"
                 cp -R ${
                   pkgs.linkFarm "vendored-pkgdown" (
                     map (pin: {
@@ -190,6 +197,7 @@
                   )
                 } "$R_USER_CACHE_DIR/R/pkgdown"
                 chmod -R u+w "$R_USER_CACHE_DIR"
+                ${install "$scratch"}
                 r-contain Rscript --vanilla - <<'RS'
                 # Cached Sass paths make repeated Bootstrap copies overwrite read-only Nix assets.
                 options(sass.cache = FALSE)
@@ -206,7 +214,7 @@
                   body <- paste(readLines("${privacyBody}", encoding = "UTF-8"), collapse = "\n")
                   pkgdown::render_page(pkg, "title-body", list(pagetitle = ${builtins.toJSON privacy.title}, body = body), "${cfg.pkgdown.privacy.page}")
                 ''}
-                pkgdown::build_site(override = override, new_process = FALSE)
+                pkgdown::build_site(override = override, new_process = FALSE, install = FALSE)
                 if (nzchar(Sys.getenv("SOURCE_DATE_EPOCH"))) {
                   # pkgdown records wall-clock time even in otherwise reproducible builds.
                   metadata_path <- file.path(override$destination, "pkgdown.yml")
@@ -233,8 +241,7 @@
                   load=installed
                   scratch="$(mktemp -d)"
                   trap 'rm -rf "$scratch"' EXIT
-                  export R_LIBS_USER="$scratch"
-                  R CMD INSTALL --library="$R_LIBS_USER" .
+                  ${install "$scratch"}
                   # Like R CMD check: shinytest2 then runs apps from the installed package, not pkgload.
                   export TESTTHAT_IS_CHECKING=true
                 fi
