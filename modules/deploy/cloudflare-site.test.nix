@@ -30,6 +30,16 @@
             packages.site = pkgs.writeTextDir "content.txt" "Independent static assets\n";
           };
       };
+      private =
+        access:
+        raw {
+          imports = [ bare ];
+          nullkomma.cloudflareSite = {
+            domain = "example.org";
+            name = "private";
+            inherit access;
+          };
+        };
       inherit (fixtures) cloudflare;
       # What the plugin adds to the framework's outputs.
       added =
@@ -56,6 +66,13 @@
             nullkomma.opentofu.enable = false;
           }).debug.config.nullkomma.opentofu.enable;
         expectedError.msg = "conflicting definition values";
+      };
+      nullkomma.nix.unit.tests.testPrivateSitePrivacy = {
+        expr = (added (private { })).privacy;
+        expected = [
+          "cloudflare"
+          "cloudflareAccess"
+        ];
       };
       nullkomma.nix.unit.tests.testToolingWithoutSite = {
         expr = map added [
@@ -139,28 +156,91 @@
                 tofu show -json plan | jq '.planned_values.root_module.resources | map({key: .address, value: .values}) | from_entries'
               }
               site=${cloudflare.packages.${system}.site}
-              assets=$(jq -r .resource.cloudflare_workers_script.site.assets.directory ${tfConfig cloudflare})
+              assets=$(jq -r .resource.cloudflare_worker_version.site.assets.directory ${tfConfig cloudflare})
               cp -r "$site" expected-assets
               chmod -R u+w expected-assets
               rm expected-assets/_headers expected-assets/_redirects
               diff -r expected-assets "$assets"
-              plan ${tfConfig cloudflare} | jq -e \
-                --rawfile headers "$site/_headers" \
-                --rawfile redirects "$site/_redirects" '
-                ."cloudflare_workers_script.site" as $worker
+              plan ${tfConfig cloudflare} | jq -e --arg site "$site" '
+                ."cloudflare_worker.site" as $worker
+                | ."cloudflare_worker_version.site" as $version
                 | ."cloudflare_workers_custom_domain.subdomain" as $domain
-                | $worker.script_name == "fixture-site"
-                  and $worker.assets.config.headers == $headers
-                  and $worker.assets.config.redirects == $redirects
+                | $worker.name == "fixture-site"
+                  and $worker.subdomain == {enabled: false, previews_enabled: false}
+                  and $version.deploy
+                  and ($version.modules | map({name, content_type, content_file}) | sort_by(.name)) == [
+                    {name: "_headers", content_type: "text/plain", content_file: "\($site)/_headers"},
+                    {name: "_redirects", content_type: "text/plain", content_file: "\($site)/_redirects"}
+                  ]
                   and $domain.hostname == "www.example.org"
                   and $domain.service == "fixture-site"
               '
+              # Serve the domain only once the Worker has content.
+              jq -e '
+                .resource.cloudflare_workers_custom_domain.subdomain.depends_on == ["cloudflare_worker_version.site"]
+              ' ${tfConfig cloudflare}
               plan ${tfConfig (raw bare)} | jq -e '
-                keys == ["cloudflare_workers_script.site", "cloudflare_workers_script_subdomain.site"]
-                  and (."cloudflare_workers_script.site".assets.config | .headers == null and .redirects == null)
+                keys == ["cloudflare_worker.site", "cloudflare_worker_version.site"]
+                  and (."cloudflare_worker_version.site".modules // [] | length == 0)
               '
-              bareAssets=$(jq -r .resource.cloudflare_workers_script.site.assets.directory ${tfConfig (raw bare)})
+              plan ${
+                tfConfig (private {
+                  emails = [
+                    "jane@example.org"
+                    "joe@example.com"
+                  ];
+                })
+              } | jq -e '
+                ."cloudflare_zero_trust_access_application.site" as $app
+                | ."cloudflare_zero_trust_access_policy.site" as $policy
+                | $app.type == "self_hosted"
+                  and ($app.destinations | map(.type)) == ["worker"]
+                  and $policy.decision == "allow"
+                  and ($policy.include | map(.email.email) | sort) == ["jane@example.org", "joe@example.com"]
+              '
+              jq -e '
+                .resource.cloudflare_zero_trust_access_application.site.policies
+                  == [{id: "''${cloudflare_zero_trust_access_policy.site.id}", precedence: 1}]
+              ' config.tf.json
+              plan ${
+                tfConfig (private {
+                  accountMembers = true;
+                })
+              } | jq -e '
+                ."cloudflare_zero_trust_access_policy.site".include
+                | length == 1 and .[0].cloudflare_account_member != null and .[0].email == null
+              '
+              plan ${tfConfig (private { })} | jq -e '
+                (has("cloudflare_zero_trust_access_policy.site") | not)
+                  and (."cloudflare_zero_trust_access_application.site".policies // [] | length == 0)
+              '
+              # Deploy content only once Access guards the Worker.
+              jq -e '
+                .resource.cloudflare_worker_version.site.depends_on
+                  == ["cloudflare_zero_trust_access_application.site"]
+              ' ${tfConfig (private { })}
+              bareAssets=$(jq -r .resource.cloudflare_worker_version.site.assets.directory ${tfConfig (raw bare)})
               diff -r ${(raw bare).packages.${system}.site} "$bareAssets"
+              # Sites deployed with cloudflare_workers_script must keep their Worker.
+              tofu providers schema -json | jq '
+                .provider_schemas[].resource_schemas as $schemas
+                | {version: 4, serial: 1, lineage: "nullkomma", resources: [
+                    {type: "cloudflare_workers_script", attributes: {script_name: "fixture-site"}},
+                    {type: "cloudflare_workers_script_subdomain", attributes: {script_name: "fixture-site", enabled: false}}
+                  ] | map({
+                    mode: "managed",
+                    name: "site",
+                    type,
+                    provider: "provider[\"registry.opentofu.org/cloudflare/cloudflare\"]",
+                    instances: [{schema_version: $schemas[.type].version, attributes: (.attributes + {account_id: "0", id: "fixture-site"})}]
+                  })}
+              ' > terraform.tfstate
+              plan ${tfConfig (raw bare)} > /dev/null
+              tofu show -json plan | jq -e '
+                [.resource_changes[] | select(.type | startswith("cloudflare_workers_script")) | .change.actions]
+                  == [["forget"], ["forget"]]
+              '
+              rm terraform.tfstate
               mkdir identity && cd identity
               export TF_VAR_site_name=lap
               # Exercise our state-key wiring locally, without R2 credentials.
@@ -195,6 +275,7 @@
                   }
                   // options;
                   perSystem.terranix.terranixConfigurations.deploy.terraformWrapper.package = lib.mkForce tofu;
+                  perSystem.nullkomma.cloudflare.r2Credentials = lib.mkForce "";
                 })).terranix.terranixConfigurations.deploy.result.terraformWrapper;
             inferredWrapper = wrapper { worker = lib.mkForce null; };
             namedWrapper = wrapper {
@@ -205,7 +286,6 @@
           in
           pkgs.runCommand "nullkomma-cloudflare-name" { nativeBuildInputs = [ pkgs.git ]; } ''
             export CLOUDFLARE_ACCOUNT_ID=account CLOUDFLARE_STATE_BUCKET=state
-            export CLOUDFLARE_R2_ACCESS_KEY_ID=r2-key CLOUDFLARE_R2_SECRET_ACCESS_KEY=r2-secret
             export HOME=$TMPDIR/home
             mkdir -p "$HOME"
             export GIT_CONFIG_NOSYSTEM=1
@@ -272,6 +352,7 @@
             flake = raw {
               imports = [ bare ];
               perSystem.terranix.terranixConfigurations.deploy.terraformWrapper.package = lib.mkForce tofu;
+              perSystem.nullkomma.cloudflare.r2Credentials = lib.mkForce "export AWS_ACCESS_KEY_ID=r2-key AWS_SECRET_ACCESS_KEY=r2-secret";
             };
             deploy = lib.getExe flake.packages.${system}.deploy;
           in
@@ -284,15 +365,8 @@
             }
             ''
               export CALLED=$PWD/called CLOUDFLARE_ACCOUNT_ID=account CLOUDFLARE_STATE_BUCKET=state
-              export CLOUDFLARE_R2_ACCESS_KEY_ID=r2-key CLOUDFLARE_R2_SECRET_ACCESS_KEY=r2-secret
-              export AWS_ACCESS_KEY_ID=other-key AWS_SECRET_ACCESS_KEY=other-secret
               ${deploy}
               test -f "$CALLED"
-              if (unset CLOUDFLARE_R2_ACCESS_KEY_ID; ${deploy}) > /dev/null 2>error; then
-                echo "Deployment must reject missing Cloudflare R2 credentials" >&2
-                exit 1
-              fi
-              grep -q CLOUDFLARE_R2_ACCESS_KEY_ID error
               rm "$CALLED"
               mkdir project
               cd project
@@ -302,8 +376,8 @@
               ${task flake "cloudflare-plan"}
               printf '%s\n' plan > expected
               cmp expected "$CALLED"
-              ${task flake "cloudflare-plan"} -target=cloudflare_workers_script.site
-              printf '%s\n' plan -target=cloudflare_workers_script.site > expected
+              ${task flake "cloudflare-plan"} -target=cloudflare_worker.site
+              printf '%s\n' plan -target=cloudflare_worker.site > expected
               cmp expected "$CALLED"
               touch $out
             '';
