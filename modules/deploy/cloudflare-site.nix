@@ -45,7 +45,7 @@ in
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
           default = null;
           example = "example.org";
-          description = "Existing Cloudflare zone serving `<name>.<domain>`; null disables the shorthand.";
+          description = "Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`; null disables the shorthand.";
         };
         name = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching label);
@@ -270,7 +270,6 @@ in
                       subdomain = {
                         inherit account_id;
                         hostname = "${siteName}.${cfg.domain}";
-                        zone_name = cfg.domain;
                         service = "\${cloudflare_worker.site.name}";
                         depends_on = [ "cloudflare_worker_version.site" ];
                       };

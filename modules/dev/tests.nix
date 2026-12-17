@@ -98,6 +98,7 @@
       fixtures =
         lib.genAttrs [
           "cloudflare"
+          "closed"
           "python"
           "quarto"
           "quarto-branded"
@@ -173,6 +174,7 @@
               )
               (
                 removeAttrs fixtures [
+                  "closed"
                   "quarto-branded"
                   "r-off-nixpkgs"
                 ]

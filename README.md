@@ -628,8 +628,8 @@ OpenTofu's S3 backend gets R2 credentials derived from it as `AWS_*`; no AWS acc
   # One-time PIN.
   # nullkomma.cloudflareSite.access.emails = [ ];
 
-  # Existing Cloudflare zone serving `<name>.<domain>`; null disables the
-  # shorthand.
+  # Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`;
+  # null disables the shorthand.
   # nullkomma.cloudflareSite.domain = null;
 
   # Subdomain label and default Worker name; null infers the repository name
