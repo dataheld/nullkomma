@@ -117,7 +117,8 @@ Run commands inside its dev shell:
 Under `process-compose up`, tasks that rerun on changes may run in a copy,
 named in their logs.
 
-Workflows that serve until stopped, such as previews, start their prerequisites with them.
+Workflows that serve until stopped, such as previews,
+also start their prerequisites.
 Run them in the background,
 read the logs of each process with `process-compose process logs <name>`,
 and stop them with `process-compose down`.
