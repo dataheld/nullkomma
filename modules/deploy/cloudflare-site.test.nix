@@ -68,7 +68,7 @@
         expectedError.msg = "conflicting definition values";
       };
       nullkomma.nix.unit.tests.testPrivateSitePrivacy = {
-        expr = (added (private [ ])).privacy;
+        expr = (added (private { })).privacy;
         expected = [
           "cloudflare"
           "cloudflareAccess"
@@ -184,25 +184,41 @@
                   and (."cloudflare_worker_version.site".modules // [] | length == 0)
               '
               plan ${
-                tfConfig (private [
-                  "jane@example.org"
-                  "joe@example.com"
-                ])
+                tfConfig (private {
+                  emails = [
+                    "jane@example.org"
+                    "joe@example.com"
+                  ];
+                })
               } | jq -e '
                 ."cloudflare_zero_trust_access_application.site" as $app
+                | ."cloudflare_zero_trust_access_policy.site" as $policy
                 | $app.type == "self_hosted"
                   and ($app.destinations | map(.type)) == ["worker"]
-                  and ($app.policies | map(.decision)) == ["allow"]
-                  and ($app.policies[0].include | map(.email.email) | sort) == ["jane@example.org", "joe@example.com"]
+                  and $policy.decision == "allow"
+                  and ($policy.include | map(.email.email) | sort) == ["jane@example.org", "joe@example.com"]
               '
-              plan ${tfConfig (private [ ])} | jq -e '
-                ."cloudflare_zero_trust_access_application.site".policies // [] | length == 0
+              jq -e '
+                .resource.cloudflare_zero_trust_access_application.site.policies
+                  == [{id: "''${cloudflare_zero_trust_access_policy.site.id}", precedence: 1}]
+              ' config.tf.json
+              plan ${
+                tfConfig (private {
+                  accountMembers = true;
+                })
+              } | jq -e '
+                ."cloudflare_zero_trust_access_policy.site".include
+                | length == 1 and .[0].cloudflare_account_member != null and .[0].email == null
+              '
+              plan ${tfConfig (private { })} | jq -e '
+                (has("cloudflare_zero_trust_access_policy.site") | not)
+                  and (."cloudflare_zero_trust_access_application.site".policies // [] | length == 0)
               '
               # Deploy content only once Access guards the Worker.
               jq -e '
                 .resource.cloudflare_worker_version.site.depends_on
                   == ["cloudflare_zero_trust_access_application.site"]
-              ' ${tfConfig (private [ ])}
+              ' ${tfConfig (private { })}
               bareAssets=$(jq -r .resource.cloudflare_worker_version.site.assets.directory ${tfConfig (raw bare)})
               diff -r ${(raw bare).packages.${system}.site} "$bareAssets"
               # Sites deployed with cloudflare_workers_script must keep their Worker.

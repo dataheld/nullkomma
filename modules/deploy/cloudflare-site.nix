@@ -12,6 +12,11 @@ in
       siteName = if cfg.name == null then "\${var.site_name}" else cfg.name;
       workerName = if cfg.worker == null then siteName else cfg.worker;
       missing = "is required to plan or deploy; see https://github.com/dataheld/nullkomma#cloudflaresite";
+      private = cfg.access != null;
+      include = lib.optionals private (
+        map (email: { email = { inherit email; }; }) cfg.access.emails
+        ++ lib.optional cfg.access.accountMembers { cloudflare_account_member = { }; }
+      );
     in
     {
       imports = [
@@ -20,10 +25,21 @@ in
       ];
       options.nullkomma.cloudflareSite = {
         access = lib.mkOption {
-          type = lib.types.nullOr (lib.types.listOf (lib.types.strMatching "[^@[:space:]]+@[^@[:space:]]+"));
+          type = lib.types.nullOr (
+            lib.types.submodule {
+              options = {
+                accountMembers = lib.mkEnableOption "sign-in for members of the Cloudflare account, with the Cloudflare login method";
+                emails = lib.mkOption {
+                  type = lib.types.listOf (lib.types.strMatching "[^@[:space:]]+@[^@[:space:]]+");
+                  default = [ ];
+                  example = [ "jane@example.org" ];
+                  description = "Email addresses that may sign in, with a login method for invitees such as One-time PIN.";
+                };
+              };
+            }
+          );
           default = null;
-          example = [ "jane@example.org" ];
-          description = "Email addresses that may sign in to the Worker through Cloudflare Access; null makes it public, `[ ]` admits no one. The account needs Zero Trust and a login method for invitees, such as One-time PIN.";
+          description = "Who may sign in to the Worker through Cloudflare Access; null makes it public, `{ }` admits no one. The account needs Zero Trust.";
         };
         domain = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
@@ -54,7 +70,7 @@ in
             de = ./_cloudflare-site/privacy.de.md;
           };
         };
-        nullkomma.privacy.sections.cloudflareAccess = lib.mkIf (cfg.access != null) {
+        nullkomma.privacy.sections.cloudflareAccess = lib.mkIf private {
           order = 210;
           markdown = {
             en = ./_cloudflare-site/access.en.md;
@@ -220,8 +236,13 @@ in
                         previews_enabled = false;
                       };
                     };
+                    cloudflare_zero_trust_access_policy.site = lib.mkIf (include != [ ]) {
+                      inherit account_id include;
+                      name = workerName;
+                      decision = "allow";
+                    };
                     # Guards the Worker on every hostname, not only the ones set here.
-                    cloudflare_zero_trust_access_application.site = lib.mkIf (cfg.access != null) {
+                    cloudflare_zero_trust_access_application.site = lib.mkIf private {
                       inherit account_id;
                       name = workerName;
                       type = "self_hosted";
@@ -229,9 +250,9 @@ in
                         type = "worker";
                         inherit worker_id;
                       };
-                      policies = lib.optional (cfg.access != [ ]) {
-                        decision = "allow";
-                        include = map (email: { email = { inherit email; }; }) cfg.access;
+                      policies = lib.optional (include != [ ]) {
+                        id = "\${cloudflare_zero_trust_access_policy.site.id}";
+                        precedence = 1;
                       };
                     };
                     cloudflare_worker_version.site = {
@@ -243,7 +264,7 @@ in
                       };
                       modules = settings;
                     }
-                    // lib.optionalAttrs (cfg.access != null) {
+                    // lib.optionalAttrs private {
                       depends_on = [ "cloudflare_zero_trust_access_application.site" ];
                     };
                     cloudflare_workers_custom_domain = lib.optionalAttrs (cfg.domain != null) {
