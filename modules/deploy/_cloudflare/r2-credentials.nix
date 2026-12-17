@@ -26,5 +26,10 @@ in
       ${lib.getExe' coreutils "sha256sum"} |
       ${lib.getExe' coreutils "cut"} --delimiter ' ' --fields 1
   )"
+  # GitHub Actions hides the secrets a workflow names in its logs,
+  # but not values derived from them.
+  if [[ "''${GITHUB_ACTIONS:-}" == true ]]; then
+    echo "::add-mask::$AWS_SECRET_ACCESS_KEY" >&2
+  fi
   export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 ''
