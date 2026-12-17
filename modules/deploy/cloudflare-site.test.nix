@@ -195,6 +195,7 @@
                   }
                   // options;
                   perSystem.terranix.terranixConfigurations.deploy.terraformWrapper.package = lib.mkForce tofu;
+                  perSystem.nullkomma.cloudflare.r2Credentials = lib.mkForce "";
                 })).terranix.terranixConfigurations.deploy.result.terraformWrapper;
             inferredWrapper = wrapper { worker = lib.mkForce null; };
             namedWrapper = wrapper {
@@ -205,7 +206,6 @@
           in
           pkgs.runCommand "nullkomma-cloudflare-name" { nativeBuildInputs = [ pkgs.git ]; } ''
             export CLOUDFLARE_ACCOUNT_ID=account CLOUDFLARE_STATE_BUCKET=state
-            export CLOUDFLARE_R2_ACCESS_KEY_ID=r2-key CLOUDFLARE_R2_SECRET_ACCESS_KEY=r2-secret
             export HOME=$TMPDIR/home
             mkdir -p "$HOME"
             export GIT_CONFIG_NOSYSTEM=1
@@ -272,6 +272,7 @@
             flake = raw {
               imports = [ bare ];
               perSystem.terranix.terranixConfigurations.deploy.terraformWrapper.package = lib.mkForce tofu;
+              perSystem.nullkomma.cloudflare.r2Credentials = lib.mkForce "export AWS_ACCESS_KEY_ID=r2-key AWS_SECRET_ACCESS_KEY=r2-secret";
             };
             deploy = lib.getExe flake.packages.${system}.deploy;
           in
@@ -284,15 +285,8 @@
             }
             ''
               export CALLED=$PWD/called CLOUDFLARE_ACCOUNT_ID=account CLOUDFLARE_STATE_BUCKET=state
-              export CLOUDFLARE_R2_ACCESS_KEY_ID=r2-key CLOUDFLARE_R2_SECRET_ACCESS_KEY=r2-secret
-              export AWS_ACCESS_KEY_ID=other-key AWS_SECRET_ACCESS_KEY=other-secret
               ${deploy}
               test -f "$CALLED"
-              if (unset CLOUDFLARE_R2_ACCESS_KEY_ID; ${deploy}) > /dev/null 2>error; then
-                echo "Deployment must reject missing Cloudflare R2 credentials" >&2
-                exit 1
-              fi
-              grep -q CLOUDFLARE_R2_ACCESS_KEY_ID error
               rm "$CALLED"
               mkdir project
               cd project
