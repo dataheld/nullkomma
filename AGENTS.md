@@ -46,9 +46,9 @@ flake.parts takes a PR adding it to flake.parts-website's `render.inputs`.
 
 Candidates for upstreaming instead of keeping here:
 
-- typed process-compose `watch` and MCP options in
+- typed process-compose `watch` options in
   [process-compose-flake](https://github.com/Platonic-Systems/process-compose-flake)
-  (#276, #277), and the `taskRunners`/`processTrees` schemas in
+  (#276), and the `taskRunners`/`processTrees` schemas in
   [flake-schemas](https://github.com/DeterminateSystems/flake-schemas) (#278);
 - read-only store links for Git-ignored files in
   [mightyiam/files](https://github.com/mightyiam/files);
@@ -113,11 +113,15 @@ This project's development environment comes from [nullkomma](https://github.com
 Run commands inside its dev shell:
 `direnv exec . <command>`, or `nix develop --command <command>` without direnv.
 `nk` lists the project's workflows;
-`nk <name> [args]` runs one.
-Agents can also use them as MCP tools, from `.mcp.json`.
-Both run in the working tree;
-under `process-compose up`, tasks that rerun on changes may run in a copy,
+`nk <name> [args]` runs one in the working tree.
+Under `process-compose up`, tasks that rerun on changes may run in a copy,
 named in their logs.
+
+Workflows that serve until stopped, such as previews, start their prerequisites with them.
+Run them in the background,
+read the logs of each process with `process-compose process logs <name>`,
+and stop them with `process-compose down`.
+Each working tree has its own process-compose server.
 
 Check your work locally, from fastest to strictest:
 
