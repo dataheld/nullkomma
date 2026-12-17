@@ -12,6 +12,11 @@ in
       siteName = if cfg.name == null then "\${var.site_name}" else cfg.name;
       workerName = if cfg.worker == null then siteName else cfg.worker;
       missing = "is required to plan or deploy; see https://github.com/dataheld/nullkomma#cloudflaresite";
+      private = cfg.access != null;
+      include = lib.optionals private (
+        map (email: { email = { inherit email; }; }) cfg.access.emails
+        ++ lib.optional cfg.access.accountMembers { cloudflare_account_member = { }; }
+      );
     in
     {
       imports = [
@@ -19,6 +24,23 @@ in
         opentofu
       ];
       options.nullkomma.cloudflareSite = {
+        access = lib.mkOption {
+          type = lib.types.nullOr (
+            lib.types.submodule {
+              options = {
+                accountMembers = lib.mkEnableOption "sign-in for members of the Cloudflare account, with the Cloudflare login method";
+                emails = lib.mkOption {
+                  type = lib.types.listOf (lib.types.strMatching "[^@[:space:]]+@[^@[:space:]]+");
+                  default = [ ];
+                  example = [ "jane@example.org" ];
+                  description = "Email addresses that may sign in, with a login method for invitees such as One-time PIN.";
+                };
+              };
+            }
+          );
+          default = null;
+          description = "Who may sign in to the Worker through Cloudflare Access; null makes it public, `{ }` admits no one. The account needs Zero Trust.";
+        };
         domain = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
           default = null;
@@ -48,6 +70,13 @@ in
             de = ./_cloudflare-site/privacy.de.md;
           };
         };
+        nullkomma.privacy.sections.cloudflareAccess = lib.mkIf private {
+          order = 210;
+          markdown = {
+            en = ./_cloudflare-site/access.en.md;
+            de = ./_cloudflare-site/access.de.md;
+          };
+        };
         perSystem =
           { config, pkgs, ... }:
           let
@@ -56,10 +85,15 @@ in
             provider =
               (import inputs.terraform-providers-bin { nixpkgs = pkgs; }).providers.cloudflare.cloudflare;
             account_id = "\${var.account_id}";
-            script_name = "\${cloudflare_workers_script.site.script_name}";
-            # Like Wrangler, pass these as settings rather than publishing them;
+            worker_id = "\${cloudflare_worker.site.id}";
+            # Like Wrangler, upload these as settings rather than publishing them;
             # the provider uploads every file in the assets directory.
-            optionalFile = name: "\${fileexists(\"${site}/${name}\") ? file(\"${site}/${name}\") : null}";
+            settings = ''
+              ''${[for name in ["_headers", "_redirects"] : {
+                name = name
+                content_type = "text/plain"
+                content_file = "${site}/''${name}"
+              } if fileexists("${site}/''${name}")]}'';
             assets = pkgs.runCommand "site-assets" { } ''
               cp -r ${site} $out
               chmod -R u+w $out
@@ -179,31 +213,66 @@ in
                       error_message = "Cloudflare name must be a lowercase DNS label (1-63 characters).";
                     };
                   };
+                  # Sites deployed before cloudflare_worker keep their Worker,
+                  # once `tofu import cloudflare_worker.site <account_id>/<worker>` adopts it.
+                  removed =
+                    map
+                      (from: {
+                        inherit from;
+                        lifecycle.destroy = false;
+                      })
+                      [
+                        "cloudflare_workers_script.site"
+                        "cloudflare_workers_script_subdomain.site"
+                      ];
                   resource = {
-                    cloudflare_workers_script.site = {
+                    cloudflare_worker.site = {
                       inherit account_id;
-                      script_name = workerName;
-                      assets = {
-                        directory = "${assets}";
-                        config = {
-                          not_found_handling = "404-page";
-                          headers = optionalFile "_headers";
-                          redirects = optionalFile "_redirects";
-                        };
+                      name = workerName;
+                      # Serve only on the custom domains.
+                      subdomain = {
+                        enabled = false;
+                        previews_enabled = false;
                       };
                     };
-                    # Serve only on the custom domains.
-                    cloudflare_workers_script_subdomain.site = {
-                      inherit account_id script_name;
-                      enabled = false;
-                      previews_enabled = false;
+                    cloudflare_zero_trust_access_policy.site = lib.mkIf (include != [ ]) {
+                      inherit account_id include;
+                      name = workerName;
+                      decision = "allow";
+                    };
+                    # Guards the Worker on every hostname, not only the ones set here.
+                    cloudflare_zero_trust_access_application.site = lib.mkIf private {
+                      inherit account_id;
+                      name = workerName;
+                      type = "self_hosted";
+                      destinations = lib.singleton {
+                        type = "worker";
+                        inherit worker_id;
+                      };
+                      policies = lib.optional (include != [ ]) {
+                        id = "\${cloudflare_zero_trust_access_policy.site.id}";
+                        precedence = 1;
+                      };
+                    };
+                    cloudflare_worker_version.site = {
+                      inherit account_id worker_id;
+                      deploy = true;
+                      assets = {
+                        directory = "${assets}";
+                        config.not_found_handling = "404-page";
+                      };
+                      modules = settings;
+                    }
+                    // lib.optionalAttrs private {
+                      depends_on = [ "cloudflare_zero_trust_access_application.site" ];
                     };
                     cloudflare_workers_custom_domain = lib.optionalAttrs (cfg.domain != null) {
                       subdomain = {
                         inherit account_id;
                         hostname = "${siteName}.${cfg.domain}";
                         zone_name = cfg.domain;
-                        service = script_name;
+                        service = "\${cloudflare_worker.site.name}";
+                        depends_on = [ "cloudflare_worker_version.site" ];
                       };
                     };
                   };
