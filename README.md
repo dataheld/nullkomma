@@ -612,17 +612,11 @@ OpenTofu's S3 backend gets R2 credentials derived from it as `AWS_*`; no AWS acc
   # Whether to enable the cloudflareSite plugin.
   nullkomma.cloudflareSite.enable = true;
 
-  # Who may sign in to the Worker through Cloudflare Access; null makes it
-  # public, `{ }` admits no one. The account needs Zero Trust.
+  # Attributes of the Worker's [Access
+  # policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy),
+  # such as `include`, with `decision = "allow"` by default; null makes the
+  # Worker public, `{ }` admits no one. The account needs Zero Trust.
   # nullkomma.cloudflareSite.access = null;
-
-  # Whether to enable sign-in for members of the Cloudflare account, with the
-  # Cloudflare login method.
-  # nullkomma.cloudflareSite.access.accountMembers = false;
-
-  # Email addresses that may sign in, with a login method for invitees such as
-  # One-time PIN.
-  # nullkomma.cloudflareSite.access.emails = [ ];
 
   # Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`;
   # null disables the shorthand.

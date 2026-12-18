@@ -192,10 +192,8 @@
               '
               plan ${
                 tfConfig (private {
-                  emails = [
-                    "jane@example.org"
-                    "joe@example.com"
-                  ];
+                  include = [ { email_domain.domain = "example.org"; } ];
+                  session_duration = "1h";
                 })
               } | jq -e '
                 ."cloudflare_zero_trust_access_application.site" as $app
@@ -203,20 +201,13 @@
                 | $app.type == "self_hosted"
                   and ($app.destinations | map(.type)) == ["worker"]
                   and $policy.decision == "allow"
-                  and ($policy.include | map(.email.email) | sort) == ["jane@example.org", "joe@example.com"]
+                  and ($policy.include | map(.email_domain.domain)) == ["example.org"]
+                  and $policy.session_duration == "1h"
               '
               jq -e '
                 .resource.cloudflare_zero_trust_access_application.site.policies
                   == [{id: "''${cloudflare_zero_trust_access_policy.site.id}", precedence: 1}]
               ' config.tf.json
-              plan ${
-                tfConfig (private {
-                  accountMembers = true;
-                })
-              } | jq -e '
-                ."cloudflare_zero_trust_access_policy.site".include
-                | length == 1 and .[0].cloudflare_account_member != null and .[0].email == null
-              '
               plan ${tfConfig (private { })} | jq -e '
                 (has("cloudflare_zero_trust_access_policy.site") | not)
                   and (."cloudflare_zero_trust_access_application.site".policies // [] | length == 0)

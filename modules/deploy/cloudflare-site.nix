@@ -13,10 +13,7 @@ in
       workerName = if cfg.worker == null then siteName else cfg.worker;
       missing = "is required to plan or deploy; see https://github.com/dataheld/nullkomma#cloudflaresite";
       private = cfg.access != null;
-      include = lib.optionals private (
-        map (email: { email = { inherit email; }; }) cfg.access.emails
-        ++ lib.optional cfg.access.accountMembers { cloudflare_account_member = { }; }
-      );
+      admits = private && cfg.access != { };
     in
     {
       imports = [
@@ -25,21 +22,10 @@ in
       ];
       options.nullkomma.cloudflareSite = {
         access = lib.mkOption {
-          type = lib.types.nullOr (
-            lib.types.submodule {
-              options = {
-                accountMembers = lib.mkEnableOption "sign-in for members of the Cloudflare account, with the Cloudflare login method";
-                emails = lib.mkOption {
-                  type = lib.types.listOf (lib.types.strMatching "[^@[:space:]]+@[^@[:space:]]+");
-                  default = [ ];
-                  example = [ "jane@example.org" ];
-                  description = "Email addresses that may sign in, with a login method for invitees such as One-time PIN.";
-                };
-              };
-            }
-          );
+          type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
           default = null;
-          description = "Who may sign in to the Worker through Cloudflare Access; null makes it public, `{ }` admits no one. The account needs Zero Trust.";
+          example.include = [ { email_domain.domain = "example.org"; } ];
+          description = "Attributes of the Worker's [Access policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy), such as `include`, with `decision = \"allow\"` by default; null makes the Worker public, `{ }` admits no one. The account needs Zero Trust.";
         };
         domain = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
@@ -235,11 +221,14 @@ in
                         previews_enabled = false;
                       };
                     };
-                    cloudflare_zero_trust_access_policy.site = lib.mkIf (include != [ ]) {
-                      inherit account_id include;
-                      name = workerName;
-                      decision = "allow";
-                    };
+                    cloudflare_zero_trust_access_policy.site = lib.mkIf admits (
+                      {
+                        inherit account_id;
+                        name = workerName;
+                        decision = "allow";
+                      }
+                      // cfg.access
+                    );
                     # Guards the Worker on every hostname, not only the ones set here.
                     cloudflare_zero_trust_access_application.site = lib.mkIf private {
                       inherit account_id;
@@ -249,7 +238,7 @@ in
                         type = "worker";
                         inherit worker_id;
                       };
-                      policies = lib.optional (include != [ ]) {
+                      policies = lib.optional admits {
                         id = "\${cloudflare_zero_trust_access_policy.site.id}";
                         precedence = 1;
                       };
