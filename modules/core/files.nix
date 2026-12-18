@@ -202,9 +202,12 @@
             check.depends_on = lib.mkIf (files != { }) {
               project-files.condition = "process_completed_successfully";
             };
+            all.depends_on = lib.mkIf (links != { }) {
+              link-files.condition = "process_completed_successfully";
+            };
           };
           # Re-entering the dev shell, as direnv does when the flake changes, follows the Nix configuration.
-          # A refusal is reported, but does not stop the shell.
+          # A refusal is reported, but does not stop the shell; `all` fails on it.
           nullkomma.devShell.shellHook = lib.mkIf (links != { }) "${lib.getExe link} || true";
         };
     };
