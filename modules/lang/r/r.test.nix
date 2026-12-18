@@ -532,16 +532,16 @@
           cmp ${root + "/tests/fixtures/r-brand/assets/brand.svg"} docs/brand.svg
           test ! -e .github/privacy.md -a ! -e privacy.md
         '';
-        # Quarto knits articles in an R process of its own, which must find the package.
-        r-pkgdown-quarto =
+        # Articles render in R processes of their own, which must find the package.
+        r-pkgdown-articles =
           let
             flake = callFlakeWith { nullkomma.r.extraPackages = [ "quarto" ]; } fixture;
           in
-          check "r-pkgdown-quarto" ''
+          check "r-pkgdown-articles" ''
             mkdir -p vignettes/articles
-            cat > vignettes/articles/greeting.qmd <<'QMD'
+            cat > vignettes/articles/quarto.qmd <<'QMD'
             ---
-            title: Greeting
+            title: Quarto
             ---
 
             ```{r}
@@ -550,8 +550,20 @@
 
             `{r} hello("Quarto")`
             QMD
+            cat > vignettes/articles/markdown.Rmd <<'RMD'
+            ---
+            title: R Markdown
+            ---
+
+            ```{r}
+            library(nullkommafixture)
+            ```
+
+            `r hello("R Markdown")`
+            RMD
             ${task flake "r-build-site"}
-            grep -qF 'Hello, Quarto!' docs/articles/greeting.html
+            grep -qF 'Hello, Quarto!' docs/articles/quarto.html
+            grep -qF 'Hello, R Markdown!' docs/articles/markdown.html
           '';
         r-pkgdown-live =
           (check "r-pkgdown-live" ''
