@@ -13,10 +13,10 @@
         domain = "nullkomma.maxheld.de";
         name = "closed";
         worker = "nullkomma-closed";
-        access = {
-          accountMembers = true;
-          emails = [ "maximilian.held83@gmail.com" ];
-        };
+        access.include = [
+          { email.email = "maximilian.held83@gmail.com"; }
+          { cloudflare_account_member = { }; }
+        ];
       };
       perSystem =
         { pkgs, ... }:

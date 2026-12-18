@@ -40,19 +40,6 @@
             inherit access;
           };
         };
-      accessRules =
-        access:
-        let
-          inherit ((tfConfig (private access)).value) resource;
-        in
-        {
-          attached = resource.cloudflare_zero_trust_access_application.site.policies or [ ] != [ ];
-          rules = lib.mapNullable (lib.getAttrs [
-            "include"
-            "require"
-            "exclude"
-          ]) (resource.cloudflare_zero_trust_access_policy.site or null);
-        };
       inherit (fixtures) cloudflare closed;
       # What the plugin adds to the framework's outputs.
       added =
@@ -86,64 +73,6 @@
           "cloudflare"
           "cloudflareAccess"
         ];
-      };
-      nullkomma.nix.unit.tests.testAccessRules = {
-        expr = lib.mapAttrs (_: accessRules) {
-          nobody = { };
-          domain.emailDomains = [ "determinate.systems" ];
-          group.include = [ { group.id = "group-id"; } ];
-          all = {
-            emails = [ "jane@example.org" ];
-            emailDomains = [ "example.net" ];
-            accountMembers = true;
-            include = [ { group.id = "group-id"; } ];
-            require = [ { login_method.id = "github-id"; } ];
-            exclude = [ { email.email = "joe@example.net"; } ];
-          };
-        };
-        expected = {
-          nobody = {
-            attached = false;
-            rules = null;
-          };
-          domain = {
-            attached = true;
-            rules = {
-              include = [ { email_domain.domain = "determinate.systems"; } ];
-              require = [ ];
-              exclude = [ ];
-            };
-          };
-          group = {
-            attached = true;
-            rules = {
-              include = [ { group.id = "group-id"; } ];
-              require = [ ];
-              exclude = [ ];
-            };
-          };
-          all = {
-            attached = true;
-            rules = {
-              include = [
-                { email.email = "jane@example.org"; }
-                { email_domain.domain = "example.net"; }
-                { cloudflare_account_member = { }; }
-                { group.id = "group-id"; }
-              ];
-              require = [ { login_method.id = "github-id"; } ];
-              exclude = [ { email.email = "joe@example.net"; } ];
-            };
-          };
-        };
-      };
-      nullkomma.nix.unit.tests.testAccessEmailIsLiteral = {
-        expr = accessRules { emails = [ "*@example.org" ]; };
-        expectedError.msg = "use `emailDomains`";
-      };
-      nullkomma.nix.unit.tests.testAccessNarrowsAdmitted = {
-        expr = accessRules { exclude = [ { email.email = "joe@example.net"; } ]; };
-        expectedError.msg = "`require` and `exclude` only narrow";
       };
       nullkomma.nix.unit.tests.testToolingWithoutSite = {
         expr = map added [
@@ -263,13 +192,8 @@
               '
               plan ${
                 tfConfig (private {
-                  emails = [
-                    "jane@example.org"
-                    "joe@example.com"
-                  ];
-                  emailDomains = [ "example.net" ];
-                  require = [ { login_method.id = "identity-provider-id"; } ];
-                  exclude = [ { email.email = "joe@example.net"; } ];
+                  include = [ { email_domain.domain = "example.org"; } ];
+                  session_duration = "1h";
                 })
               } | jq -e '
                 ."cloudflare_zero_trust_access_application.site" as $app
@@ -277,23 +201,13 @@
                 | $app.type == "self_hosted"
                   and ($app.destinations | map(.type)) == ["worker"]
                   and $policy.decision == "allow"
-                  and ($policy.include | map(.email.email // .email_domain.domain) | sort)
-                    == ["example.net", "jane@example.org", "joe@example.com"]
-                  and ($policy.require | map(.login_method.id)) == ["identity-provider-id"]
-                  and ($policy.exclude | map(.email.email)) == ["joe@example.net"]
+                  and ($policy.include | map(.email_domain.domain)) == ["example.org"]
+                  and $policy.session_duration == "1h"
               '
               jq -e '
                 .resource.cloudflare_zero_trust_access_application.site.policies
                   == [{id: "''${cloudflare_zero_trust_access_policy.site.id}", precedence: 1}]
               ' config.tf.json
-              plan ${
-                tfConfig (private {
-                  accountMembers = true;
-                })
-              } | jq -e '
-                ."cloudflare_zero_trust_access_policy.site".include
-                | length == 1 and .[0].cloudflare_account_member != null and .[0].email == null
-              '
               plan ${tfConfig (private { })} | jq -e '
                 (has("cloudflare_zero_trust_access_policy.site") | not)
                   and (."cloudflare_zero_trust_access_application.site".policies // [] | length == 0)

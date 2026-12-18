@@ -8,25 +8,12 @@ in
     let
       cfg = config.nullkomma.cloudflareSite;
       label = "[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?";
-      hostname = lib.types.strMatching "${label}(\\.${label})+";
       inferName = cfg.name == null && (cfg.domain != null || cfg.worker == null);
       siteName = if cfg.name == null then "\${var.site_name}" else cfg.name;
       workerName = if cfg.worker == null then siteName else cfg.worker;
       missing = "is required to plan or deploy; see https://github.com/dataheld/nullkomma#cloudflaresite";
       private = cfg.access != null;
-      include = lib.optionals private (
-        map (email: { email = { inherit email; }; }) cfg.access.emails
-        ++ map (domain: { email_domain = { inherit domain; }; }) cfg.access.emailDomains
-        ++ lib.optional cfg.access.accountMembers { cloudflare_account_member = { }; }
-        ++ cfg.access.include
-      );
-      rules =
-        description:
-        lib.mkOption {
-          type = lib.types.listOf (lib.types.attrsOf (lib.types.attrsOf lib.types.anything));
-          default = [ ];
-          inherit description;
-        };
+      admits = private && cfg.access != { };
     in
     {
       imports = [
@@ -35,38 +22,13 @@ in
       ];
       options.nullkomma.cloudflareSite = {
         access = lib.mkOption {
-          type = lib.types.nullOr (
-            lib.types.submodule {
-              options = {
-                accountMembers = lib.mkEnableOption "sign-in for members of the Cloudflare account, with the Cloudflare login method";
-                emails = lib.mkOption {
-                  type = lib.types.listOf (
-                    lib.types.strMatching "[^@*[:space:]]+@[^@*[:space:]]+"
-                    // {
-                      description = "email address; Access matches `*` literally, so use `emailDomains` to admit a domain";
-                    }
-                  );
-                  default = [ ];
-                  example = [ "jane@example.org" ];
-                  description = "Email addresses that may sign in, with a login method for invitees such as One-time PIN.";
-                };
-                emailDomains = lib.mkOption {
-                  type = lib.types.listOf hostname;
-                  default = [ ];
-                  example = [ "example.org" ];
-                  description = "Domains whose email addresses may all sign in, with the login methods of `emails`.";
-                };
-                include = rules "Further rules, any of which admits a person, such as `{ group.id = \"<Access group ID>\"; }`.";
-                require = rules "Rules that every admitted person must also match, such as `{ login_method.id = \"<identity provider ID>\"; }`.";
-                exclude = rules "Rules that keep out a person whom the other rules admit, such as `{ email.email = \"jane@example.org\"; }`.";
-              };
-            }
-          );
+          type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
           default = null;
-          description = "Who may sign in to the Worker through Cloudflare Access; null makes it public, `{ }` admits no one. The account needs Zero Trust. `include`, `require` and `exclude` take [Access selectors](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/#selectors) as the Cloudflare API and Terraform write them. Selectors that name an identity provider, group, list or other Zero Trust resource need it set up in the account first; selectors that check data the privacy section does not name, such as device posture, need a section of their own in `nullkomma.privacy.sections`.";
+          example.include = [ { email_domain.domain = "example.org"; } ];
+          description = "Attributes of the Worker's [Access policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy), such as `include`, with `decision = \"allow\"` by default; null makes the Worker public, `{ }` admits no one. The account needs Zero Trust.";
         };
         domain = lib.mkOption {
-          type = lib.types.nullOr hostname;
+          type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
           default = null;
           example = "example.org";
           description = "Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`; null disables the shorthand.";
@@ -229,10 +191,6 @@ in
                       "skip_s3_checksum"
                     ] (_: true);
                   };
-                  assertions = lib.optional private {
-                    assertion = include != [ ] || cfg.access.require ++ cfg.access.exclude == [ ];
-                    message = "nullkomma.cloudflareSite.access: `require` and `exclude` only narrow whom `emails`, `emailDomains`, `accountMembers` and `include` admit; set one of these.";
-                  };
                   variable.account_id.type = "string";
                   variable.site_name = lib.mkIf inferName {
                     type = "string";
@@ -263,12 +221,14 @@ in
                         previews_enabled = false;
                       };
                     };
-                    cloudflare_zero_trust_access_policy.site = lib.mkIf (include != [ ]) {
-                      inherit account_id include;
-                      inherit (cfg.access) require exclude;
-                      name = workerName;
-                      decision = "allow";
-                    };
+                    cloudflare_zero_trust_access_policy.site = lib.mkIf admits (
+                      {
+                        inherit account_id;
+                        name = workerName;
+                        decision = "allow";
+                      }
+                      // cfg.access
+                    );
                     # Guards the Worker on every hostname, not only the ones set here.
                     cloudflare_zero_trust_access_application.site = lib.mkIf private {
                       inherit account_id;
@@ -278,7 +238,7 @@ in
                         type = "worker";
                         inherit worker_id;
                       };
-                      policies = lib.optional (include != [ ]) {
+                      policies = lib.optional admits {
                         id = "\${cloudflare_zero_trust_access_policy.site.id}";
                         precedence = 1;
                       };

@@ -612,40 +612,11 @@ OpenTofu's S3 backend gets R2 credentials derived from it as `AWS_*`; no AWS acc
   # Whether to enable the cloudflareSite plugin.
   nullkomma.cloudflareSite.enable = true;
 
-  # Who may sign in to the Worker through Cloudflare Access; null makes it
-  # public, `{ }` admits no one. The account needs Zero Trust. `include`,
-  # `require` and `exclude` take [Access
-  # selectors](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/#selectors)
-  # as the Cloudflare API and Terraform write them. Selectors that name an
-  # identity provider, group, list or other Zero Trust resource need it set up
-  # in the account first; selectors that check data the privacy section does not
-  # name, such as device posture, need a section of their own in
-  # `nullkomma.privacy.sections`.
+  # Attributes of the Worker's [Access
+  # policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy),
+  # such as `include`, with `decision = "allow"` by default; null makes the
+  # Worker public, `{ }` admits no one. The account needs Zero Trust.
   # nullkomma.cloudflareSite.access = null;
-
-  # Whether to enable sign-in for members of the Cloudflare account, with the
-  # Cloudflare login method.
-  # nullkomma.cloudflareSite.access.accountMembers = false;
-
-  # Domains whose email addresses may all sign in, with the login methods of
-  # `emails`.
-  # nullkomma.cloudflareSite.access.emailDomains = [ ];
-
-  # Email addresses that may sign in, with a login method for invitees such as
-  # One-time PIN.
-  # nullkomma.cloudflareSite.access.emails = [ ];
-
-  # Rules that keep out a person whom the other rules admit, such as `{
-  # email.email = "jane@example.org"; }`.
-  # nullkomma.cloudflareSite.access.exclude = [ ];
-
-  # Further rules, any of which admits a person, such as `{ group.id = "<Access
-  # group ID>"; }`.
-  # nullkomma.cloudflareSite.access.include = [ ];
-
-  # Rules that every admitted person must also match, such as `{ login_method.id
-  # = "<identity provider ID>"; }`.
-  # nullkomma.cloudflareSite.access.require = [ ];
 
   # Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`;
   # null disables the shorthand.
