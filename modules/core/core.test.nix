@@ -223,6 +223,10 @@
               ".agents/skills/linked".source = template;
             };
           };
+          linkedAll = raw {
+            perSystem.nullkomma.links."linked.txt".text = "linked";
+            perSystem.process-compose.dev.settings.processes.treefmt.command = lib.mkForce "true";
+          };
         in
         {
           nullkomma.nix.unit.tests = {
@@ -602,6 +606,7 @@
                 "check"
                 "flake-checker"
                 "gitleaks-git"
+                "link-files"
                 "treefmt"
               ];
             };
@@ -691,6 +696,18 @@
               test ! -e formatted
               ${task formatting "all"}
               printf 'before\nafter\n' | diff - order
+              touch $out
+            '';
+            # `all` fails where `link-files` cannot link, which entering the dev shell only reports.
+            all-links = pkgs.runCommand "nullkomma-all-links" { } ''
+              ${harness.project template}
+              fails "Not linked, as Git does not ignore them" ${task linkedAll "all"}
+              printf '%s\n' linked.txt .nullkomma/ > .git/info/exclude
+              printf mine > linked.txt
+              fails "Not linked, as files of yours are in the way" ${task linkedAll "all"}
+              rm linked.txt
+              ${task linkedAll "all"}
+              test "$(cat linked.txt)" = linked
               touch $out
             '';
             scratch = pkgs.runCommand "nullkomma-scratch" { } ''
