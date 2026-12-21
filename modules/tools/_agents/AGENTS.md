@@ -2,7 +2,8 @@
 
 This project's development environment comes from [nullkomma](https://github.com/dataheld/nullkomma).
 Run commands inside its dev shell: `nix develop --command <command>`.
-Don't rely on `direnv exec`: direnv blocks each new Git worktree until the user allows it.
+Don't rely on `direnv exec`:
+direnv blocks each new Git worktree until the user allows it.
 `nk` lists the project's workflows;
 `nk <name> [args]` runs one in the working tree.
 Under `process-compose up`, tasks that rerun on changes may run in a copy,
