@@ -94,11 +94,20 @@
             lib.concatMapAttrsStringSep "" (
               path: f: "${command} ${lib.escapeShellArg path} ${f.source}\n"
             ) files;
-          # The dev shell runs it from wherever it was entered; tasks run in the root already.
-          link = script "link-files" [ pkgs.coreutils pkgs.findutils pkgs.git ] (
+          flake = builtins.path {
+            path = self.outPath + "/flake.nix";
+            name = "flake.nix";
+          };
+          # The dev shell runs it from wherever it was entered, which `nix develop ../other` does from
+          # inside another project; tasks run in the root already.
+          link = script "link-files" [ pkgs.coreutils pkgs.diffutils pkgs.findutils pkgs.git ] (
             ''
               git rev-parse --git-dir >/dev/null 2>&1 || exit 0
               cd ${config.nullkomma.root}
+              if ! cmp -s flake.nix ${flake}; then
+                echo "Not linked: this dev shell is not from $PWD/flake.nix." >&2
+                exit 1
+              fi
               bundle=${bundle}
             ''
             + builtins.readFile ./_links.sh

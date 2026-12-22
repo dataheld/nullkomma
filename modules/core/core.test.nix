@@ -192,13 +192,13 @@
               );
             }
           );
-          # A flake in `nested/`, below its repository's root.
+          # A flake in `default/`, below its repository's root.
           nestedFiles =
             inputs.flake-parts.lib.mkFlake
               {
                 inputs.self = {
-                  outPath = "/source/nested";
-                  sourceInfo.outPath = "/source";
+                  outPath = template;
+                  sourceInfo.outPath = dirOf template;
                 };
               }
               {
@@ -887,9 +887,15 @@
                 rm linked.txt
                 (${(perSystem fileVersions.old).nullkomma.devShell.shellHook})
                 test "$(cat linked.txt)" = old
+                # Another flake's dev shell, as from `nix develop ../other`, leaves the project's links alone.
+                (${(perSystem fixtures.shell).nullkomma.devShell.shellHook}) 2> other
+                grep -qxF "Not linked: this dev shell is not from $PWD/flake.nix." other
+                test "$(cat linked.txt)" = old
+                test "$(readlink $previous)/linked.txt" = "$(readlink linked.txt)"
                 # Each worktree has its own links and record of them, so an upgrade in one
                 # leaves another's links in place, to prune on its own upgrade (#367).
                 git worktree add -q --orphan -b linked ../linked
+                cp flake.nix ../linked
                 (cd ../linked && ${at "old"} && ${at "new"})
                 test ! -e ../linked/stale.txt
                 test "$(cat stale.txt)" = old
@@ -971,13 +977,14 @@
                 ''
                   git init --quiet
                   printf '%s\n' '*.txt' .nullkomma/ > .git/info/exclude
-                  mkdir -p nested/sub
-                  cd nested/sub
+                  mkdir -p default/sub
+                  cp ${template}/flake.nix default
+                  cd default/sub
                   ${task nestedFiles "write-files"}
                   ${task nestedFiles "link-files"}
                   cd ../..
-                  grep -qx nested nested/notes.md
-                  test "$(cat nested/linked.txt)" = nested
+                  grep -qx nested default/notes.md
+                  test "$(cat default/linked.txt)" = nested
                   test ! -e linked.txt
                   test ! -e notes.md
                   touch $out
