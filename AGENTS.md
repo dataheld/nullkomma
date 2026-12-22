@@ -98,6 +98,8 @@ Keep behavior patches as `patches/<tool>.patch`, applied through `overrideAttrs`
 `patches`; temporary fixes for upstream breakage may stay inline.
 Linter configuration lives in Nix. Reuse treefmt-nix options, generate any required
 config files in the Nix store and pass them explicitly; disable native discovery.
+Pass a formatter's config and tool paths in its `options`, not inside a wrapper script:
+treefmt's cache misses changes to the script's text that keep its length.
 Don't patch tools to merge shared and project configuration.
 
 ## Stay vanilla
