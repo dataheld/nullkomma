@@ -258,6 +258,11 @@
           mkdir .venv
           ${devShell.shellHook}
           test -z "$(ls -A .venv)"
+          rmdir .venv
+          # In another project, as from `nix develop ../other`, it creates nothing.
+          echo '# other' >> flake.nix
+          ${devShell.shellHook}
+          test ! -e .venv
           touch "$out"
         '';
       checks.python-dev-loop = pkgs.runCommand "python-dev-loop" { } ''
