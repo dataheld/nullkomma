@@ -444,6 +444,61 @@
                 ${rRuntime}/bin/Rscript --vanilla -e 'pkgbuild::check_build_tools()'
               touch $out
             '';
+        r-docs =
+          let
+            server = (perSystem runtime).nullkomma.agents.mcpServers.r;
+            requests = pkgs.writeText "requests.jsonl" (
+              lib.concatMapStrings (request: builtins.toJSON ({ jsonrpc = "2.0"; } // request) + "\n") [
+                {
+                  id = 0;
+                  method = "initialize";
+                  params = {
+                    protocolVersion = "2025-06-18";
+                    capabilities = { };
+                    clientInfo = {
+                      name = "check";
+                      version = "0";
+                    };
+                  };
+                }
+                {
+                  id = 1;
+                  method = "tools/list";
+                }
+                {
+                  id = 2;
+                  method = "tools/call";
+                  params = {
+                    name = "btw_tool_docs_help_page";
+                    arguments = {
+                      _intent = "check";
+                      topic = "assert_that";
+                      package_name = "assertthat";
+                    };
+                  };
+                }
+              ]
+            );
+          in
+          pkgs.runCommand "nullkomma-r-docs"
+            {
+              nativeBuildInputs = [
+                rRuntime
+                pkgs.jq
+              ];
+            }
+            ''
+              ${project fixture}
+              {
+                cat ${requests}
+                # The server stops with its input, without answering the rest.
+                awaiting '[ "$(jq -n "[inputs] | length" mcp.jsonl 2>/dev/null)" = 3 ]'
+              } | ${lib.escapeShellArgs ([ server.command ] ++ server.args)} > mcp.jsonl
+              # Clients may start it in another checkout, so it must not run code or reach R sessions.
+              jq -e 'select(.id == 1).result.tools | length > 0 and all(.name | startswith("btw_tool_docs_"))' mcp.jsonl
+              jq -e 'select(.id == 2).result.content[0].text | contains("#### Usage")' mcp.jsonl
+              touch $out
+            '';
         r-test-watch = check "r-test-watch" ''
           cat > tests/testthat/test-side-effect.R <<'RS'
           test_that("files written by tests don't restart r-test", {
