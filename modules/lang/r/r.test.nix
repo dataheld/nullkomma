@@ -13,6 +13,7 @@
         callFlakeWith
         brand
         fixtures
+        invalidates
         legalcheck
         linkcheck
         nullkomma
@@ -86,6 +87,9 @@
             setwd = null;
           };
         };
+      } fixture;
+      jarlOptions = callFlakeWith {
+        perSystem.treefmt.settings.formatter.jarl.options = [ "--ignore=any_is_na" ];
       } fixture;
       withoutLock = callFlake (
         builtins.path {
@@ -844,6 +848,19 @@
           }
           RS
           rejects 'complexity of 3, above the maximum of 2' R/lint.R
+          printf 'setwd(tempdir())\n' > R/lint.R
+          ${invalidates {
+            before = jarlSettings;
+            after = fixtures.r;
+            message = "use withr::local_dir()";
+            file = "R/lint.R";
+          }}
+          ${treefmt jarlOptions}
+          printf 'x <- any(is.na(y))\n' > R/lint.R
+          format R/lint.R
+          grep -qx 'x <- any(is.na(y))' R/lint.R
+          printf 'setwd(tempdir())\n' > R/lint.R
+          rejects 'use withr::local_dir()' R/lint.R
         '';
         r-nested-root = check "r-nested-root" ''
           cd ..

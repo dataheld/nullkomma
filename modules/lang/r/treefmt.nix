@@ -82,16 +82,19 @@
                       exit 1
                     fi
                   done
-                  exec ${lib.getExe package} "$@" --config ${file}
+                  exec "$@"
                 '';
               }
             );
             options = [
+              (lib.getExe package)
               "check"
               "--fix"
               "--allow-dirty"
               "--allow-no-vcs"
               "--output-format=concise"
+              "--config"
+              (toString file)
             ];
             includes = [
               "*.R"
