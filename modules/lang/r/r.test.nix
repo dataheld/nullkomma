@@ -447,8 +447,8 @@
                 echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"btw_tool_docs_help_page","arguments":{"_intent":"check","topic":"assert_that","package_name":"assertthat"}}}'
                 # The server stops with its input, even before it has answered.
                 awaiting 'test -s mcp.json'
-              } | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} > mcp.json
-              grep -F '#### Usage' mcp.json
+              } | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} | tee mcp.json
+              grep -qF '#### Usage' mcp.json
               touch $out
             '';
         r-test-watch = check "r-test-watch" ''
