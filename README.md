@@ -107,10 +107,6 @@ The [`agents`](#agents) plugin [links](#files-in-your-repository) two things tha
   The agent starts each server when it needs it, so they are not processes of the `dev` tree.
   Stdio servers start in the development shell (`nix develop --command`),
   so they and the processes they start see its environment.
-  **MCP servers are for looking things up; the agent's shell is for anything that runs the project.**
-  Keep to this for your own servers:
-  clients may start them in another checkout than the agent's,
-  e.g. in the main one for a Git worktree.
 - `.agents/skills/`, and `.claude/skills/` for Claude Code, hold the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`,
   and, with R, [Posit's R skills](https://github.com/posit-dev/skills/tree/main/r-lib) that fit nullkomma's workflow.
 
