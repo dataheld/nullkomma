@@ -31,7 +31,8 @@ Links, such as `.vscode/settings.json`, follow the Nix configuration either way.
 1. Run `nk flake-update`, or `nk flake-update nullkomma` to relock only nullkomma.
    It relocks `flake.lock` and `dev/flake.lock`.
    Do not treat a failed relock as a completed upgrade.
-1. Reload the dev shell (`direnv reload`) so later commands use the new version.
+1. Run every later command as `nix develop --command <command>`,
+   as a dev shell that was open before still has the old version.
 1. Reconcile the project files.
    Stage nothing else until a replaced `.gitignore` has the project's lines back.
    If `.envrc` changed, the user must run `direnv allow` again.
