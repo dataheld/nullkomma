@@ -489,6 +489,7 @@
             }
             ''
               ${project fixture}
+              Rscript --vanilla -e '?assertthat::assert_that' | grep -F 'assert_that(..., env'
               {
                 cat ${requests}
                 # The server stops with its input, without answering the rest.
