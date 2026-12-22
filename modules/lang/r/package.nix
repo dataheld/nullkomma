@@ -197,10 +197,6 @@
                         "--set-default"
                         "MAKE"
                         (lib.getExe pkgs.gnumake)
-                        # nixpkgs builds R without a pager, so R would discard its help pages.
-                        "--set-default"
-                        "PAGER"
-                        (lib.getExe pkgs.less)
                         "--set-default"
                         "R_BROWSER"
                         config.nullkomma.browse.command
