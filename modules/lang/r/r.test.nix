@@ -443,9 +443,12 @@
               # Outside the dev shell, PATH may have no `make`.
               PATH=${pkgs.bash}/bin:${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:${pkgs.gnused}/bin \
                 ${rRuntime}/bin/Rscript --vanilla -e 'pkgbuild::check_build_tools()'
-              ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} <<'JSON' | grep -F '#### Usage'
-              {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"btw_tool_docs_help_page","arguments":{"_intent":"check","topic":"assert_that","package_name":"assertthat"}}}
-              JSON
+              {
+                echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"btw_tool_docs_help_page","arguments":{"_intent":"check","topic":"assert_that","package_name":"assertthat"}}}'
+                # The server stops with its input, even before it has answered.
+                awaiting 'test -s mcp.json'
+              } | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} > mcp.json
+              grep -F '#### Usage' mcp.json
               touch $out
             '';
         r-test-watch = check "r-test-watch" ''
