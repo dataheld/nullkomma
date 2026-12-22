@@ -39,6 +39,7 @@
         };
         expected = ''
           # shellcheck shell=bash
+          # nix-direnv ignores watches after `use flake`.
           watch_dir dev
           watch_file modules/dev/dogfood.nix
           use flake

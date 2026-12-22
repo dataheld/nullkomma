@@ -36,10 +36,10 @@
               "nixEnvSelector.suggestion" = false;
             };
           };
-          # nix-direnv ignores watches after `use flake` when it checks its cache.
           files.".envrc".text = ''
             # shellcheck shell=bash
           ''
+          + lib.optionalString (sources != [ ]) "# nix-direnv ignores watches after `use flake`.\n"
           + lib.concatStrings (
             lib.unique (
               map (watch "watch_dir") dirs
