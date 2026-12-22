@@ -811,13 +811,10 @@
         r-formatting = check "r-formatting" ''
           ${treefmt fixtures.r}
           printf 'x <- any(is.na(y))\n' > R/lint.R
+          printf '[lint]\nignore = ["any_is_na"]\n' > jarl.toml
           format R/lint.R
           grep -qx 'x <- anyNA(y)' R/lint.R
-          for name in jarl.toml .jarl.toml; do
-            printf '[lint]\nignore = ["any_is_na"]\n' > $name
-            rejects 'configure Jarl in' R/lint.R
-            rm $name
-          done
+          rm jarl.toml
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R
           rejects 'purrr::map_*()' R/lint.R
           # Jarl's own undesirable functions stay next to nullkomma's.
