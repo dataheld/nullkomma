@@ -188,11 +188,6 @@
                         "${pkgs.glibcLocales}/lib/locale/locale-archive"
                       ]
                       ++ [
-                        # rmarkdown, which btw renders help pages with, needs pandoc.
-                        "--suffix"
-                        "PATH"
-                        ":"
-                        "${pkgs.pandoc}/bin"
                         # R names its compilers by store path, but takes `make` from PATH.
                         "--set-default"
                         "MAKE"
