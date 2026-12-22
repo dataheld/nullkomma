@@ -277,6 +277,21 @@
                 fails "$rule" format "$@"
               }
             '';
+            # After `project`: `before`'s treefmt accepts and caches `file`, and `after`'s still rejects it.
+            invalidates =
+              {
+                before,
+                after,
+                message,
+                file,
+              }:
+              let
+                treefmt = flake: "${lib.getExe (perSystem flake).treefmt.build.wrapper} --walk=filesystem ${file}";
+              in
+              ''
+                ${treefmt before}
+                fails ${lib.escapeShellArg message} ${treefmt after}
+              '';
           };
           # Sandboxed: nix-unit re-evaluates this flake with its inputs passed in.
           nullkomma.nix.unit.allowNetwork = true;
