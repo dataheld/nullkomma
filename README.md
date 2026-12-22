@@ -107,6 +107,10 @@ The [`agents`](#agents) plugin [links](#files-in-your-repository) two things tha
   The agent starts each server when it needs it, so they are not processes of the `dev` tree.
   Stdio servers start in the development shell (`nix develop --command`),
   so they and the processes they start see its environment.
+  **MCP servers are for looking things up; the agent's shell is for anything that runs the project.**
+  Keep to this for your own servers:
+  clients may start them in another checkout than the agent's,
+  e.g. in the main one for a Git worktree.
 - `.agents/skills/`, and `.claude/skills/` for Claude Code, hold the plugins' [Agent Skills](https://agentskills.io), such as `nk-upgrade`,
   and, with R, [Posit's R skills](https://github.com/posit-dev/skills/tree/main/r-lib) that fit nullkomma's workflow.
 
@@ -819,7 +823,6 @@ restarts them when `r-document-namespace` reruns or another file that R installs
 and reloads open pages once a new app process serves them.
 They run in [Shiny's developer mode](https://shiny.posit.co/r/reference/shiny/latest/devmode.html)
 and record a [reactlog](https://rstudio.github.io/reactlog/).
-They register as sessions of the `r` MCP server.
 Test the app with [shinytest2](https://rstudio.github.io/shinytest2/articles/use-package.html) by passing the exported function, `shinytest2::AppDriver$new(app)`:
 with a pre-created app object or a wrapper defined in a test file, it runs the installed package instead of the working tree.
 For an app with arguments, create a function in the package namespace, e.g. `rlang::new_function(NULL, quote(run_app(x = 1)), asNamespace("mypkg"))`.

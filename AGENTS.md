@@ -68,6 +68,12 @@ a plugin adds a check whose failure names the task that relocks or regenerates i
 Name each kind of upgrade with its verb from README's "Upgrading".
 After changing what a plugin adds, use the update-integration-matrix skill.
 
+**MCP servers are for looking things up;
+the agent's shell is for anything that runs the project.**
+Clients may start a server in another checkout than the agent's,
+so a plugin's server must not run or describe the project's code:
+the `r` server only reads the documentation of R packages.
+
 ## Skills
 
 Ship a skill with the plugin it is about,
