@@ -15,7 +15,7 @@
       options.nullkomma.r.jarl.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Lint and auto-fix R code with jarl. Configure it through `nullkomma.lint.jarl` and its CLI switches through perSystem.treefmt.settings.formatter.jarl.options; the project's own jarl.toml and .jarl.toml are refused.";
+        description = "Lint and auto-fix R code with jarl. Configure it through `nullkomma.lint.jarl` and its CLI switches through perSystem.treefmt.settings.formatter.jarl.options.";
       };
       config.nullkomma.lint.jarl.lint = lib.mkIf (cfg.enable && cfg.jarl.enable) {
         extend-select = [ "cyclomatic_complexity" ];
@@ -70,22 +70,7 @@
           treefmt.programs.air.enable = lib.mkDefault true;
           nullkomma.devShell.packages = lib.optional config.treefmt.programs.air.enable config.treefmt.programs.air.package;
           treefmt.settings.formatter.jarl = lib.mkIf cfg.jarl.enable {
-            command = lib.getExe (
-              pkgs.writeShellApplication {
-                name = "nullkomma-jarl";
-                # --config hides the project's own files from Jarl, so they are refused.
-                # shortcut: only at the root; check every parent if nested ones (e.g. R/jarl.toml) bite.
-                text = ''
-                  for name in jarl.toml .jarl.toml; do
-                    if [[ -f $name ]]; then
-                      echo "nullkomma: $name is unsupported; configure Jarl in nullkomma.lint.jarl" >&2
-                      exit 1
-                    fi
-                  done
-                  exec ${lib.getExe package} "$@"
-                '';
-              }
-            );
+            command = lib.getExe package;
             options = [
               "check"
               "--fix"

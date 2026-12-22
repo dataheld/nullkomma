@@ -97,9 +97,9 @@ Test what nullkomma does (its wiring and configuration), not upstream tools.
 Keep behavior patches as `patches/<tool>.patch`, applied through `overrideAttrs`
 `patches`; temporary fixes for upstream breakage may stay inline.
 Linter configuration lives in Nix. Reuse treefmt-nix options, generate any required
-config files in the Nix store and pass them explicitly, for treefmt in a formatter's
-`options`: its cache [can't see inside a wrapper](https://github.com/numtide/treefmt/issues/149).
-Disable native discovery.
+config files in the Nix store and pass them explicitly; disable native discovery.
+Don't wrap formatters in scripts, pass `options`:
+treefmt's cache [can't see inside a wrapper](https://github.com/numtide/treefmt/issues/149).
 Don't patch tools to merge shared and project configuration.
 
 ## Stay vanilla

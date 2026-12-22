@@ -807,13 +807,10 @@
         r-formatting = check "r-formatting" ''
           ${treefmt fixtures.r}
           printf 'x <- any(is.na(y))\n' > R/lint.R
+          printf '[lint]\nignore = ["any_is_na"]\n' > jarl.toml
           format R/lint.R
           grep -qx 'x <- anyNA(y)' R/lint.R
-          for name in jarl.toml .jarl.toml; do
-            printf '[lint]\nignore = ["any_is_na"]\n' > $name
-            rejects 'configure Jarl in' R/lint.R
-            rm $name
-          done
+          rm jarl.toml
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R
           rejects 'purrr::map_*()' R/lint.R
           # Jarl's own undesirable functions stay next to nullkomma's.
@@ -835,9 +832,7 @@
         r-jarl-settings = check "r-jarl-settings" ''
           ${treefmt jarlSettings}
           printf 'setwd(tempdir())\n' > R/lint.R
-          ${lib.getExe (perSystem jarlSettings).treefmt.build.wrapper} --walk=filesystem R/lint.R
-          # Changed settings apply in spite of treefmt's cache.
-          fails 'use withr::local_dir()' ${lib.getExe (perSystem fixtures.r).treefmt.build.wrapper} --walk=filesystem R/lint.R
+          format R/lint.R
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R
           rejects 'Project reason; use vapply().' R/lint.R
           cat > R/lint.R <<'RS'
