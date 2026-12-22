@@ -232,7 +232,7 @@ Nix's default schemas then list `processTrees`, `taskRunners` and `tests` as unk
 ### Linting
 
 Configure linters in Nix, not in config files.
-Native config files are ignored (Jarl fails on them instead);
+Native config files are ignored;
 suppression comments such as `# shellcheck disable=SC2086` still work.
 Your settings override plugins' `lib.mkDefault` values, and lists concatenate.
 typos, rumdl (`markdown`), actionlint, gitleaks, jscpd, Ruff, ty and Jarl take their settings
@@ -715,8 +715,7 @@ If loading fails, R still starts.
 
   # Lint and auto-fix R code with jarl. Configure it through
   # `nullkomma.lint.jarl` and its CLI switches through
-  # perSystem.treefmt.settings.formatter.jarl.options; the project's own
-  # jarl.toml and .jarl.toml are refused.
+  # perSystem.treefmt.settings.formatter.jarl.options.
   # nullkomma.r.jarl.enable = true;
 
   # Directory linked as pkgdown/assets and copied by pkgdown to the website root
