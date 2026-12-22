@@ -36,9 +36,9 @@
               "nixEnvSelector.suggestion" = false;
             };
           };
+          # nix-direnv ignores watches after `use flake` when it checks its cache.
           files.".envrc".text = ''
             # shellcheck shell=bash
-            use flake
           ''
           + lib.concatStrings (
             lib.unique (
@@ -47,7 +47,8 @@
                 lib.filter (path: !lib.any (dir: within "${toString dir}/" path) dirs) sources
               )
             )
-          );
+          )
+          + "use flake\n";
         };
       };
     };

@@ -39,9 +39,9 @@
         };
         expected = ''
           # shellcheck shell=bash
-          use flake
           watch_dir dev
           watch_file modules/dev/dogfood.nix
+          use flake
         '';
       };
       # Through the flake's outputs, as `nk` runs: `.gitignore` shows the partition's module applies.

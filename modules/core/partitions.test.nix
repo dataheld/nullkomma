@@ -52,8 +52,8 @@
           formatter = true;
           envrc = ''
             # shellcheck shell=bash
-            use flake
             watch_dir dev
+            use flake
           '';
         };
       };
