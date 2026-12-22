@@ -8,35 +8,27 @@
           { pkgs, ... }:
           let
             configFile = (pkgs.formats.toml { }).generate "gitleaks.toml" config.nullkomma.lint.gitleaks;
-            ignoreNothing = "--gitleaks-ignore-path ${pkgs.writeText "gitleaksignore" ""}";
+            flags = [
+              "--config=${configFile}"
+              "--gitleaks-ignore-path=${pkgs.writeText "gitleaksignore" ""}"
+              "--no-banner"
+              "--redact"
+            ];
           in
           {
             process-compose.dev.settings.processes = {
               gitleaks-git = {
                 namespace = "gitleaks";
                 description = "Scan Git history for secrets; treefmt scans the files";
-                command = "${lib.getExe pkgs.gitleaks} git --config ${configFile} ${ignoreNothing} --no-banner --redact .";
+                command = "${lib.getExe pkgs.gitleaks} git ${toString flags} .";
                 disabled = true;
               };
               all.depends_on.gitleaks-git.condition = "process_completed_successfully";
             };
             treefmt.settings.formatter.gitleaks = {
-              command = lib.getExe (
-                pkgs.writeShellApplication {
-                  name = "nullkomma-gitleaks";
-                  text = ''
-                    gitleaks=$1 config=$2
-                    shift 2
-                    for file in "$@"; do
-                      "$gitleaks" dir --config "$config" ${ignoreNothing} --no-banner --no-color --redact --log-level=error "$file"
-                    done
-                  '';
-                }
-              );
-              options = [
-                (lib.getExe pkgs.gitleaks)
-                (toString configFile)
-              ];
+              command = lib.getExe pkgs.gitleaks;
+              options = [ "dir" ] ++ flags;
+              no-positional-arg-support = true;
               includes = [ "*" ];
               priority = -2;
             };

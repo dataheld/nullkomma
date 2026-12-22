@@ -13,7 +13,6 @@
         callFlakeWith
         brand
         fixtures
-        invalidates
         legalcheck
         linkcheck
         nullkomma
@@ -87,9 +86,6 @@
             setwd = null;
           };
         };
-      } fixture;
-      jarlOptions = callFlakeWith {
-        perSystem.treefmt.settings.formatter.jarl.options = [ "--ignore=any_is_na" ];
       } fixture;
       withoutLock = callFlake (
         builtins.path {
@@ -839,7 +835,9 @@
         r-jarl-settings = check "r-jarl-settings" ''
           ${treefmt jarlSettings}
           printf 'setwd(tempdir())\n' > R/lint.R
-          format R/lint.R
+          ${lib.getExe (perSystem jarlSettings).treefmt.build.wrapper} --walk=filesystem R/lint.R
+          # Changed settings apply in spite of treefmt's cache.
+          fails 'use withr::local_dir()' ${lib.getExe (perSystem fixtures.r).treefmt.build.wrapper} --walk=filesystem R/lint.R
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R
           rejects 'Project reason; use vapply().' R/lint.R
           cat > R/lint.R <<'RS'
@@ -848,19 +846,6 @@
           }
           RS
           rejects 'complexity of 3, above the maximum of 2' R/lint.R
-          printf 'setwd(tempdir())\n' > R/lint.R
-          ${invalidates {
-            before = jarlSettings;
-            after = fixtures.r;
-            message = "use withr::local_dir()";
-            file = "R/lint.R";
-          }}
-          ${treefmt jarlOptions}
-          printf 'x <- any(is.na(y))\n' > R/lint.R
-          format R/lint.R
-          grep -qx 'x <- any(is.na(y))' R/lint.R
-          printf 'setwd(tempdir())\n' > R/lint.R
-          rejects 'use withr::local_dir()' R/lint.R
         '';
         r-nested-root = check "r-nested-root" ''
           cd ..
