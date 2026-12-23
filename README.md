@@ -372,12 +372,12 @@ Those marked under Default are enabled unless you opt out.
 | Plugin                                                                 | Default | `devShells`                                                                                                    | `formatter`                                | `checks`                                                    | `packages`         | `apps`                     | `taskRunners`                                                                                                                                                  | `processTrees`                                                                                                                                                | MCP                                           |
 | ---------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- | ------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks)   |                    |                            | `all`, `check`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `graph`                                                                | `dev`: `treefmt`                                                                                                                                              |                                               |
-| [`nix`](#nix)                                                          | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                  |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                                   | `nixos` ([mcp-nixos])                         |
+| `nix`                                                                  | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                  |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                                   | `nixos` ([mcp-nixos])                         |
 | [`markdown`][md]                                                       | ✅      | [`rumdl`]                                                                                                      | [`mdformat`], [`rumdl`]                    |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`json`][json]                                                         | ✅      | [JSON language server][jsonls]                                                                                 | [`jsonfmt`]                                |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`yaml`][yaml]                                                         | ✅      | [yaml-language-server]                                                                                         | [`yamlfmt`], [`yamllint`], [`actionlint`]  |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`toml`][toml]                                                         | ✅      |                                                                                                                | [`toml-sort`]                              |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
-| [`shell`](#shell)                                                      | ✅      | [bash-language-server]                                                                                         | [`shfmt`], [`shellcheck`]                  | [bats]                                                      |                    |                            | `bats`                                                                                                                                                         | `bats`                                                                                                                                                        |                                               |
+| `shell`                                                                | ✅      | [bash-language-server]                                                                                         | [`shfmt`], [`shellcheck`]                  | [bats]                                                      |                    |                            | `bats`                                                                                                                                                         | `bats`                                                                                                                                                        |                                               |
 | [`github`](#github)                                                    | ✅      |                                                                                                                |                                            |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`gitlab`](#gitlab)                                                    |         |                                                                                                                |                                            |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`agents`](#agents)                                                    | ✅      |                                                                                                                |                                            |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               | `playwright` (opt-in)                         |
@@ -401,51 +401,8 @@ Peer plugins meet only through framework options, so one could live in a flake o
 exporting its `flakeModules.<name>` with its own tasks and inputs;
 a plugin imports and enables the plugins it builds on.
 
-Each block below is `lib.configs.<plugin>`, as [written into `nix/`](#configuring);
-plugins without options beyond `enable` have none.
-
-### `nix`
-
-Ignores `result`.
-
-```nix
-{
-  # Whether to enable the nix plugin.
-  nullkomma.nix.enable = true;
-
-  # Whether the sandboxed nix-unit run may fetch, e.g. inputs of inputs.
-  # perSystem.nullkomma.nix.unit.allowNetwork = false;
-
-  # Inputs passed to nix-unit's sandboxed evaluation with `--override-input`, so
-  # it needn't fetch them. Default: the flake's inputs.
-  # perSystem.nullkomma.nix.unit.inputs = …;
-
-  # [nix-unit](https://github.com/nix-community/nix-unit) tests, exported as
-  # `tests.systems.<system>`; if any, they become the `nix-unit` check.
-  # perSystem.nullkomma.nix.unit.tests = { };
-}
-```
-
-### `shell`
-
-```nix
-{
-  # Whether to enable the shell plugin.
-  nullkomma.shell.enable = true;
-
-  # Directory with the [bats](https://bats-core.readthedocs.io) tests, relative
-  # to the project root. If it exists, they become the `bats` check.
-  # nullkomma.shell.bats.testDir = "test";
-
-  # [bats
-  # libraries](https://bats-core.readthedocs.io/en/stable/writing-tests.html#bats-load-library-load-a-system-wide-library),
-  # loadable with `bats_load_library`.
-  # perSystem.nullkomma.shell.bats.libraries = [ ];
-
-  # Packages on `PATH` while the bats tests run.
-  # perSystem.nullkomma.shell.bats.packages = [ ];
-}
-```
+`lib.configs.<plugin>` prints a plugin's options, as [Configuring](#configuring) shows;
+the sections below hold only what the options don't say.
 
 ### `agents`
 
@@ -454,28 +411,6 @@ and links the [MCP servers and skills](#mcp-servers-and-skills).
 With `browser.enable`, which `quarto` and Shiny turn on by default,
 agents operate the previews in [Playwright's](https://github.com/microsoft/playwright-mcp) headless browser.
 
-```nix
-{
-  # Whether to enable the agents plugin.
-  nullkomma.agents.enable = true;
-
-  # Whether to enable a headless browser for agents, to open and operate the
-  # project's web previews, through Playwright's MCP server.
-  # nullkomma.agents.browser.enable = false;
-
-  # Agent Skill directories by name, each with a `SKILL.md` whose `name`
-  # matches; plugins add here. The `agents` plugin links them as
-  # `.agents/skills/<name>` and `.claude/skills/<name>`.
-  # nullkomma.agents.skills = { };
-
-  # MCP servers by name, each with a `type` (`stdio` with `command` and `args`,
-  # or `http` with `url`); plugins add here. The `agents` plugin links them as
-  # `.mcp.json`, the `vscode` plugin as `.vscode/mcp.json`; stdio servers start
-  # in the dev shell, when enabled.
-  # perSystem.nullkomma.agents.mcpServers = { };
-}
-```
-
 ### `github`
 
 Requires its lines in `.github/workflows/push.yml`, which call nullkomma's reusable CI workflow:
@@ -483,55 +418,10 @@ it runs `nix flake check` on each supported system,
 then publishes pushes to the default branch and tags to FlakeHub, with the repository's visibility.
 Forks don't publish; private flakes need a [FlakeHub paid plan](https://flakehub.com/signup).
 
-```nix
-{
-  # Whether to enable the github plugin.
-  nullkomma.github.enable = true;
-
-  # Git ref of the reusable workflows; null for local workflows.
-  # nullkomma.github.workflows.ref = "main";
-
-  # Where the reusable workflows live (`./.github/workflows` for local ones).
-  # nullkomma.github.workflows.source = "dataheld/nullkomma/.github/workflows";
-}
-```
-
 ### `gitlab`
 
-In `nix/local.nix`:
-
-```nix
-{
-  # Whether to enable the gitlab plugin.
-  nullkomma.gitlab.enable = true;
-
-  # Cache check and site build dependencies in `.gitlab-nix-cache/`, per ref and
-  # keyed by `flake.lock`. Restoring imports unsigned paths, so the job user
-  # must be root or a trusted Nix user: keep GitLab's protected-branch cache
-  # separation enabled. Transfers can cost more than they save on persistent
-  # runners.
-  # nullkomma.gitlab.cache.enable = false;
-
-  # Image with Nix for Docker and Kubernetes executors. Shell executors ignore
-  # it and use the runner's Nix.
-  # nullkomma.gitlab.image = "nixos/nix:2.35.4";
-
-  # Nix settings added to `NIX_CONFIG`. The defaults build in parallel
-  # (`max-jobs = auto`) and fail instead of building unsandboxed when `sandbox =
-  # true` is not possible (`sandbox-fallback = false`). The job log shows the
-  # effective `max-jobs`, `cores` and `sandbox`. A Nix daemon ignores most
-  # settings from users it does not trust.
-  # nullkomma.gitlab.nixConfig = "";
-
-  # Build `packages.x86_64-linux.site` after the checks in every pipeline, and
-  # publish it to GitLab Pages on default-branch pushes. Requires a site
-  # provider, such as `quarto` or R's pkgdown, and GitLab 17.10 or newer.
-  # nullkomma.gitlab.pages.enable = false;
-
-  # Tags that select the runners for all jobs.
-  # nullkomma.gitlab.tags = [ ];
-}
-```
+Requires its lines in `.gitlab-ci.yml`, which run `nix flake check` on x86_64 Linux
+and, with `pages.enable`, publish `packages.site` to GitLab Pages.
 
 ### Editors
 
@@ -559,35 +449,6 @@ website:
 nkdocs only switches on stock Quarto features; configure everything else in `_quarto.yml` as usual.
 With `brand.enable`, list the linked `_nullkomma-brand.yml` in `_quarto.yml`'s `metadata-files`.
 
-```nix
-{
-  # Whether to enable the quarto plugin.
-  nullkomma.quarto.enable = true;
-
-  # Whether to enable the shared brand on the Quarto website.
-  # nullkomma.quarto.brand.enable = false;
-
-  # Quarto extensions by name, linked as `_extensions/<name>` and placed in the
-  # build.
-  # nullkomma.quarto.extensions = { };
-
-  # Extra arguments to `quarto preview`, after `--no-browser`; e.g. `--render
-  # all` to render all formats before serving.
-  # nullkomma.quarto.preview.args = [ ];
-
-  # Linked page, relative to `root`, rendering `nullkomma.privacy.sections` if
-  # there are any; null to write your own.
-  # nullkomma.quarto.privacy.page = "privacy.qmd";
-
-  # Quarto project rendered into `packages.site` and served by the
-  # `quarto-preview` task.
-  # nullkomma.quarto.root = self.outPath;
-
-  # Quarto, without R, Python or TeX; override to add execution engines.
-  # perSystem.nullkomma.quarto.package = pkgs.quartoMinimal;
-}
-```
-
 ### `cloudflareSite`
 
 Serves `packages.site` as [Workers static assets][cloudflare] at `https://<name>.<domain>`,
@@ -607,52 +468,11 @@ env:
 The token also needs Workers R2 Storage Bucket Item Write on the state bucket:
 OpenTofu's S3 backend gets R2 credentials derived from it as `AWS_*`; no AWS account is involved.
 
-```nix
-{
-  # Whether to enable the cloudflareSite plugin.
-  nullkomma.cloudflareSite.enable = true;
-
-  # Attributes of the Worker's [Access
-  # policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy),
-  # such as `include`, with `decision = "allow"` by default; null makes the
-  # Worker public, `{ }` admits no one. The account needs Zero Trust.
-  # nullkomma.cloudflareSite.access = null;
-
-  # Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`;
-  # null disables the shorthand.
-  # nullkomma.cloudflareSite.domain = null;
-
-  # Subdomain label and default Worker name; null infers the repository name
-  # from `GITHUB_REPOSITORY` or Git origin at deployment time.
-  # nullkomma.cloudflareSite.name = null;
-
-  # Worker serving `packages.site`; also keys its Terraform state.
-  # nullkomma.cloudflareSite.worker = config.nullkomma.cloudflareSite.name;
-}
-```
-
 ### `python`
 
 Enable it for a pure-Python package at the flake root:
 [uv2nix] and [pyproject.nix] build it from `pyproject.toml` and `uv.lock`, preferring dependency wheels.
 Native extensions and `[tool.uv] conflicts` are not supported.
-
-```nix
-{
-  # Whether to enable the python plugin.
-  nullkomma.python.enable = true;
-
-  # Nix Python interpreter; must satisfy the project's requires-python.
-  # perSystem.nullkomma.python.interpreter = pkgs.python3;
-
-  # pyproject.nix overlay for native libraries and package build fixes, applied
-  # after uv.lock.
-  # perSystem.nullkomma.python.overlay = final: prev: {};
-
-  # Extra commands available to pytest, for example pkgs.git.
-  # perSystem.nullkomma.python.test.packages = [ ];
-}
-```
 
 ### `r`
 
@@ -661,133 +481,6 @@ Enable it, then run `nix run .#r-lock`: the development shell needs the `pkg.loc
 Interactive R sessions started in the package directory load it with `pkgload::load_all()`,
 after running `~/.Rprofile`, from a [linked](#files-in-your-repository) `.Rprofile`.
 If loading fails, R still starts.
-
-```nix
-{
-  # Whether to enable the r plugin.
-  nullkomma.r.enable = true;
-
-  # Whether to allow R packages that nixpkgs does not provide: pinned `Remotes:`
-  # (`owner/repo@commit`, `git::`, `url::`, `pkg@version`, `cran::pkg@version`)
-  # and CRAN packages not (yet) in nixpkgs. They are built from the sources
-  # pinned in the lockfile (commits, or `nullkomma.r.hashes`), against nixpkgs'
-  # versions of their dependencies. Enabled by default, extending builds beyond
-  # `nixpkgs-r`; set to `false` to require every R package to come from
-  # `nixpkgs-r`.
-  # nullkomma.r.allowOffNixpkgs = true;
-
-  # Arguments to `R CMD check`. Set them without `--no-tests` to also run the
-  # tests inside `R CMD check`. Default: `--no-manual --ignore-vignettes`, plus
-  # `--as-cran` if `cranBound` and `--no-tests` while `r-test` runs the tests.
-  # nullkomma.r.check.args = …;
-
-  # Whether to add the `r-check` check (build and check the package with
-  # rcmdcheck).
-  # nullkomma.r.check.enable = true;
-
-  # Least severe `R CMD check` finding that fails the check.
-  # nullkomma.r.check.errorOn = "note";
-
-  # Provide r-test-coverage, writing a local Cobertura coverage.xml report; no
-  # uploads or coverage threshold. Default: whether covr is in pkg.lock.
-  # nullkomma.r.coverage.enable = …;
-
-  # Whether the package is meant for CRAN. If so, `r-check` runs `R CMD check
-  # --as-cran`, without CRAN's incoming checks, which need network access. If
-  # not, `r-check` skips what only CRAN needs: CRAN and Bioconductor index
-  # lookups, for dependency cycles and for links to packages that are not
-  # installed, and CRAN's limits on installed size and data compression.
-  # nullkomma.r.cranBound = true;
-
-  # Extra R packages from nixpkgs, e.g. dev tooling not in DESCRIPTION.
-  # nullkomma.r.extraPackages = [ ];
-
-  # DESCRIPTION fields whose packages pak resolves. Default: `Depends`,
-  # `Imports`, `LinkingTo`, `Suggests`, and all `Config/Needs/*` fields in
-  # DESCRIPTION.
-  # nullkomma.r.fields = …;
-
-  # Hashes of R packages fetched by URL (`url::`, `pkg@version`, CRAN packages
-  # missing from nixpkgs) when `nullkomma.r.allowOffNixpkgs` is set; pak's
-  # lockfile has no hashes of these URLs. Get one with `nix store prefetch-file
-  # <url>`.
-  # nullkomma.r.hashes = { };
-
-  # Lint and auto-fix R code with jarl. Configure it through
-  # `nullkomma.lint.jarl` and its CLI switches through
-  # perSystem.treefmt.settings.formatter.jarl.options.
-  # nullkomma.r.jarl.enable = true;
-
-  # Directory linked as pkgdown/assets and copied by pkgdown to the website root
-  # in both local and sandboxed builds; null keeps project-owned assets.
-  # nullkomma.r.pkgdown.assets = null;
-
-  # Whether to enable the shared brand on the pkgdown website.
-  # nullkomma.r.pkgdown.brand.enable = false;
-
-  # Native pkgdown configuration merged over _pkgdown.yml in both local and
-  # sandboxed builds, e.g. template.bslib.brand and footer.components for shared
-  # branding.
-  # nullkomma.r.pkgdown.config = { };
-
-  # Build a pkgdown website with r-build-site and packages.site, both built by
-  # `all`, and serve it with live reload with r-preview-site.
-  # nullkomma.r.pkgdown.enable = true;
-
-  # Page at the site root rendering `nullkomma.privacy`, built by pkgdown
-  # without writing to the project; null to supply your own.
-  # nullkomma.r.pkgdown.privacy.page = "privacy.html";
-
-  # R package directory (containing `DESCRIPTION` and its pak lockfile
-  # `pkg.lock`, written by `nix run .#r-lock`); a path literal inside the flake
-  # if not its root.
-  # nullkomma.r.root = self.outPath;
-
-  # Exported functions whose apps `r-run-app` serves side by side, the n-th on
-  # `port` + n, or a free one above it.
-  # nullkomma.r.shiny.devFunctions = [ config.nullkomma.r.shiny.function ];
-
-  # Whether to enable a runnable Shiny app as apps.shiny.
-  # nullkomma.r.shiny.enable = false;
-
-  # Exported function in the project package, called without arguments to obtain
-  # a shiny.appobj.
-  # nullkomma.r.shiny.function = "app";
-
-  # Address on which the Shiny server listens; set 0.0.0.0 to expose it beyond
-  # localhost.
-  # nullkomma.r.shiny.host = "127.0.0.1";
-
-  # Preferred port of the Shiny server; if taken, the next free one. null lets
-  # Shiny choose an available port.
-  # nullkomma.r.shiny.port = 3838;
-
-  # Date of the Posit Package Manager (PPM) CRAN snapshot that `r-lock` resolves
-  # against. The default is the commit date of `nixpkgs-r`: an upper bound, as
-  # nixpkgs updates its R packages less often. Set it for an exact date.
-  # nullkomma.r.snapshot = date of nixpkgs-r;
-
-  # Run testthat with `r-test`: on the pkgload-loaded source in the dev loop and
-  # `check`, on the installed package in nix flake check (or with `nk r-test
-  # --installed`).
-  # nullkomma.r.testthat.enable = true;
-
-  # Chrome-compatible browser for shinytest2/chromote. On macOS, null uses
-  # chromote's locally installed Chrome discovery; sandboxed browser tests
-  # require Linux or a supplied Nix browser. Default: Chromium with
-  # `nullkomma.fontconfig` on Linux when chromote (e.g. via shinytest2) is in
-  # pkg.lock or extraPackages; otherwise null.
-  # perSystem.nullkomma.r.browser = …;
-
-  # System libraries to add to the build of an R package, for packages whose
-  # needs nixpkgs does not know (typically `Remotes:`).
-  # perSystem.nullkomma.r.buildInputs = { };
-
-  # R libraries pkgdown builds load packages from first, e.g. one holding a
-  # pkgdown template package selected by `template.package`.
-  # perSystem.nullkomma.r.pkgdown.libraries = [ ];
-}
-```
 
 #### Dependencies
 
