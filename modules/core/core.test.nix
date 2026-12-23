@@ -652,7 +652,7 @@
                 logs=(preview.out "$PC_LOG_FILE")
                 rewatched() { [ "$(wc -l < watched)" -eq 2 ]; }
                 ${tasks} > menu
-                grep -qF '[demo]' menu
+                grep -oE '\[(nullkomma|custom|demo)\]' menu | tr -d '\n' | grep -qxF '[nullkomma][custom][demo]'
                 ${tasks} b 'local value'
                 printf 'a\nb local value\n' | diff - log
                 # The dev shell's `process-compose` runs in the Git root.
