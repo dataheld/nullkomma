@@ -25,11 +25,10 @@
           type = lib.types.functionTo lib.types.package;
           readOnly = true;
           description = ''
-            `scratch { name, command, outputs ? [ ], keep ? [ ] }` wraps the command of a watched
+            `scratch { name, command, outputs ? [ ] }` wraps the command of a watched
             process that runs project code, so its own writes cannot restart it.
-            With watching on, it runs in a private copy of its working directory,
-            kept for inspection until its next run or until that directory is gone, and copies back only `outputs` whose content changed;
-            `keep`, rsync patterns such as build caches, persist in the copy between runs.
+            With watching on, it runs in a temporary copy of its working directory,
+            and copies back only `outputs` whose content changed.
             With watching off, as in `nk` and builds, it runs in place.
           '';
         };
@@ -169,7 +168,6 @@
               name,
               command,
               outputs ? [ ],
-              keep ? [ ],
             }:
             pkgs.writeShellApplication {
               name = "${name}-scratch";
@@ -178,27 +176,18 @@
                 if [[ -v PC_NO_WATCH ]]; then
                   exec ${lib.getExe command} "$@"
                 fi
-                scratch="''${XDG_CACHE_HOME:-$HOME/.cache}/nullkomma/scratch/$(pwd | cksum | cut -d' ' -f1)/${name}"
-                for owner in "''${scratch%/*/*}"/*.owner; do
-                  if [[ ! -e "$owner" ]] && rm -rf "''${owner%.owner}"; then rm -f "$owner"; fi
-                done
+                copy="$(mktemp -d)"
+                trap 'chmod -R u+w "$copy"; rm -rf "$copy"' EXIT
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
-                mkdir -p "$scratch"
-                ln -sn "$PWD" "''${scratch%/*}.owner" 2>/dev/null || true
-                rsync --archive --delete --exclude=/.git ${
-                  lib.escapeShellArgs (map (pattern: "--exclude=${pattern}") keep)
-                } ./ "$scratch/"
-                echo "Running in scratch copy $scratch"
+                rsync --archive --exclude=/.git ./ "$copy/"
                 status=0
-                (cd "$scratch" && ${lib.getExe command} "$@") || status=$?
+                (cd "$copy" && ${lib.getExe command} "$@") || status=$?
                 ${lib.concatMapStrings (output: ''
-                  if [[ -e "$scratch"/${lib.escapeShellArg output} ]]; then
+                  if [[ -e "$copy"/${lib.escapeShellArg output} ]]; then
                     mkdir -p "$(dirname ${lib.escapeShellArg output})"
-                    rsync --recursive --links --checksum --delete "$scratch"/${lib.escapeShellArg output} "$(dirname ${lib.escapeShellArg output})/"
-                  else
-                    rm -rf ${lib.escapeShellArg output}
+                    rsync --recursive --links --checksum --delete "$copy"/${lib.escapeShellArg output} "$(dirname ${lib.escapeShellArg output})/"
                   fi
                 '') outputs}
                 exit "$status"

@@ -23,6 +23,9 @@
                   {
                     # File watches (`watch`) are newer than process-compose-flake's typed options.
                     defaults.processSettings.freeformType = (pkgs.formats.json { }).type;
+                    # On Linux, processes that watch one directory miss each other's restarts
+                    # unless all their watch roots are relative, or all absolute.
+                    defaults.processSettings.working_dir = lib.mkDefault "./";
                     # shortcut: pin process-compose for its fixes to `process logs`;
                     # drop once Nixpkgs catches up, see
                     # https://github.com/dataheld/nullkomma/issues/306.
@@ -38,10 +41,6 @@
                           postFetch = old.src.postFetch or "";
                         };
                         vendorHash = "sha256-Je5L5/Yrss/mfwMty0PdWZChTIue24u447zGConInAA=";
-                        # shortcut: make watch roots absolute for a relative working_dir;
-                        # drop once process-compose does, see
-                        # https://github.com/dataheld/nullkomma/issues/384.
-                        patches = (old.patches or [ ]) ++ [ ../../patches/process-compose.patch ];
                       })
                     );
                     # One process-compose server per project in each checkout, without a TCP port.
