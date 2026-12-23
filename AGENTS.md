@@ -68,6 +68,10 @@ a plugin adds a check whose failure names the task that relocks or regenerates i
 Name each kind of upgrade with its verb from README's "Upgrading".
 After changing what a plugin adds, use the update-integration-matrix skill.
 
+**MCP servers are for looking things up;
+the agent's shell is for anything that runs the project.**
+Clients may start a server in another checkout than the agent's.
+
 ## Skills
 
 Ship a skill with the plugin it is about,
@@ -98,6 +102,8 @@ Keep behavior patches as `patches/<tool>.patch`, applied through `overrideAttrs`
 `patches`; temporary fixes for upstream breakage may stay inline.
 Linter configuration lives in Nix. Reuse treefmt-nix options, generate any required
 config files in the Nix store and pass them explicitly; disable native discovery.
+Don't wrap formatters in scripts, pass `options`:
+treefmt's cache [can't see inside a wrapper](https://github.com/numtide/treefmt/issues/149).
 Don't patch tools to merge shared and project configuration.
 
 ## Stay vanilla

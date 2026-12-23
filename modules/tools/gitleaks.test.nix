@@ -1,20 +1,32 @@
 {
   partitions.dev.module.perSystem =
-    { harness, pkgs, ... }:
+    {
+      harness,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       inherit (harness)
         fixtures
         perSystem
         callFlakeWith
+        project
         root
         ;
       customized = callFlakeWith {
         nullkomma.lint.gitleaks.allowlists = [ { paths = [ "^allowed[.]txt$" ]; } ];
       } (root + "/templates/default");
+      scanner =
+        flake:
+        pkgs.writeShellScript "scan" ''
+          exec ${lib.getExe (perSystem flake).treefmt.build.wrapper} --walk=filesystem --formatters=gitleaks "$@"
+        '';
     in
     {
       checks.gitleaks = pkgs.runCommand "gitleaks-treefmt" { } ''
-        scan=${(perSystem fixtures.template).treefmt.settings.formatter.gitleaks.command}
+        ${project fixtures.template.outPath}
+        scan=${scanner fixtures.template}
         printf 'ordinary project text\n' > clean.txt
         "$scan" clean.txt
         printf '%s%s\n' 'ghp_' 'xcW3BwhFZwDiTfeZpXyE2KJm6RQbnVhqUsa7' > secret.txt
@@ -30,14 +42,14 @@
         [[allowlists]]
         paths = ["^allowed[.]txt$"]
         TOML
-        customized=${(perSystem customized).treefmt.settings.formatter.gitleaks.command}
+        customized=${scanner customized}
         "$customized" allowed.txt
         if "$customized" secret.txt > scan.log 2>&1; then
           echo 'Project settings disabled the default rules' >&2
           exit 1
         fi
         if "$scan" allowed.txt > scan.log 2>&1; then
-          echo 'Native configuration bypassed Nix policy' >&2
+          echo 'Native configuration or treefmt cache bypassed Nix policy' >&2
           exit 1
         fi
         rm .gitleaks.toml

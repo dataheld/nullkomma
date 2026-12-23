@@ -121,6 +121,7 @@
         );
       } fixture;
       rRuntime = (perSystem runtime).nullkomma.r.package;
+      mcpServer = (perSystem runtime).nullkomma.agents.mcpServers.r;
       check =
         name: script:
         pkgs.runCommand "nullkomma-${name}"
@@ -442,6 +443,12 @@
               # Outside the dev shell, PATH may have no `make`.
               PATH=${pkgs.bash}/bin:${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:${pkgs.gnused}/bin \
                 ${rRuntime}/bin/Rscript --vanilla -e 'pkgbuild::check_build_tools()'
+              {
+                echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"btw_tool_docs_help_page","arguments":{"_intent":"check","topic":"assert_that","package_name":"assertthat"}}}'
+                # The server stops with its input, even before it has answered.
+                awaiting 'test -s mcp.json'
+              } | ${lib.escapeShellArgs ([ mcpServer.command ] ++ mcpServer.args)} | tee mcp.json
+              grep -qF '#### Usage' mcp.json
               touch $out
             '';
         r-test-watch = check "r-test-watch" ''
@@ -807,13 +814,10 @@
         r-formatting = check "r-formatting" ''
           ${treefmt fixtures.r}
           printf 'x <- any(is.na(y))\n' > R/lint.R
+          printf '[lint]\nignore = ["any_is_na"]\n' > jarl.toml
           format R/lint.R
           grep -qx 'x <- anyNA(y)' R/lint.R
-          for name in jarl.toml .jarl.toml; do
-            printf '[lint]\nignore = ["any_is_na"]\n' > $name
-            rejects 'configure Jarl in' R/lint.R
-            rm $name
-          done
+          rm jarl.toml
           printf 'x <- sapply(1:3, identity)\n' > R/lint.R
           rejects 'purrr::map_*()' R/lint.R
           # Jarl's own undesirable functions stay next to nullkomma's.

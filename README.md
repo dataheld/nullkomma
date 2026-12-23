@@ -232,7 +232,7 @@ Nix's default schemas then list `processTrees`, `taskRunners` and `tests` as unk
 ### Linting
 
 Configure linters in Nix, not in config files.
-Native config files are ignored (Jarl fails on them instead);
+Native config files are ignored;
 suppression comments such as `# shellcheck disable=SC2086` still work.
 Your settings override plugins' `lib.mkDefault` values, and lists concatenate.
 typos, rumdl (`markdown`), actionlint, gitleaks, jscpd, Ruff, ty and Jarl take their settings
@@ -715,8 +715,7 @@ If loading fails, R still starts.
 
   # Lint and auto-fix R code with jarl. Configure it through
   # `nullkomma.lint.jarl` and its CLI switches through
-  # perSystem.treefmt.settings.formatter.jarl.options; the project's own
-  # jarl.toml and .jarl.toml are refused.
+  # perSystem.treefmt.settings.formatter.jarl.options.
   # nullkomma.r.jarl.enable = true;
 
   # Directory linked as pkgdown/assets and copied by pkgdown to the website root
@@ -819,7 +818,6 @@ restarts them when `r-document-namespace` reruns or another file that R installs
 and reloads open pages once a new app process serves them.
 They run in [Shiny's developer mode](https://shiny.posit.co/r/reference/shiny/latest/devmode.html)
 and record a [reactlog](https://rstudio.github.io/reactlog/).
-They register as sessions of the `r` MCP server.
 Test the app with [shinytest2](https://rstudio.github.io/shinytest2/articles/use-package.html) by passing the exported function, `shinytest2::AppDriver$new(app)`:
 with a pre-created app object or a wrapper defined in a test file, it runs the installed package instead of the working tree.
 For an app with arguments, create a function in the package namespace, e.g. `rlang::new_function(NULL, quote(run_app(x = 1)), asNamespace("mypkg"))`.
