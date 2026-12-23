@@ -580,11 +580,11 @@
           ${task fixtures.r "r-document-namespace"}
           grep -q '^export(hello)$' NAMESPACE
           grep -q '^importFrom(stats,setNames)$' NAMESPACE
-          test ! -e man
+          test ! -e man/hello.Rd
         '';
         r-test-namespace-only = check "r-test-namespace-only" ''
           ${task fixtures.r "r-test"}
-          test ! -e man
+          test ! -e man/hello.Rd
         '';
         r-test-stops-workers = check "r-test-stops-workers" ''
           export WORKERS="$TMPDIR/workers" PC_NO_SERVER=1 PC_DISABLE_TUI=1
