@@ -154,8 +154,6 @@
               "*.so"
               "*.dll"
             ];
-            # Compiled code, so that scratch copies don't rebuild it on every run.
-            compiled = map (object: "/src/${object}") objects;
             # For tasks that read the whole package; R changes reach them through the cascade.
             packageWatch.paths = [
               {
@@ -293,7 +291,6 @@
                     name = "r-test";
                     command = test;
                     outputs = [ "tests/testthat/_snaps" ];
-                    keep = compiled;
                   };
                   watch.paths = [
                     { path = "tests"; }
@@ -310,7 +307,6 @@
                     name = "r-build-site";
                     command = pkgdown;
                     outputs = [ destination ];
-                    keep = compiled;
                   };
                   watch = packageWatch;
                 };
