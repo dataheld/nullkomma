@@ -44,11 +44,12 @@
     in
     {
       nullkomma.nix.unit.tests.testPrivateSitePrivacy = {
-        expr = lib.attrNames (private { }).debug.config.nullkomma.privacy.sections;
-        expected = [
-          "cloudflare"
-          "cloudflareAccess"
-        ];
+        expr =
+          let
+            sections = flake: lib.attrNames flake.debug.config.nullkomma.privacy.sections;
+          in
+          lib.subtractLists (sections (raw bare)) (sections (private { }));
+        expected = [ "cloudflareAccess" ];
       };
       # The tooling alone deploys nothing.
       nullkomma.nix.unit.tests.testToolingWithoutSite =

@@ -364,7 +364,7 @@ To own a file instead, set `perSystem.nullkomma.links.<path>.enable = false` and
 
 ## Plugins
 
-Each plugin is exported as `flakeModules.<name>`; each column is an output of your flake that it adds to.
+Each plugin is exported as `flakeModules.<name>`; the columns list what it adds.
 Those marked under Default are enabled unless you opt out.
 
 | Plugin                                                                 | Default | `devShells`                                                                                                    | `formatter`                                | `checks`                                                    | `packages`         | `apps`                     | `nk`                                                                                                                                                           | `process-compose up`                                                                                                                                          | MCP                                           |

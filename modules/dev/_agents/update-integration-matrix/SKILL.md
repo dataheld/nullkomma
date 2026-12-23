@@ -12,10 +12,9 @@ proposals or assumptions about upstream tools.
    plugin may span several files.
 1. Note what enabling the plugin adds. If the source is unclear, evaluate a
    fixture the way `modules/dev/tests.nix` does and compare it enabled vs disabled.
-1. Update only the affected cells, briefly. Each column is an output of the
-   project's flake, except MCP: the servers it adds to `.mcp.json`. List what
-   the plugin adds there (check names, package names, tasks, dev-shell tools,
-   treefmt programs). Leave a cell empty only when the plugin adds nothing
+1. Update only the affected cells, briefly. List what the plugin adds there
+   (check names, package names, tasks, dev-shell tools, treefmt programs,
+   MCP servers). Leave a cell empty only when the plugin adds nothing
    there. Never list unimplemented plugins.
 1. Project files and links the plugin adds go in a sentence or two in its
    section below the table, and in "Files in your repository".
