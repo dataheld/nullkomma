@@ -370,7 +370,8 @@
               };
             testDevTreeRunsShellTasks = {
               expr = lib.attrNames (
-                lib.filterAttrs (_: p: p.disabled != true) (perSystem fixtures.template).processTrees.dev.processes
+                lib.filterAttrs (_: p: p.disabled != true)
+                  (perSystem fixtures.template).process-compose.dev.settings.processes
               );
               expected = [
                 "flake-checker"
@@ -597,7 +598,8 @@
                 };
               };
             testTasksAllFormatsAndChecks = {
-              expr = lib.attrNames (perSystem fixtures.template).processTrees.dev.processes.all.depends_on;
+              expr = lib.attrNames (perSystem fixtures.template)
+                .process-compose.dev.settings.processes.all.depends_on;
               expected = [
                 "check"
                 "flake-checker"
@@ -605,41 +607,13 @@
                 "treefmt"
               ];
             };
-            testTasksAreDescribedProcesses =
-              let
-                p = perSystem contract;
-              in
-              {
-                expr = lib.genAttrs [ "a" "b" "broken" "serve" ] (name: {
-                  task = p.taskRunners.default.tasks ? ${name};
-                  process = p.processTrees.dev.processes ? ${name};
-                });
-                expected = {
-                  a = {
-                    task = true;
-                    process = true;
-                  };
-                  b = {
-                    task = true;
-                    process = true;
-                  };
-                  broken = {
-                    task = true;
-                    process = true;
-                  };
-                  serve = {
-                    task = false;
-                    process = true;
-                  };
-                };
-              };
             # keep-sorted end
           };
           checks = {
             tasks =
               let
                 inherit ((perSystem contract).nullkomma) devShell sandbox;
-                tasks = lib.getExe (perSystem contract).taskRunners.default;
+                tasks = lib.getExe (harness.nk contract);
                 sandboxed = sandbox {
                   process = "b";
                   args = [ "sandboxed value" ];
@@ -670,7 +644,6 @@
                     output = "stderr";
                   }
                 }
-                ${tasks} graph | grep -qF 'b --> a'
                 touch trigger
                 ${tasks} rerun 'once'
                 tail -n 1 log | grep -qx 'r once'

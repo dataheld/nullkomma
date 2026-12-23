@@ -677,7 +677,7 @@
                   endpoint = stack.enter_context(socket.socket(socket.AF_UNIX))
                   endpoint.bind(path)
               subprocess.run(
-                  ["${lib.getExe (perSystem fixtures.r).taskRunners.default}", "r-check"],
+                  ["${lib.getExe (harness.nk fixtures.r)}", "r-check"],
                   check=True,
               )
           PY

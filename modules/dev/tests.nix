@@ -118,8 +118,10 @@
         { pkgs, system, ... }:
         let
           perSystem = flake: flake.allSystems.${system};
+          nk =
+            flake: lib.findFirst (p: lib.getName p == "nk") null (perSystem flake).nullkomma.devShell.packages;
           # Command running a flake's task, from inside a Git repository.
-          task = flake: name: "${lib.getExe (perSystem flake).taskRunners.default} ${name}";
+          task = flake: name: "${lib.getExe (nk flake)} ${name}";
           # Shell prelude: a writable copy of `src` as the working Git repository,
           # `fails <message> <command...>`, expecting the command to fail with message, and
           # `awaiting <condition> [pid]`, evaluating the condition until it holds; it fails
@@ -170,6 +172,7 @@
               rawAt
               fixtures
               perSystem
+              nk
               task
               project
               ;
@@ -231,7 +234,10 @@
               tools = map lib.getName (perSystem flake).nullkomma.devShell.packages;
               mcpServers = lib.attrNames (perSystem flake).nullkomma.agents.mcpServers;
               formatters = lib.attrNames (perSystem flake).treefmt.build.programs;
-              tasks = lib.attrNames (perSystem flake).taskRunners.default.tasks;
+              tasks = lib.attrNames (
+                lib.filterAttrs (_: p: p.description != null)
+                  (perSystem flake).process-compose.dev.settings.processes
+              );
               checks = lib.attrNames flake.checks.${system};
               shells = lib.attrNames flake.devShells.${system};
               editor =

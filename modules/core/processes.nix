@@ -12,15 +12,6 @@
     {
       imports = [
         inputs.process-compose-flake.flakeModule
-        (inputs.flake-parts.lib.mkTransposedPerSystemModule {
-          name = "processTrees";
-          option = lib.mkOption {
-            type = lib.types.lazyAttrsOf lib.types.package;
-            default = { };
-            description = "[process-compose-flake](https://github.com/Platonic-Systems/process-compose-flake) trees, exported as `processTrees.<system>`.";
-          };
-          file = ./processes.nix;
-        })
       ];
       options.perSystem = flake-parts-lib.mkPerSystemOption (
         { config, pkgs, ... }:
@@ -79,9 +70,6 @@
           nullkomma.devShell.packages = [
             (pkgs.writeShellScriptBin "process-compose" ''exec ${lib.getExe tree.outputs.package} "$@"'')
           ];
-          processTrees = lib.mapAttrs (
-            _: tree: tree.outputs.package // { inherit (tree.settings) processes; }
-          ) config.process-compose;
         };
     };
 }

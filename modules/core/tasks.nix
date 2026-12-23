@@ -7,22 +7,10 @@
 # Servers, tasks that signal readiness (`ready_log_line`, `readiness_probe`)
 # or depend on one, run with `up <name>` instead, as they don't exit;
 # the watches of their prerequisites rerun them on changes.
-{ inputs, ... }:
 {
   framework =
     { flake-parts-lib, lib, ... }:
     {
-      imports = [
-        (inputs.flake-parts.lib.mkTransposedPerSystemModule {
-          name = "taskRunners";
-          option = lib.mkOption {
-            type = lib.types.lazyAttrsOf lib.types.package;
-            default = { };
-            description = "Task runners with a `tasks` attribute ([up](https://github.com/DeterminateSystems/up)'s schema), exported as `taskRunners.<system>`.";
-          };
-          file = ./tasks.nix;
-        })
-      ];
       options.perSystem = flake-parts-lib.mkPerSystemOption {
         options.nullkomma.sandbox = lib.mkOption {
           type = lib.types.functionTo lib.types.package;
@@ -81,29 +69,14 @@
               server = server name;
             }) tasks
           );
-          overlay = name: settings: pkgs.writeText "process-compose-${name}.json" (builtins.toJSON settings);
-          once = overlay "once" {
-            processes = lib.mapAttrs (_: _: {
-              is_disabled = false;
-              availability.restart = "exit_on_failure";
-            }) processes;
-          };
-          idle = overlay "idle" { processes = lib.mapAttrs (_: _: { is_disabled = true; }) processes; };
-          # `graph` needs a project, but no process started.
-          graph = pkgs.writeShellApplication {
-            name = "nk-graph";
-            runtimeInputs = [ tree.package ];
-            runtimeEnv.PC_CONFIG_FILES = "${tree.outputs.settingsFile},${idle}";
-            text = ''
-              [ $# -gt 0 ] || set -- -f mermaid
-              PC_SOCKET_PATH="$(mktemp -u)"
-              export PC_SOCKET_PATH
-              process-compose up -D >/dev/null
-              trap 'process-compose down >/dev/null' EXIT
-              process-compose project is-ready --wait >/dev/null
-              process-compose graph "$@"
-            '';
-          };
+          once = pkgs.writeText "process-compose-once.json" (
+            builtins.toJSON {
+              processes = lib.mapAttrs (_: _: {
+                is_disabled = false;
+                availability.restart = "exit_on_failure";
+              }) processes;
+            }
+          );
           run = pkgs.writeShellApplication {
             name = "nk-run";
             runtimeInputs = [ tree.package ];
@@ -162,28 +135,17 @@
                   ''
               )
             ) recipes
-            + ''
-
-              [group("nullkomma"), doc("Print the task dependency graph; args go to `process-compose graph` (default: -f mermaid)")]
-              graph *args:
-                  @exec ${lib.getExe graph} "$@"
-            ''
           );
-          runner =
-            pkgs.writeShellApplication {
-              name = "nk";
-              runtimeInputs = [
-                pkgs.git
-                pkgs.just
-              ];
-              text = ''exec just --justfile ${justfile} --working-directory ${config.nullkomma.root} "$@"'';
-            }
-            // {
-              tasks = lib.mapAttrs (_: p: { inherit (p) description; }) tasks;
-            };
+          runner = pkgs.writeShellApplication {
+            name = "nk";
+            runtimeInputs = [
+              pkgs.git
+              pkgs.just
+            ];
+            text = ''exec just --justfile ${justfile} --working-directory ${config.nullkomma.root} "$@"'';
+          };
         in
         {
-          taskRunners.default = runner;
           nullkomma.devShell.packages = [ runner ];
           nullkomma.sandbox =
             {
