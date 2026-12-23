@@ -20,7 +20,4 @@ proposals or assumptions about upstream tools.
 1. Project files and links the plugin adds go in a sentence or two in its
    section below the table, and in "Files in your repository".
 1. A plugin's options belong in their descriptions, not the README.
-   `nk nix-unit` names the plugins whose config block in the README is stale
-   (`testReadmeShowsCurrentConfigs`); replace each with
-   `nix eval --raw .#lib.configs.<plugin>`, and remove those of removed plugins.
    Run `nix fmt`, and review the diff.
