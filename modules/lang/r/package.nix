@@ -149,7 +149,7 @@
             args = [
               "--vanilla"
               "-e"
-              ''invisible(mcptools::mcp_server(btw::btw_tools(c("docs", "env", "run", "sessioninfo"))))''
+              ''invisible(mcptools::mcp_server(btw::btw_tools("docs"), session_tools = FALSE))''
             ];
           };
           config.nullkomma.r = {
@@ -186,11 +186,6 @@
                         "--set"
                         "LOCALE_ARCHIVE"
                         "${pkgs.glibcLocales}/lib/locale/locale-archive"
-                      ]
-                      # mcptools locates its sockets with TMPDIR on macOS, which dev shells set per shell.
-                      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-                        "--run"
-                        ''export MCPTOOLS_SOCKET_DIR="''${MCPTOOLS_SOCKET_DIR:-$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)mcptools}"''
                       ]
                       ++ [
                         # rmarkdown, which btw renders help pages with, needs pandoc.
