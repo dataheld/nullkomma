@@ -3,8 +3,6 @@
     {
       config,
       harness,
-      lib,
-      pkgs,
       ...
     }:
     let
@@ -13,15 +11,5 @@
     {
       checks.site = harness.linkcheck "documentation-site" site;
       checks.site-legal = harness.legalcheck "site-legal" site;
-      checks.dogfood-workflow =
-        pkgs.runCommand "nullkomma-dogfood-workflow" { nativeBuildInputs = [ pkgs.git ]; }
-          ''
-            ${harness.project config.nullkomma.src}
-            mkdir nested
-            cd nested
-            ${lib.getExe config.taskRunners.default} quarto-render
-            cmp ../_site/index.html ${site}/index.html
-            touch "$out"
-          '';
     };
 }

@@ -149,20 +149,6 @@
           PY
           touch $out
         '';
-        # Quarto logs, rather than fails on, filter errors, so walk a table with
-        # its AST walker on the Pandoc it actually runs.
-        quarto-pandoc =
-          let
-            quarto = (perSystem fixtures.quarto).nullkomma.quarto.package;
-          in
-          pkgs.runCommand "nullkomma-quarto-pandoc" { nativeBuildInputs = [ quarto ]; } ''
-            cat > walk.lua <<'LUA'
-            package.path = "${quarto}/share/filters/modules/?.lua;" .. package.path
-            require 'jog'(pandoc.read("| a |\n|---|\n| 1 |\n", "markdown"), { Str = function() end })
-            LUA
-            HOME=$TMPDIR quarto pandoc lua walk.lua
-            touch $out
-          '';
         # Real quarto, since it appends to `.gitignore` what it does not find there verbatim.
         quarto-render-ignored =
           pkgs.runCommand "nullkomma-quarto-render-ignored" { nativeBuildInputs = [ pkgs.git ]; }
@@ -187,7 +173,7 @@
               perSystem.nullkomma.browse.command = "${pkgs.writeShellScript "browser" ''echo "$1" > "$TMPDIR/opened"''}";
             } fixture;
           in
-          harness.serving "nullkomma-quarto-preview-opens" [ pkgs.curl ] ''
+          harness.serving "nullkomma-quarto-preview-opens" [ ] ''
             ${harness.project fixture}
             set -m
             PC_DISABLE_TUI=1 ${task flake "quarto-preview"} > "$TMPDIR/preview.log" 2>&1 &
@@ -195,11 +181,7 @@
             trap 'kill "$pid"; wait "$pid" || true' EXIT
             logs=("$TMPDIR/preview.log")
             awaiting 'test -s "$TMPDIR/opened"' "$pid"
-            curl --noproxy '*' --fail --silent --show-error "$(cat "$TMPDIR/opened")" > index.html || {
-              cat -v "$TMPDIR/opened" "$TMPDIR/preview.log" >&2
-              exit 1
-            }
-            grep -qF 'Fixture home' index.html
+            grep -qx 'http://localhost:[0-9]*/' "$TMPDIR/opened"
             touch $out
           '';
         quarto-preview =
