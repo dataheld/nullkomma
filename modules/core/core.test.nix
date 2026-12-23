@@ -696,7 +696,7 @@
               test -e side-effect
               touch $out
             '';
-            # A change restarts every process watching it, whatever its working_dir.
+            # A change restarts every process watching it.
             watch-working-dirs = pkgs.runCommand "nullkomma-watch-working-dirs" { } ''
               ${harness.project template}
               mkdir watched

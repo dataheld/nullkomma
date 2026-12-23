@@ -177,7 +177,7 @@
                   exec ${lib.getExe command} "$@"
                 fi
                 copy="$(mktemp -d)"
-                trap 'rm -rf "$copy"' EXIT
+                trap 'chmod -R u+w "$copy"; rm -rf "$copy"' EXIT
                 # A stopped run copies nothing back, even if its command handled the signal, as R does.
                 trap 'exit 130' INT
                 trap 'exit 143' TERM
