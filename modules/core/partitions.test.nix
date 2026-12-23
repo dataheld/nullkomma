@@ -52,8 +52,9 @@
           formatter = true;
           envrc = ''
             # shellcheck shell=bash
-            use flake
+            # nix-direnv ignores watches after `use flake`.
             watch_dir dev
+            use flake
           '';
         };
       };

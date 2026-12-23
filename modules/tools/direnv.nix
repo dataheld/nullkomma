@@ -38,8 +38,8 @@
           };
           files.".envrc".text = ''
             # shellcheck shell=bash
-            use flake
           ''
+          + lib.optionalString (sources != [ ]) "# nix-direnv ignores watches after `use flake`.\n"
           + lib.concatStrings (
             lib.unique (
               map (watch "watch_dir") dirs
@@ -47,7 +47,8 @@
                 lib.filter (path: !lib.any (dir: within "${toString dir}/" path) dirs) sources
               )
             )
-          );
+          )
+          + "use flake\n";
         };
       };
     };

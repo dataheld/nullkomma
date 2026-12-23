@@ -100,8 +100,9 @@
               unset PYTHONPATH
               export NULLKOMMA_PYTHON_ROOT=${config.nullkomma.root}
               # A stable path for uv and editors; a real environment there stays the project's.
-              [[ -d $NULLKOMMA_PYTHON_ROOT/.venv && ! -L $NULLKOMMA_PYTHON_ROOT/.venv ]] ||
+              if ${config.nullkomma.devShell.isOwn} && [[ ! -d $NULLKOMMA_PYTHON_ROOT/.venv || -L $NULLKOMMA_PYTHON_ROOT/.venv ]]; then
                 ln -sfn ${environments.development} "$NULLKOMMA_PYTHON_ROOT/.venv"
+              fi
             '';
           };
           nullkomma.editor.vscode.extensions = [ "ms-python.python" ];

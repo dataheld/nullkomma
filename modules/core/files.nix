@@ -205,7 +205,9 @@
           };
           # Re-entering the dev shell, as direnv does when the flake changes, follows the Nix configuration.
           # A refusal is reported, but does not stop the shell.
-          nullkomma.devShell.shellHook = lib.mkIf (links != { }) "${lib.getExe link} || true";
+          nullkomma.devShell.shellHook = lib.mkIf (links != { }) ''
+            if ${config.nullkomma.devShell.isOwn}; then ${lib.getExe link} || true; fi
+          '';
         };
     };
 }

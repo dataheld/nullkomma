@@ -887,6 +887,10 @@
                 rm linked.txt
                 (${(perSystem fileVersions.old).nullkomma.devShell.shellHook})
                 test "$(cat linked.txt)" = old
+                # Another project's dev shell, as from `nix develop ../other`, leaves this one's links alone.
+                (${(perSystem fixtures.shell).nullkomma.devShell.shellHook})
+                test "$(cat linked.txt)" = old
+                test "$(readlink $previous)/linked.txt" = "$(readlink linked.txt)"
                 # Each worktree has its own links and record of them, so an upgrade in one
                 # leaves another's links in place, to prune on its own upgrade (#367).
                 git worktree add -q --orphan -b linked ../linked

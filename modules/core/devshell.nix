@@ -6,6 +6,7 @@
       config,
       flake-parts-lib,
       lib,
+      self,
       ...
     }:
     let
@@ -31,6 +32,11 @@
             default = "";
             description = "Shell code run when entering `devShells.default`.";
           };
+          isOwn = lib.mkOption {
+            type = lib.types.str;
+            readOnly = true;
+            description = "Shell condition: the working tree has the `flake.nix` that the dev shell is from. A `shellHook` checks it before it writes there, as `nix develop ../other` runs the other project's hook in this one.";
+          };
         };
       };
       config.perSystem =
@@ -39,6 +45,9 @@
           cfg = config.nullkomma.devShell;
         in
         {
+          nullkomma.devShell.isOwn = "{ ${lib.getExe' pkgs.diffutils "cmp"} -s ${config.nullkomma.root}/flake.nix ${
+            builtins.path { path = self.outPath + "/flake.nix"; }
+          }; } 2>/dev/null";
           devShells = lib.mkIf enabled {
             default = lib.mkDefault (
               pkgs.mkShell {

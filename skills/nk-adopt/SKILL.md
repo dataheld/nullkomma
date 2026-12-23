@@ -18,6 +18,7 @@ Once nullkomma is set up, the project's `AGENTS.md` and
    [Development-only inputs](https://github.com/dataheld/nullkomma#development-only-inputs)
    instead of the template: nullkomma goes only into `dev/flake.nix`.
    Do not copy nullkomma's files from its repository.
+   Leave `direnv allow` to the user.
 1. Ask the user which optional plugins (for example `r` or `quarto`)
    the project needs, and set them in `flake.nix`.
 1. Investigate the rest of the repository:
