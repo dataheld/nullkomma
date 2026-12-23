@@ -25,11 +25,11 @@ Every new input lands in every consumer's `flake.lock`; dev-only inputs go in
 | Module                                                                          | Decision                                                                                                                       |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | treefmt-nix                                                                     | used, imported by the framework                                                                                                |
-| [process-compose-flake](https://flake.parts/options/process-compose-flake.html) | used: defines all tasks and process trees; up is kept only for its flake schemas                                               |
+| [process-compose-flake](https://flake.parts/options/process-compose-flake.html) | used: defines all tasks and process trees                                                                                      |
 | flake-parts `flakeModules`, `modules`, `partitions`                             | used for exports and dev-only evaluation                                                                                       |
 | nix-unit                                                                        | not its flake module: the `nix` plugin runs `pkgs.nix-unit` itself, so projects get no extra input                             |
 | [files](https://flake.parts/options/files.html)                                 | not used: its files are generated _and committed_; ours are linked read-only from the store, or project-owned and only checked |
-| [devshell](https://flake.parts/options/devshell.html)                           | not used: own builder and command menu overlap with up tasks                                                                   |
+| [devshell](https://flake.parts/options/devshell.html)                           | not used: own builder and command menu overlap with `nk`                                                                       |
 | [make-shell](https://flake.parts/options/make-shell.html)                       | not used: would add a consumer input for ~30 lines of `mkShell` wrapper                                                        |
 | [std](https://flake.parts/options/std.html)                                     | not used: heavy framework with many inputs                                                                                     |
 | [mission-control](https://flake.parts/options/mission-control.html)             | not used: deprecated; tasks use process-compose-flake                                                                          |
@@ -48,8 +48,7 @@ Candidates for upstreaming instead of keeping here:
 
 - typed process-compose `watch` options in
   [process-compose-flake](https://github.com/Platonic-Systems/process-compose-flake)
-  (#276), and the `taskRunners`/`processTrees` schemas in
-  [flake-schemas](https://github.com/DeterminateSystems/flake-schemas) (#278);
+  (#276);
 - read-only store links for Git-ignored files in
   [mightyiam/files](https://github.com/mightyiam/files);
 - editor-neutral language servers (`nullkomma.editor`) as a standalone module.

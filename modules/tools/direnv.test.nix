@@ -2,7 +2,6 @@
   partitions.dev.module.perSystem =
     {
       harness,
-      lib,
       pkgs,
       system,
       ...
@@ -47,10 +46,11 @@
       };
       # Through the flake's outputs, as `nk` runs: `.gitignore` shows the partition's module applies.
       checks.direnv-watches-dev-partition =
-        pkgs.runCommandLocal "nullkomma-direnv-watches-dev-partition" { }
+        pkgs.runCommandLocal "nullkomma-direnv-watches-dev-partition"
+          { inherit ((callFlake partitioned).devShells.${system}.default) nativeBuildInputs; }
           ''
             ${project partitioned}
-            ${lib.getExe (callFlake partitioned).taskRunners.${system}.default} write-files
+            nk write-files
             grep -qx /scratch/ .gitignore
             grep -qx 'watch_dir dev' .envrc
             touch $out
