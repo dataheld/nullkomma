@@ -35,12 +35,13 @@
               else
                 null;
             defaultText = lib.literalMD "Chromium with `nullkomma.fontconfig` on Linux when chromote (e.g. via shinytest2) is in pkg.lock or extraPackages; otherwise null";
-            description = "Chrome-compatible browser for shinytest2/chromote. On macOS, null uses chromote's locally installed Chrome discovery; sandboxed browser tests require Linux or a supplied Nix browser.";
+            description = "Browser for chromote and shinytest2; null lets chromote find an installed Chrome, which sandboxed checks cannot use.";
           };
           options.nullkomma.r.packages = lib.mkOption {
             type = lib.types.listOf lib.types.str;
             readOnly = true;
-            description = "Names of the R packages in `nullkomma.r.package`: those of the lockfile and `nullkomma.r.extraPackages`, pak, pkgload, languageserver, httpgd, later, rstudioapi, btw and mcptools.";
+            defaultText = lib.literalMD "those of `pkg.lock`, `nullkomma.r.extraPackages`, and nullkomma's own tools";
+            description = "Names of the R packages in `nullkomma.r.package`.";
           };
           options.nullkomma.r.buildInputs = lib.mkOption {
             type = lib.types.attrsOf (lib.types.listOf lib.types.package);
@@ -51,7 +52,7 @@
           options.nullkomma.r.package = lib.mkOption {
             type = lib.types.package;
             readOnly = true;
-            description = "R, Rscript and radian with every package of `nullkomma.r.packages`, and the locale, `make`, testthat, browser and shinytest2 timeout environment of nullkomma's R workflows.";
+            description = "R, Rscript and radian with `nullkomma.r.packages`.";
           };
         }
       );

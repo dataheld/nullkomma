@@ -51,33 +51,33 @@
         testthat.enable = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = "Run testthat with `r-test`: on the pkgload-loaded source in the dev loop and `check`, on the installed package in nix flake check (or with `nk r-test --installed`).";
+          description = "Whether to run the testthat tests with `r-test`.";
         };
         pkgdown.enable = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = "Build a pkgdown website with r-build-site and packages.site, both built by `all`, and serve it with live reload with r-preview-site.";
+          description = "Whether to build a pkgdown website as `packages.site`.";
         };
         pkgdown.privacy.page = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "[^/\n]+[.]html");
           default = "privacy.html";
-          description = "Page at the site root rendering `nullkomma.privacy`, built by pkgdown without writing to the project; null to supply your own.";
+          description = "Page at the site root rendering `nullkomma.privacy`; null to supply your own.";
         };
         pkgdown.config = lib.mkOption {
           type = lib.types.attrsOf lib.types.anything;
           default = { };
-          description = "Native pkgdown configuration merged over _pkgdown.yml in both local and sandboxed builds, e.g. template.bslib.brand and footer.components for shared branding.";
+          description = "pkgdown configuration merged over `_pkgdown.yml`.";
         };
         pkgdown.assets = lib.mkOption {
           type = lib.types.nullOr lib.types.path;
           default = null;
-          description = "Directory linked as pkgdown/assets and copied by pkgdown to the website root in both local and sandboxed builds; null keeps project-owned assets.";
+          description = "Directory linked as `pkgdown/assets`, which pkgdown copies to the site root; null to use the project's own.";
         };
         coverage.enable = lib.mkOption {
           type = lib.types.bool;
           default = lib.any (p: p.package == "covr") (cfg.locked.packages or [ ]);
           defaultText = lib.literalMD "whether covr is in pkg.lock";
-          description = "Provide r-test-coverage, writing a local Cobertura coverage.xml report; no uploads or coverage threshold.";
+          description = "Whether to add the task `r-test-coverage`, which writes `coverage.xml` in Cobertura format.";
         };
       };
       options.perSystem = flake-parts-lib.mkPerSystemOption {

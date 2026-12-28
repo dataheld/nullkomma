@@ -7,6 +7,7 @@
       ...
     }:
     {
+      options.nullkomma.cloudflare.enable = lib.mkEnableOption "Wrangler in the dev shell, and Cloudflare's MCP servers";
       options.perSystem = flake-parts-lib.mkPerSystemOption (
         { pkgs, ... }:
         {

@@ -2,6 +2,7 @@ project:
   type: nkdocs
   render:
     - index.qmd
+    - options.qmd
     - privacy.qmd
 metadata-files:
   - _nullkomma-brand.yml
@@ -12,6 +13,8 @@ website:
   repo-url: https://github.com/dataheld/nullkomma
   repo-actions: [edit, source, issue]
   navbar:
+    left:
+      - options.qmd
     right:
       - icon: github
         href: https://github.com/dataheld/nullkomma
