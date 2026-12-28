@@ -50,12 +50,12 @@
         allowOffNixpkgs = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = "Whether to build R packages that `nixpkgs-r` lacks from the sources pinned in `pkg.lock`.";
+          description = "Whether to build pinned `Remotes:` (`owner/repo@commit`, `git::`, `url::`, `pkg@version`) and packages that `nixpkgs-r` lacks from the sources in `pkg.lock`; if not, they are errors.";
         };
         cranBound = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = "Whether the package is meant for CRAN; if not, `r-check` skips what only CRAN needs.";
+          description = "Whether the package is meant for CRAN; if not, `r-check` skips what only CRAN needs. It always omits CRAN's incoming checks, which need network access.";
         };
         hashes = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
@@ -63,7 +63,7 @@
           example = {
             digest = "sha256-gsTRSZlLikqa+TD1qOR0IIKZNavtQfP5Aw6UtqSPAyE=";
           };
-          description = "Hashes of the R packages that `pkg.lock` pins by URL, from `nix store prefetch-file <url>`.";
+          description = "Hashes of the R packages built from a URL instead of from `nixpkgs-r`, from `nix store prefetch-file <url>`.";
         };
         snapshot = lib.mkOption {
           type = lib.types.str;

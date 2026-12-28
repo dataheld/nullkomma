@@ -380,8 +380,6 @@ Peer plugins meet only through framework options, so one could live in a flake o
 exporting its `flakeModules.<name>` with its own tasks and inputs;
 a plugin imports and enables the plugins it builds on.
 
-`nk options` describes each plugin's options; the sections below hold only what they don't say.
-
 ### `github`
 
 CI publishes pushes to the default branch and tags to FlakeHub, with the repository's visibility.

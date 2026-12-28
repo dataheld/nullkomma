@@ -9,7 +9,7 @@
       options.nullkomma.generatedPaths = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        description = "Globs from the repository's root for generated files and directories, which are neither formatted, linted nor checked for duplication.";
+        description = "treefmt globs from the flake's directory, such as `docs/**`, for generated files, which are neither formatted, linted nor checked for duplication.";
       };
       # Shared, so plugins can adjust each other's linters; native config files are not read.
       options.nullkomma.lint =

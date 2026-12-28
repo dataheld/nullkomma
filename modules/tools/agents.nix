@@ -56,7 +56,7 @@
           options.nullkomma.agents.linkedMcpServers = lib.mkOption {
             type = lib.types.attrsOf lib.types.anything;
             readOnly = true;
-            defaultText = lib.literalMD "`mcpServers`, with stdio servers started in the dev shell";
+            defaultText = lib.literalMD "`mcpServers`, with stdio servers started in the dev shell if it is enabled";
             description = "MCP servers as linked for agents and editors.";
           };
           config.nullkomma.agents.linkedMcpServers = lib.mapAttrs (

@@ -32,7 +32,7 @@ in
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
           default = null;
           example = "example.org";
-          description = "Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`, and otherwise left alone; null disables the shorthand.";
+          description = "Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`; null sets up no address, as `workers.dev` is off.";
         };
         name = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching label);

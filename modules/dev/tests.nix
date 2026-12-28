@@ -361,7 +361,7 @@
                   nix develop "path:$PWD" --override-input nullkomma "path:$root" \
                     --no-write-lock-file --command bash -euo pipefail -c '
                       nk write-files
-                      nk options | grep -xF "## nullkomma.nix.enable"
+                      nk options | grep -xF "## perSystem.nullkomma.links"
                     '
                 )
                 nix flake check "path:$scratch/project" \

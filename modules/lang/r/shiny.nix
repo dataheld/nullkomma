@@ -7,7 +7,7 @@
     in
     {
       options.nullkomma.r.shiny = {
-        enable = lib.mkEnableOption "a Shiny app as `apps.shiny`";
+        enable = lib.mkEnableOption "a Shiny app as `apps.shiny`, with only the package's `Depends` and `Imports`";
         function = lib.mkOption {
           type = lib.types.nonEmptyStr;
           default = "app";
@@ -27,7 +27,7 @@
           type = lib.types.nonEmptyListOf lib.types.nonEmptyStr;
           default = [ cfg.shiny.function ];
           defaultText = lib.literalExpression "[ config.nullkomma.r.shiny.function ]";
-          description = "Exported functions whose apps `r-run-app` serves side by side in Shiny's developer mode, the n-th on `port` + n, or a free one above it.";
+          description = "Exported functions whose apps `r-run-app` serves side by side in Shiny's developer mode, the first on `port`, the others on the ports after it, or free ones above.";
         };
       };
       config = lib.mkIf (cfg.enable && cfg.shiny.enable) {
