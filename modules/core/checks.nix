@@ -23,7 +23,7 @@
         };
         # Built on request, so that the dev shell doesn't depend on the renderer.
         options = task "Print every nullkomma option with its type, default and description" // {
-          command = ''cat "$(nix build --no-link --print-out-paths ${inputs.self}#options)"'';
+          command = ''cat "$(nix build --no-link --print-out-paths path:${inputs.self}#options)"'';
         };
         flake-check =
           task "Run every check sandboxed, on Git-tracked files, as CI does; args go to `nix flake check`"
