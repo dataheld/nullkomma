@@ -115,6 +115,7 @@ rendered pages on narrow and wide screens before changing presentation.
 ## nullkomma
 
 This project's development environment comes from [nullkomma](https://github.com/dataheld/nullkomma).
+Its README shows [how to list its options](https://github.com/dataheld/nullkomma#configuring).
 Run commands inside its dev shell: `nix develop --command <command>`.
 Don't rely on `direnv exec`:
 direnv blocks each new Git worktree until the user allows it.
