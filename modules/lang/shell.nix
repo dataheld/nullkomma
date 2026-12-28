@@ -13,6 +13,7 @@
       hasTests = builtins.pathExists (self + "/${testDir}");
     in
     {
+      options.nullkomma.shell.enable = lib.mkEnableOption "formatting, linting, tests and the language server for shell scripts";
       options.nullkomma.shell.bats.testDir = lib.mkOption {
         type = lib.types.str;
         default = "test";

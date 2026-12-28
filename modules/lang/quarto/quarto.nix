@@ -40,6 +40,7 @@
     in
     {
       options.nullkomma.quarto = {
+        enable = lib.mkEnableOption "a [Quarto](https://quarto.org) project as `packages.site`, with a live preview";
         root = lib.mkOption {
           type = lib.types.path;
           default = self.outPath;

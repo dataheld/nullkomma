@@ -2,6 +2,7 @@
   plugins.gitleaks =
     { config, lib, ... }:
     {
+      options.nullkomma.gitleaks.enable = lib.mkEnableOption "scans of the files and the Git history for secrets";
       config = lib.mkIf config.nullkomma.gitleaks.enable {
         nullkomma.lint.gitleaks.extend.useDefault = lib.mkDefault true;
         perSystem =

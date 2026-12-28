@@ -20,6 +20,7 @@
     in
     {
       options.nullkomma.python = {
+        enable = lib.mkEnableOption "a pure-Python package at the flake root, built from `pyproject.toml` and `uv.lock`";
         pyproject = internal "The flake's `pyproject.toml`." (
           lib.importTOML (self.outPath + "/pyproject.toml")
         );

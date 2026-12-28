@@ -6,12 +6,16 @@
 }:
 let
   inherit (config.flake) flakeModules;
+  forDefaults = lib.genAttrs (config.flake.lib.defaultPlugins ++ [ "devShell" ]);
 in
 {
   # The framework and every plugin, with the default plugins enabled.
   flake.flakeModules.default = {
     imports = map (name: flakeModules.${name}) ([ "framework" ] ++ lib.attrNames config.plugins);
-    nullkomma = lib.genAttrs (config.flake.lib.defaultPlugins ++ [ "devShell" ]) (_: {
+    options.nullkomma = forDefaults (_: {
+      enable = lib.mkOption { defaultText = lib.literalExpression "true"; };
+    });
+    config.nullkomma = forDefaults (_: {
       enable = lib.mkDefault true;
     });
   };

@@ -28,6 +28,7 @@
     in
     {
       options.nullkomma.github = {
+        enable = lib.mkEnableOption "CI on GitHub and publishing to FlakeHub, through nullkomma's reusable workflow";
         workflows = {
           source = lib.mkOption {
             type = lib.types.str;

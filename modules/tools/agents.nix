@@ -14,7 +14,10 @@
     in
     {
       options.nullkomma.agents.browser.enable =
-        lib.mkEnableOption "a headless browser for agents, to open and operate the project's web previews, through Playwright's MCP server";
+        lib.mkEnableOption "a headless browser in which agents operate the project's previews, through [Playwright's MCP server](https://github.com/microsoft/playwright-mcp)"
+        // {
+          defaultText = lib.literalMD "whether `quarto` or `r.shiny` is enabled";
+        };
       options.nullkomma.agents.skills = lib.mkOption {
         type = lib.types.attrsOf lib.types.path;
         default = { };
@@ -77,6 +80,7 @@
       cfg = config.nullkomma.agents;
     in
     {
+      options.nullkomma.agents.enable = lib.mkEnableOption "links to skills and MCP servers for coding agents, and nullkomma's lines in `AGENTS.md`";
       config = lib.mkIf cfg.enable {
         nullkomma.agents.skills.nk-audit-output = ./_agents/nk-audit-output;
         perSystem =

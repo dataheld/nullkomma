@@ -124,6 +124,7 @@
     in
     {
       options.nullkomma.gitlab = {
+        enable = lib.mkEnableOption "CI on GitLab, for x86_64 Linux";
         image = lib.mkOption {
           type = lib.types.str;
           default = "nixos/nix:2.35.4";

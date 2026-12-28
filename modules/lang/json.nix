@@ -2,6 +2,7 @@
   plugins.json =
     { config, lib, ... }:
     {
+      options.nullkomma.json.enable = lib.mkEnableOption "formatting and the language server for JSON";
       config.perSystem =
         { pkgs, ... }:
         lib.mkIf config.nullkomma.json.enable {

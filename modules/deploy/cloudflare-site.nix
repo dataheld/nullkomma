@@ -21,6 +21,7 @@ in
         opentofu
       ];
       options.nullkomma.cloudflareSite = {
+        enable = lib.mkEnableOption "deployment of `packages.site` as a [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/), with DNS and HTTPS";
         access = lib.mkOption {
           type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
           default = null;

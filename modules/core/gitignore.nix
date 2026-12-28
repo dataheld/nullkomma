@@ -14,6 +14,7 @@
       ignores = lib.unique config.nullkomma.gitignore;
     in
     {
+      options.nullkomma.git.enable = lib.mkEnableOption "Git in the dev shell, and nullkomma's lines in `.gitignore`";
       config = lib.mkIf config.nullkomma.git.enable {
         perSystem =
           { config, pkgs, ... }:

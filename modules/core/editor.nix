@@ -81,6 +81,7 @@
       enabled = config.nullkomma.vscode.enable;
     in
     {
+      options.nullkomma.vscode.enable = lib.mkEnableOption "links in `.vscode/` with the project's extensions, settings and MCP servers";
       config.perSystem =
         { config, pkgs, ... }:
         let
@@ -108,6 +109,7 @@
       enabled = config.nullkomma.neovim.enable;
     in
     {
+      options.nullkomma.neovim.enable = lib.mkEnableOption "a linked `.nvim.lua` with the project's language servers and formatter, which Neovim reads only with `:set exrc`";
       config.perSystem =
         { config, ... }:
         {

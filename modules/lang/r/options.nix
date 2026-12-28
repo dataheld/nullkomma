@@ -21,6 +21,7 @@
     in
     {
       options.nullkomma.r = {
+        enable = lib.mkEnableOption "an R package, with the dependencies that `r-lock` writes to `pkg.lock`";
         root = lib.mkOption {
           type = lib.types.path;
           default = self.outPath;
