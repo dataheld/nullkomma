@@ -26,7 +26,7 @@ in
           type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
           default = null;
           example.include = [ { email_domain.domain = "example.org"; } ];
-          description = "Attributes of the Worker's [Access policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy), such as `include`, with `decision = \"allow\"` by default; null makes the Worker public, `{ }` admits no one. The account needs Zero Trust.";
+          description = "Attributes of the site's [Access policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy), whose `decision` defaults to `allow`; null makes the site public, `{ }` admits no one. Requires Zero Trust on the account.";
         };
         domain = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");

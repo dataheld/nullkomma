@@ -21,7 +21,7 @@
       options.nullkomma.agents.skills = lib.mkOption {
         type = lib.types.attrsOf lib.types.path;
         default = { };
-        description = "Agent Skill directories by name, each with a `SKILL.md` whose `name` matches; plugins add here. The `agents` plugin links them as `.agents/skills/<name>` and `.claude/skills/<name>`.";
+        description = "Agent Skill directories by name, each with a `SKILL.md` whose `name` matches.";
       };
       options.perSystem = flake-parts-lib.mkPerSystemOption (
         { config, pkgs, ... }:
@@ -47,12 +47,17 @@
             # Unlike JSON's type, `anything` merges identical definitions from several plugins.
             type = lib.types.attrsOf lib.types.anything;
             default = { };
-            description = "MCP servers by name, each with a `type` (`stdio` with `command` and `args`, or `http` with `url`); plugins add here. The `agents` plugin links them as `.mcp.json`, the `vscode` plugin as `.vscode/mcp.json`; stdio servers start in the dev shell, when enabled.";
+            example.docs = {
+              type = "http";
+              url = "https://example.org/mcp";
+            };
+            description = "MCP servers by name, as in `.mcp.json`.";
           };
           options.nullkomma.agents.linkedMcpServers = lib.mkOption {
             type = lib.types.attrsOf lib.types.anything;
             readOnly = true;
-            description = "`mcpServers` as linked configurations list them: with the dev shell enabled, stdio servers start through `nix develop --command`, so they see its environment.";
+            defaultText = lib.literalMD "`mcpServers`, with stdio servers started in the dev shell";
+            description = "MCP servers as linked for agents and editors.";
           };
           config.nullkomma.agents.linkedMcpServers = lib.mapAttrs (
             _: server:

@@ -36,7 +36,7 @@
               } > "$out"
             '';
             defaultText = lib.literalMD "fontconfig's own rules and the Liberation and DejaVu fonts";
-            description = "fontconfig configuration of the browsers that nullkomma runs or provides on Linux: R's, the agents' and `nullkomma.playwrightBrowsers`. They use no other fonts or fontconfig configuration.";
+            description = "Font configuration of the browsers that nullkomma runs or provides on Linux; they use no other fonts.";
           };
           options.nullkomma.playwrightBrowsers = lib.mkOption {
             type = lib.types.package;

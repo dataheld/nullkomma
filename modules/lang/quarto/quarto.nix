@@ -65,7 +65,7 @@
             "--render"
             "all"
           ];
-          description = "Extra arguments to `quarto preview`, after `--no-browser`; e.g. `--render all` to render all formats before serving.";
+          description = "Extra arguments to `quarto preview`.";
         };
       };
       options.perSystem = flake-parts-lib.mkPerSystemOption (

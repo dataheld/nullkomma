@@ -7,21 +7,21 @@
     in
     {
       options.nullkomma.r.shiny = {
-        enable = lib.mkEnableOption "a runnable Shiny app as apps.shiny";
+        enable = lib.mkEnableOption "a Shiny app as `apps.shiny`";
         function = lib.mkOption {
           type = lib.types.nonEmptyStr;
           default = "app";
-          description = "Exported function in the project package, called without arguments to obtain a shiny.appobj.";
+          description = "Exported function of the package that returns the app, called without arguments.";
         };
         host = lib.mkOption {
           type = lib.types.str;
           default = "127.0.0.1";
-          description = "Address on which the Shiny server listens; set 0.0.0.0 to expose it beyond localhost.";
+          description = "Address on which the server listens; `0.0.0.0` exposes it beyond localhost.";
         };
         port = lib.mkOption {
           type = lib.types.nullOr lib.types.port;
           default = 3838;
-          description = "Preferred port of the Shiny server; if taken, the next free one. null lets Shiny choose an available port.";
+          description = "Preferred port; if taken, the next free one. null lets Shiny choose.";
         };
         devFunctions = lib.mkOption {
           type = lib.types.nonEmptyListOf lib.types.nonEmptyStr;

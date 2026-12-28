@@ -27,7 +27,7 @@
           default = self.outPath;
           defaultText = lib.literalExpression "self.outPath";
           example = lib.literalExpression "./pkg";
-          description = "R package directory (containing `DESCRIPTION` and its pak lockfile `pkg.lock`, written by `nix run .#r-lock`); a path literal inside the flake if not its root.";
+          description = "R package directory, with `DESCRIPTION` and `pkg.lock`.";
         };
         prefix = lib.mkOption {
           type = lib.types.str;
@@ -50,25 +50,12 @@
         allowOffNixpkgs = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = ''
-            Whether to allow R packages that nixpkgs does not provide: pinned `Remotes:`
-            (`owner/repo@commit`, `git::`, `url::`, `pkg@version`, `cran::pkg@version`) and CRAN
-            packages not (yet) in nixpkgs. They are built from the sources pinned in the lockfile
-            (commits, or `nullkomma.r.hashes`), against nixpkgs' versions of their dependencies.
-            Enabled by default, extending builds beyond `nixpkgs-r`; set to `false` to require
-            every R package to come from `nixpkgs-r`.
-          '';
+          description = "Whether to build R packages that `nixpkgs-r` lacks from the sources pinned in `pkg.lock`.";
         };
         cranBound = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = ''
-            Whether the package is meant for CRAN. If so, `r-check` runs `R CMD check --as-cran`,
-            without CRAN's incoming checks, which need network access.
-            If not, `r-check` skips what only CRAN needs:
-            CRAN and Bioconductor index lookups, for dependency cycles and for links to packages
-            that are not installed, and CRAN's limits on installed size and data compression.
-          '';
+          description = "Whether the package is meant for CRAN; if not, `r-check` skips what only CRAN needs.";
         };
         hashes = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
@@ -76,22 +63,14 @@
           example = {
             digest = "sha256-gsTRSZlLikqa+TD1qOR0IIKZNavtQfP5Aw6UtqSPAyE=";
           };
-          description = ''
-            Hashes of R packages fetched by URL (`url::`, `pkg@version`, CRAN packages missing from
-            nixpkgs) when `nullkomma.r.allowOffNixpkgs` is set; pak's lockfile has no hashes of
-            these URLs. Get one with `nix store prefetch-file <url>`.
-          '';
+          description = "Hashes of the R packages that `pkg.lock` pins by URL, from `nix store prefetch-file <url>`.";
         };
         snapshot = lib.mkOption {
           type = lib.types.str;
           default = defaultSnapshot;
-          defaultText = lib.literalExpression "date of nixpkgs-r";
-          description = ''
-            Date of the Posit Package Manager (PPM) CRAN snapshot that `r-lock` resolves against.
-            The default is the commit date of `nixpkgs-r`:
-            an upper bound, as nixpkgs updates its R packages less often.
-            Set it for an exact date.
-          '';
+          defaultText = lib.literalMD "commit date of `nixpkgs-r`";
+          example = "2026-01-31";
+          description = "Date of the Posit Package Manager snapshot of CRAN that `r-lock` resolves against.";
         };
         fields = lib.mkOption {
           type = lib.types.listOf lib.types.str;
@@ -110,7 +89,7 @@
           type = lib.types.listOf lib.types.str;
           default = [ ];
           example = [ "devtools" ];
-          description = "Extra R packages from nixpkgs, e.g. dev tooling not in DESCRIPTION.";
+          description = "R packages from nixpkgs that `DESCRIPTION` does not list, such as development tools.";
         };
       };
     };

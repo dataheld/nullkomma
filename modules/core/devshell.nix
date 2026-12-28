@@ -35,7 +35,7 @@
           isOwn = lib.mkOption {
             type = lib.types.str;
             readOnly = true;
-            description = "Shell condition: the working tree has the `flake.nix` that the dev shell is from. A `shellHook` checks it before it writes there, as `nix develop ../other` runs the other project's hook in this one.";
+            description = "Shell condition that a `shellHook` must check before it writes files: `nix develop ../other` runs the hook of another project here.";
           };
         };
       };

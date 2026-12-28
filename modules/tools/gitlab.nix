@@ -128,10 +128,7 @@
         image = lib.mkOption {
           type = lib.types.str;
           default = "nixos/nix:2.35.4";
-          description = ''
-            Image with Nix for Docker and Kubernetes executors.
-            Shell executors ignore it and use the runner's Nix.
-          '';
+          description = "Image with Nix, for Docker and Kubernetes executors; shell executors use the runner's Nix.";
         };
         tags = lib.mkOption {
           type = lib.types.listOf lib.types.str;
@@ -167,12 +164,7 @@
         pages.enable = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = ''
-            Build `packages.x86_64-linux.site` after the checks in every pipeline,
-            and publish it to GitLab Pages on default-branch pushes.
-            Requires a site provider, such as `quarto` or R's pkgdown,
-            and GitLab 17.10 or newer.
-          '';
+          description = "Whether to publish `packages.x86_64-linux.site` to GitLab Pages from the default branch. Requires GitLab 17.10 or newer.";
         };
       };
       config = lib.mkIf cfg.enable {

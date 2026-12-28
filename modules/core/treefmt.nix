@@ -9,7 +9,7 @@
       options.nullkomma.generatedPaths = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        description = "Repository-relative globs for generated outputs, including directory descendants, which are neither formatted, linted nor checked for duplication. Plugins contribute their outputs; projects may add their own.";
+        description = "Globs from the repository's root for generated files and directories, which are neither formatted, linted nor checked for duplication.";
       };
       # Shared, so plugins can adjust each other's linters; native config files are not read.
       options.nullkomma.lint =
@@ -26,11 +26,11 @@
             markdown = "Markdown lint rules in markdownlint style (`MD013 = false;` or rule settings), for rumdl.";
             typos = "Typos TOML settings.";
             actionlint = "Actionlint YAML settings.";
-            gitleaks = "Gitleaks TOML settings for working-tree and history scans; upstream rules are kept.";
-            jscpd = "Jscpd JSON settings; `ignore` extends treefmt's exclusions, `threshold` defaults to zero.";
-            ruff = "Ruff TOML settings, shared by its treefmt check and formatter; `target-version` defaults to the lower bound of `requires-python`.";
-            ty = "ty TOML settings, shared by type checking and its language server; `environment.python-version` defaults to the lower bound of `requires-python`.";
-            jarl = "Jarl TOML settings; `lint.undesirable_function.extend-functions` is an attribute set of messages by function name, added to Jarl's defaults, where `null` drops a function.";
+            gitleaks = "Gitleaks TOML settings, added to its default rules.";
+            jscpd = "Jscpd JSON settings; `ignore` extends treefmt's exclusions.";
+            ruff = "Ruff TOML settings; `target-version` defaults to the lower bound of `requires-python`.";
+            ty = "ty TOML settings; `environment.python-version` defaults to the lower bound of `requires-python`.";
+            jarl = "Jarl TOML settings; `lint.undesirable_function.extend-functions` maps function names to messages, where null drops a function.";
           };
       config.perSystem =
         let
