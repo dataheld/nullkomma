@@ -42,7 +42,7 @@
               description = "Build the package and run R CMD check";
               depends_on.r-document.condition = "process_completed_successfully";
               working_dir = "./${cfg.prefix}";
-              # See _subprocesses/README.md.
+              # See _contain.nix.
               shutdown.signal = 2;
               environment = {
                 _R_CHECK_CRAN_INCOMING_ = "false";
@@ -58,7 +58,7 @@
               command = pkgs.writeShellApplication {
                 name = "r-check";
                 runtimeInputs = [
-                  (pkgs.callPackage ./_subprocesses { })
+                  (pkgs.callPackage ./_contain.nix { })
                   config.nullkomma.r.package
                 ];
                 text = ''

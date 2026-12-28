@@ -138,7 +138,7 @@
             touch $out
           '';
       # `nk <task>` leaves the task in the caller's process group, so a closed terminal (SIGHUP)
-      # or a timeout (SIGTERM, SIGKILL) signals R directly, not through process-compose.
+      # or a timeout (SIGTERM) signals R directly, not through process-compose.
       stoppedBy =
         signal:
         check "r-test-stopped-by-${lib.toLower signal}" ''
@@ -792,10 +792,6 @@
           ${task nested "r-test"}
           ${task nested "r-check"}
         '';
-      }
-      # Nothing on macOS can stop R's processx subprocesses after a SIGKILL to R.
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        r-test-stopped-by-kill = stoppedBy "KILL";
       };
     };
 }

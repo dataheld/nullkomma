@@ -142,11 +142,11 @@
               namespace = "r";
               working_dir = "./${prefix}";
             };
-            # R stops its processx subprocesses only when an interrupt unwinds it; see _subprocesses/README.md.
+            # R stops its processx subprocesses only when an interrupt unwinds it; see _contain.nix.
             rInterrupted = r // {
               shutdown.signal = 2;
             };
-            contain = pkgs.callPackage ./_subprocesses { };
+            contain = pkgs.callPackage ./_contain.nix { };
             after = name: { ${name}.condition = "process_completed_successfully"; };
             # For tasks that read the whole package; code changes reach them through the cascade.
             packageWatch.paths = [
