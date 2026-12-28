@@ -18,8 +18,6 @@
         "devShells"
         "formatter"
         "packages"
-        "processTrees"
-        "taskRunners"
         "tests"
       ] (_: "dev");
       partitions.dev = {

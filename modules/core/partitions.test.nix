@@ -20,8 +20,6 @@
             checks
             devShells
             packages
-            processTrees
-            taskRunners
             ;
           tests = flake.tests.systems;
         };
@@ -45,8 +43,6 @@
             ];
             devShells = [ "default" ];
             packages = [ "dev" ];
-            processTrees = [ "dev" ];
-            taskRunners = [ "default" ];
             tests = [ ];
           };
           formatter = true;
