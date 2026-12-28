@@ -42,22 +42,22 @@
           options.nullkomma.links = lib.mkOption {
             type = content "Store path, a file or directory, that the link points to.";
             default = { };
-            description = "Files from Nix, keyed by path from the flake's directory: linked read-only into the Nix store on entering the dev shell, if Git ignores the path and nothing else is there.";
+            description = "Read-only links into the Nix store, by path from the flake's directory. The dev shell creates them where Git ignores the path and no other file is there.";
           };
           options.nullkomma.files = lib.mkOption {
             type = content "Lines nullkomma requires in the file.";
             default = { };
-            description = "Project files, keyed by path from the flake's directory: `write-files` creates missing ones, and the `project-files` check lists the lines nullkomma requires that a file lacks.";
+            description = "Project files by path from the flake's directory, with the lines nullkomma requires in each; `write-files` creates missing ones.";
           };
           options.nullkomma.src = lib.mkOption {
             type = lib.types.package;
             readOnly = true;
-            description = "The flake's source with the targets of all links in place: where sandboxed checks and site builds start.";
+            description = "The flake's source with all links in place, for sandboxed checks and site builds.";
           };
           options.nullkomma.root = lib.mkOption {
             type = lib.types.str;
             readOnly = true;
-            description = "Shell word for the flake's directory in the working tree: Git's top level, or the directory below it that holds `flake.nix`. Tasks, the task runner and the dev shell work there.";
+            description = "Shell word for the flake's directory in the working tree.";
           };
         }
       );

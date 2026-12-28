@@ -24,6 +24,7 @@
           }
         )
       ];
+      options.nullkomma.nix.enable = lib.mkEnableOption "formatting, linting, unit tests and the language server for Nix";
       options.perSystem = flake-parts-lib.mkPerSystemOption {
         options.nullkomma.nix.unit = {
           tests = lib.mkOption {

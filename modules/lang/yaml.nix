@@ -5,6 +5,7 @@
       inherit (config.nullkomma.lint) actionlint;
     in
     {
+      options.nullkomma.yaml.enable = lib.mkEnableOption "formatting, linting and the language server for YAML";
       config = lib.mkIf config.nullkomma.yaml.enable {
         perSystem =
           { config, pkgs, ... }:

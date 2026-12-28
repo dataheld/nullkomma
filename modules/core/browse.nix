@@ -13,7 +13,7 @@
             servers = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [ ];
-              description = "Processes of the `dev` tree whose page opens once they first log their `ready_log_line`, at the first URL on that line.";
+              description = "Processes of the `dev` tree whose page opens, at the first URL on their `ready_log_line`.";
             };
             command = lib.mkOption {
               type = lib.types.str;

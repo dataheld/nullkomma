@@ -25,6 +25,7 @@
       watch = command: path: "${command} ${lib.escapeShellArg (lib.removePrefix root (toString path))}\n";
     in
     {
+      options.nullkomma.direnv.enable = lib.mkEnableOption "activation of the dev shell through [direnv](https://direnv.net)";
       config = lib.mkIf config.nullkomma.direnv.enable {
         nullkomma.gitignore = [ ".direnv/" ];
         perSystem.nullkomma = {

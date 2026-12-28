@@ -15,7 +15,7 @@
       options.nullkomma.r.jarl.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Lint and auto-fix R code with jarl. Configure it through `nullkomma.lint.jarl` and its CLI switches through perSystem.treefmt.settings.formatter.jarl.options.";
+        description = "Whether to lint and fix R code with [jarl](https://jarl.etiennebacher.com), as set in `nullkomma.lint.jarl`.";
       };
       config.nullkomma.lint.jarl.lint = lib.mkIf (cfg.enable && cfg.jarl.enable) {
         extend-select = [ "cyclomatic_complexity" ];

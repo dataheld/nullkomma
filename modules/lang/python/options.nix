@@ -20,6 +20,7 @@
     in
     {
       options.nullkomma.python = {
+        enable = lib.mkEnableOption "a pure-Python package at the flake root, built from `pyproject.toml` and `uv.lock`";
         pyproject = internal "The flake's `pyproject.toml`." (
           lib.importTOML (self.outPath + "/pyproject.toml")
         );
@@ -35,7 +36,7 @@
               type = lib.types.package;
               default = pkgs.python3;
               defaultText = lib.literalExpression "pkgs.python3";
-              description = "Nix Python interpreter; must satisfy the project's requires-python.";
+              description = "Python interpreter, which must satisfy `requires-python`.";
             };
             overlay = lib.mkOption {
               type = lib.types.raw;
@@ -51,7 +52,8 @@
             test.packages = lib.mkOption {
               type = lib.types.listOf lib.types.package;
               default = [ ];
-              description = "Extra commands available to pytest, for example pkgs.git.";
+              example = lib.literalExpression "[ pkgs.git ]";
+              description = "Packages on `PATH` while the tests run.";
             };
           };
         }
