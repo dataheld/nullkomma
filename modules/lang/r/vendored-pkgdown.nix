@@ -23,7 +23,6 @@
           command = refresh;
           disabled = true;
         };
-        update-vendored.depends_on.update-vendored-pkgdown.condition = "process_completed_successfully";
       };
       checks.vendored-pkgdown = pkgs.runCommand "vendored-pkgdown" { } ''
         mkdir -p modules/lang/r

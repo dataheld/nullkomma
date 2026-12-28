@@ -21,7 +21,6 @@
         };
         lint.jscpd.ignore = [
           "tests/fixtures/*/flake.nix"
-          "tests/snapshots/**"
           # Copied into AGENTS.md, which must keep nullkomma's lines.
           "modules/tools/_agents/AGENTS.md"
           # Shares the checkout and Nix setup steps with ci.yml.

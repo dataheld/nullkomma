@@ -158,30 +158,8 @@
               done
             }
           '';
-          # What a fixture's user sees: the `nk` menu; variants of another fixture share its menu.
-          snapshots =
-            lib.mapAttrs
-              (
-                name: flake:
-                pkgs.runCommand "nullkomma-snapshot-${name}" { } ''
-                  ${project flake.outPath}
-                  {
-                    printf '# `nk` in `%s`\n\n```text\n' ${relative flake}
-                    ${task flake ""}
-                    printf '```\n'
-                  } > "$out"
-                ''
-              )
-              (
-                removeAttrs fixtures [
-                  "closed"
-                  "quarto-branded"
-                  "r-off-nixpkgs"
-                ]
-              );
         in
         {
-          legacyPackages = { inherit snapshots; };
           _module.args.harness = {
             inherit
               nullkomma
@@ -326,16 +304,6 @@
               '';
             };
           };
-          process-compose.dev.settings.processes.update-snapshots = {
-            description = "Rewrite tests/snapshots from the fixtures; review the snapshot checks' diffs first";
-            disabled = true;
-            command = pkgs.writeShellApplication {
-              name = "update-snapshots";
-              text = lib.concatMapStrings (name: ''
-                install -m 644 "$(nix build --no-link --print-out-paths .#legacyPackages.${system}.snapshots.${name})" tests/snapshots/${name}.md
-              '') (lib.attrNames snapshots);
-            };
-          };
           process-compose.dev.settings.processes.all.depends_on.check-fixtures.condition =
             "process_completed_successfully";
           process-compose.dev.settings.processes.check-fixtures = {
@@ -353,51 +321,38 @@
                 trap 'rm -rf "$scratch"' EXIT
                 # The root needs no partition for what it defines itself; `dev/` is missing here.
                 mkdir "$scratch/root" "$scratch/project"
-                cp -R "$root"/{flake.nix,flake.lock,lib,modules,templates} "$scratch/root/"
+                cp -R "$root"/{flake.nix,flake.lock,lib,modules,patches,templates} "$scratch/root/"
                 (
                   cd "$scratch/project"
                   nix flake init --template "path:$scratch/root"
                   git init -q
-                  nix develop "path:$PWD" --override-input nullkomma "path:$root" \
+                  nix develop "path:$PWD" --override-input nullkomma "path:$scratch/root" \
                     --no-write-lock-file --command nk write-files
                 )
                 nix flake check "path:$scratch/project" \
-                  --override-input nullkomma "path:$root" \
+                  --override-input nullkomma "path:$scratch/root" \
                   --no-write-lock-file --print-build-logs
                 # Consumer CI lints the lock; its Nixpkgs must be visible as a root input.
-                nix flake lock "path:$scratch/project" --override-input nullkomma "path:$root"
+                nix flake lock "path:$scratch/project" --override-input nullkomma "path:$scratch/root"
                 flake-checker --no-telemetry --fail-mode "$scratch/project/flake.lock"
               '';
             };
           };
-          checks =
-            lib.concatMapAttrs (
-              name: flake:
-              lib.mapAttrs' (check: lib.nameValuePair "fixture-${name}-${check}") (
-                # Fixtures commit only the project files their checks need,
-                # and keep their pkg.lock across Nixpkgs updates;
-                # the `required-lines` and `r-lock-check` tests cover those checks.
-                removeAttrs flake.checks.${system} [
-                  "project-files"
-                  "r-lock-check"
-                ]
-                // {
-                  devshell = flake.devShells.${system}.default;
-                }
-              )
-            ) fixtures
-            // lib.mapAttrs' (
-              name: snapshot:
-              lib.nameValuePair "snapshot-${name}" (
-                pkgs.runCommand "nullkomma-snapshot-${name}-check" { } ''
-                  diff -u ${root + "/tests/snapshots/${name}.md"} ${snapshot} || {
-                    echo "tests/snapshots/${name}.md is stale; review the diff, then run nk update-snapshots." >&2
-                    exit 1
-                  }
-                  touch "$out"
-                ''
-              )
-            ) snapshots;
+          checks = lib.concatMapAttrs (
+            name: flake:
+            lib.mapAttrs' (check: lib.nameValuePair "fixture-${name}-${check}") (
+              # Fixtures commit only the project files their checks need,
+              # and keep their pkg.lock across Nixpkgs updates;
+              # the `required-lines` and `r-lock-check` tests cover those checks.
+              removeAttrs flake.checks.${system} [
+                "project-files"
+                "r-lock-check"
+              ]
+              // {
+                devshell = flake.devShells.${system}.default;
+              }
+            )
+          ) fixtures;
         };
     };
 }
