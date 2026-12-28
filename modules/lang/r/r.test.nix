@@ -138,14 +138,14 @@
             touch $out
           '';
       # `nk <task>` leaves the task in the caller's process group, so a closed terminal (SIGHUP)
-      # or a timeout (SIGTERM) signals R directly, not through process-compose.
+      # or a timeout (SIGTERM, SIGKILL) signals R directly, not through process-compose.
       stoppedBy =
         signal:
         check "r-test-stopped-by-${lib.toLower signal}" ''
-          export WORKERS="$TMPDIR/workers"
+          export PIDS="$TMPDIR/pids"
           cat > tests/testthat/test-wait-a.R <<'RS'
           test_that("the worker runs until r-test stops", {
-            cat(Sys.getpid(), "\n", sep = "", file = Sys.getenv("WORKERS"), append = TRUE)
+            cat(Sys.getpid(), "\n", ps::ps_ppid(), "\n", sep = "", file = Sys.getenv("PIDS"), append = TRUE)
             Sys.sleep(600)
           })
           RS
@@ -155,11 +155,11 @@
           ${task fixtures.r "r-test"} > nk.log 2>&1 &
           group=$!
           set +m
-          awaiting '[ -f "$WORKERS" ] && [ "$(wc -l < "$WORKERS")" -ge 2 ]' "$group"
-          trap 'kill -KILL $(cat "$WORKERS") 2>/dev/null || true' EXIT
+          awaiting '[ -f "$PIDS" ] && [ "$(wc -l < "$PIDS")" -ge 4 ]' "$group"
+          trap 'kill -KILL $(cat "$PIDS") 2>/dev/null || true' EXIT
           kill -${signal} -- -"$group"
-          for worker in $(cat "$WORKERS"); do
-            awaiting "! kill -0 $worker 2>/dev/null"
+          for pid in $(cat "$PIDS"); do
+            awaiting "! kill -0 $pid 2>/dev/null"
           done
         '';
     in
@@ -630,6 +630,7 @@
         '';
         r-test-stopped-by-hup = stoppedBy "HUP";
         r-test-stopped-by-term = stoppedBy "TERM";
+        r-test-stopped-by-kill = stoppedBy "KILL";
         r-installed-is-not-development = check "r-installed-is-not-development" ''
           cat > tests/testthat/test-installed.R <<'RS'
           test_that("the installed namespace is tested", {
