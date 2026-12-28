@@ -195,11 +195,11 @@ inputs.nullkomma.lib.mkFlake { inherit inputs; } {
 }
 ```
 
-To configure a plugin, write all its options, commented out at their defaults with their descriptions,
-into a file of their own:
+Every option, with its type, default and description, is in a Markdown file built from the modules.
+This prints its path, for the nullkomma version your project locks:
 
 ```sh
-nix eval --raw --inputs-from . nullkomma#lib.configs.r > nix/r.nix
+nix build --no-link --print-out-paths --inputs-from . nullkomma#options
 ```
 
 ### Development-only inputs
@@ -401,8 +401,7 @@ Peer plugins meet only through framework options, so one could live in a flake o
 exporting its `flakeModules.<name>` with its own tasks and inputs;
 a plugin imports and enables the plugins it builds on.
 
-`lib.configs.<plugin>` prints a plugin's options, as [Configuring](#configuring) shows;
-the sections below hold only what the options don't say.
+The sections below hold only what the [options](#configuring) don't say.
 
 ### `agents`
 
