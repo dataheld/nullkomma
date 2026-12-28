@@ -38,7 +38,7 @@
           ref = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = "main";
-            description = "Git ref of the reusable workflows; null for local workflows.";
+            description = "Git ref of the reusable workflows, which the locked nullkomma does not pin; null for local workflows.";
           };
         };
       };

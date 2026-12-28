@@ -109,7 +109,7 @@
       enabled = config.nullkomma.neovim.enable;
     in
     {
-      options.nullkomma.neovim.enable = lib.mkEnableOption "a linked `.nvim.lua` with the project's language servers and formatter, which Neovim reads only with `:set exrc`";
+      options.nullkomma.neovim.enable = lib.mkEnableOption "a linked `.nvim.lua` with the project's language servers and a `:Format` command; Neovim reads it only with `:set exrc`";
       config.perSystem =
         { config, ... }:
         {

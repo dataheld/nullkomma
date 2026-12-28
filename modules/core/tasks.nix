@@ -27,7 +27,7 @@
         options.nullkomma.sandbox = lib.mkOption {
           type = lib.types.functionTo lib.types.package;
           readOnly = true;
-          example = lib.literalExpression ''config.nullkomma.sandbox { process = "report"; output = "_report"; }'';
+          example = lib.literalExpression ''config.nullkomma.sandbox { process = "report"; args = [ "--all" ]; output = "_report"; }'';
           description = "Runs a task of the `dev` tree once in a copy of `nullkomma.src`; the project path `output` becomes `$out`.";
         };
         options.nullkomma.scratch = lib.mkOption {
