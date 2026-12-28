@@ -427,8 +427,11 @@
           RS
           snapshot=tests/testthat/_snaps/snapshot.md
           touch -d @0 "$snapshot"
-          mkdir inst
+          mkdir inst src
           echo data > inst/data.txt
+          echo 'int one(void) { return 1; }' > src/one.c
+          printf '%%.o: %%.c\n\techo $@ >> %s\n\t$(CC) $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c $< -o $@\n' \
+            "$TMPDIR/compiled" > src/Makevars
           ${watching fixtures.r "r-test"}
           settled r-test 1
           test ! -e tests/testthat/side-effect.txt
@@ -442,6 +445,13 @@
           # Edits to other files that R installs rerun it too.
           echo edited > inst/data.txt
           settled r-test 5
+          # An edit to compiled code compiles it once, not again in each later run.
+          echo 'int two(void) { return 2; }' >> src/one.c
+          settled r-test 6
+          printf '\n' >> tests/testthat/test-hello.R
+          settled r-test 7
+          cat "$TMPDIR/compiled"
+          test "$(wc -l < "$TMPDIR/compiled")" -eq 2
         '';
         r-pkgdown-legal = legalcheck "r-pkgdown-legal" published.packages.${system}.site;
         r-declarative-brand = linkcheck "r-declarative-brand" declarativeBrand.packages.${system}.site;

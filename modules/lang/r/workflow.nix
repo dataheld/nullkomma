@@ -148,18 +148,12 @@
             };
             contain = pkgs.callPackage ./_subprocesses { };
             after = name: { ${name}.condition = "process_completed_successfully"; };
-            # pkgload::load_all compiles these into the working tree's src/.
-            objects = [
-              "*.o"
-              "*.so"
-              "*.dll"
-            ];
-            # For tasks that read the whole package; R changes reach them through the cascade.
+            # For tasks that read the whole package; code changes reach them through the cascade.
             packageWatch.paths = [
               {
                 path = ".";
                 # A pattern with a slash matches from the package root, not names at any depth.
-                exclude = [ "{NAMESPACE,R/**}" ] ++ objects ++ generated;
+                exclude = [ "{NAMESPACE,R/**,src/**}" ] ++ generated;
               }
             ];
             rscript = "${pcfg.package}/bin/Rscript --vanilla";
@@ -270,9 +264,20 @@
                 r-document-namespace = r // {
                   description = "Generate NAMESPACE with roxygen2; --check fails if it was stale";
                   command = namespace;
-                  # The dev loop: R changes regenerate NAMESPACE, then restart its dependents.
+                  # The dev loop: code changes compile src/ and regenerate NAMESPACE, then restart its dependents.
                   watch = {
-                    paths = [ { path = "R"; } ];
+                    paths = [
+                      {
+                        path = ".";
+                        include = [ "{R,src}/**" ];
+                        # pkgload::load_all compiles these into src/.
+                        exclude = [
+                          "*.o"
+                          "*.so"
+                          "*.dll"
+                        ];
+                      }
+                    ];
                     cascade = true;
                   };
                 };
