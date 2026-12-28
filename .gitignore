@@ -15,6 +15,7 @@ result-*
 /.nvim.lua
 /.vscode/mcp.json
 /_nullkomma-brand.yml
+/options.qmd
 /privacy.qmd
 /.agents/skills/nk-audit-output
 /.agents/skills/nk-upgrade

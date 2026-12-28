@@ -1,8 +1,9 @@
-# nullkomma's own options as Markdown, for the `options` task.
+# nullkomma's own options, as a page of its website.
 {
   partitions.dev.module = top: {
     perSystem =
       {
+        config,
         lib,
         options,
         pkgs,
@@ -29,8 +30,10 @@
       {
         # The renderer escapes dots, which hides option names from a text search.
         packages.options = pkgs.runCommand "nullkomma-options.md" { } ''
-          sed '/^```/,/^```/!s/\\\././g' ${doc.optionsCommonMark} > $out
+          printf '%s\n' --- 'title: Options' 'repo-actions: false' --- "" > $out
+          sed '/^```/,/^```/!s/\\\././g' ${doc.optionsCommonMark} >> $out
         '';
+        nullkomma.links."options.qmd".source = config.packages.options;
         nullkomma.nix.unit.tests.testOptionsHaveNoStorePaths = {
           expr = lib.hasInfix builtins.storeDir (builtins.toJSON doc.optionsNix);
           expected = false;
