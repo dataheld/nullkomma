@@ -6,8 +6,7 @@ Don't rely on `direnv exec`:
 direnv blocks each new Git worktree until the user allows it.
 `nk` lists the project's workflows;
 `nk <name> [args]` runs one in the working tree.
-Under `process-compose up`, tasks that rerun on changes may run in a copy,
-named in their logs.
+Under `process-compose up`, tasks that rerun on changes may run in a temporary copy.
 
 Workflows that serve until stopped, such as previews,
 also start their prerequisites.

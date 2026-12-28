@@ -144,7 +144,7 @@
               value = {
                 namespace = "r";
                 working_dir = "./${cfg.prefix}";
-                # r-document-namespace's watch restarts the app on R changes,
+                # r-document-namespace's watch restarts the app on changes in R/ and src/,
                 # its own on the other files that R installs.
                 depends_on.r-document-namespace.condition = "process_completed_successfully";
                 watch.paths = [ (import ./_installed-files.nix) ];
