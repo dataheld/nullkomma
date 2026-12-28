@@ -2,6 +2,7 @@
   plugins.typos =
     { config, lib, ... }:
     {
+      options.nullkomma.typos.enable = lib.mkEnableOption "spell checking";
       config.perSystem =
         { pkgs, ... }:
         lib.mkIf config.nullkomma.typos.enable {

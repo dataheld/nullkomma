@@ -16,7 +16,7 @@ proposals or assumptions about upstream tools.
    (check names, package names, tasks, dev-shell tools, treefmt programs,
    MCP servers). Leave a cell empty only when the plugin adds nothing
    there. Never list unimplemented plugins.
-1. Project files and links the plugin adds go in a sentence or two in its
-   section below the table, and in "Files in your repository".
+1. Project files and links the plugin adds go in the description of its
+   `enable`, and in "Files in your repository".
 1. A plugin's options belong in their descriptions, not the README.
    Run `nix fmt`, and review the diff.

@@ -19,7 +19,7 @@
     in
     {
       options.nullkomma.r.pkgdown.brand.enable =
-        lib.mkEnableOption "the shared brand on the pkgdown website";
+        lib.mkEnableOption "`nullkomma.brand` on the pkgdown website";
       config = lib.mkIf (cfg.enable && cfg.pkgdown.enable && cfg.pkgdown.brand.enable) {
         nullkomma.r.extraPackages = [ "brand.yml" ];
         nullkomma.r.pkgdown.config.template.package = lib.mkDefault "nullkommabrand";

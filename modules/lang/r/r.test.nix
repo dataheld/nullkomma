@@ -200,20 +200,24 @@
             && lib.elem "public/**" (lib.head r-build-site.watch.paths).exclude;
           expected = true;
         };
-        testRCranSkillsNeedCranBound = {
+        testRSkillsFollowOptions = {
           expr =
             let
               skills =
-                cranBound:
-                lib.attrNames
-                  (callFlakeWith { nullkomma.r = { inherit cranBound; }; } fixture)
-                  .debug.config.nullkomma.agents.skills;
+                r: lib.attrNames (callFlakeWith { nullkomma.r = r; } fixture).debug.config.nullkomma.agents.skills;
+              lostBy = r: lib.subtractLists (skills r) (skills { });
             in
-            lib.subtractLists (skills false) (skills true);
-          expected = [
-            "r-cran-extrachecks"
-            "r-cran-status"
-          ];
+            {
+              notCranBound = lostBy { cranBound = false; };
+              noTestthat = lostBy { testthat.enable = false; };
+            };
+          expected = {
+            notCranBound = [
+              "r-cran-extrachecks"
+              "r-cran-status"
+            ];
+            noTestthat = [ "r-testthat" ];
+          };
         };
         testRRejectsInvalidPkgdownDestination = {
           expr =

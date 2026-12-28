@@ -20,7 +20,8 @@
       prefix = import ../../../lib/prefix.nix lib self cfg.root;
     in
     {
-      options.nullkomma.quarto.brand.enable = lib.mkEnableOption "the shared brand on the Quarto website";
+      options.nullkomma.quarto.brand.enable =
+        lib.mkEnableOption "`nullkomma.brand` on the Quarto website, which must list `_nullkomma-brand.yml` in `metadata-files`";
       config = lib.mkIf (cfg.enable && cfg.brand.enable) {
         nullkomma.quarto.extensions.nullkomma-brand = ./_nullkomma-brand;
         perSystem =
