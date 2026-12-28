@@ -21,17 +21,18 @@ in
         opentofu
       ];
       options.nullkomma.cloudflareSite = {
+        enable = lib.mkEnableOption "deployment of `packages.site` as a [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/), with DNS and HTTPS";
         access = lib.mkOption {
           type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
           default = null;
           example.include = [ { email_domain.domain = "example.org"; } ];
-          description = "Attributes of the Worker's [Access policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy), such as `include`, with `decision = \"allow\"` by default; null makes the Worker public, `{ }` admits no one. The account needs Zero Trust.";
+          description = "Attributes of the site's [Access policy](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zero_trust_access_policy), whose `decision` defaults to `allow`; null makes the site public, `{ }` admits no one. Requires Zero Trust on the account.";
         };
         domain = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "${label}(\\.${label})+");
           default = null;
           example = "example.org";
-          description = "Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`; null disables the shorthand.";
+          description = "Existing Cloudflare zone, or a subdomain of one, serving `<name>.<domain>`; null sets up no address, as `workers.dev` is off.";
         };
         name = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching label);

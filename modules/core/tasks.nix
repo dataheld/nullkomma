@@ -27,11 +27,8 @@
         options.nullkomma.sandbox = lib.mkOption {
           type = lib.types.functionTo lib.types.package;
           readOnly = true;
-          description = ''
-            `sandbox { process, args ? [ ], output ? null }` runs a task of the `dev` tree
-            once in a copy of `nullkomma.src`; `output`, a project path,
-            becomes `$out`, self-contained: symlinks are copied as their targets.
-          '';
+          example = lib.literalExpression ''config.nullkomma.sandbox { process = "report"; args = [ "--all" ]; output = "_report"; }'';
+          description = "Runs a task of the `dev` tree once in a copy of `nullkomma.src`; the project path `output` becomes `$out`.";
         };
         options.nullkomma.scratch = lib.mkOption {
           type = lib.types.functionTo lib.types.package;

@@ -19,7 +19,8 @@
         policy = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
           readOnly = true;
-          description = "The policy's Markdown by language code: the enabled sections, in order; empty without sections. Site plugins wrap it in their page format.";
+          defaultText = lib.literalMD "the enabled `sections`, in order";
+          description = "The policy's Markdown by language code.";
         };
         languages = lib.mkOption {
           type = lib.types.listOf (
@@ -74,7 +75,7 @@
           );
           default = { };
           example = lib.literalExpression "{ booking = { order = 400; markdown = { en = ./booking.en.md; de = ./booking.de.md; }; }; }";
-          description = "Sections of the site's privacy policy, keyed by name. Plugins add sections for processing they set up; site plugins render them.";
+          description = "Sections of the privacy policy by name.";
         };
       };
       config.nullkomma.privacy.policy = lib.optionalAttrs (sections != [ ]) (

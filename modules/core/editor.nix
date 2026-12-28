@@ -36,7 +36,7 @@
                 }
               );
               default = { };
-              description = "Editor-neutral language servers; plugins add theirs here.";
+              description = "Language servers by name, for every editor.";
             };
             formatter = lib.mkOption {
               type = lib.types.nullOr (
@@ -54,18 +54,18 @@
                 }
               );
               default = null;
-              description = "Formatter editors and language servers use when set.";
+              description = "Formatter that editors and language servers use.";
             };
             vscode = {
               extensions = lib.mkOption {
                 type = lib.types.listOf lib.types.str;
                 default = [ ];
-                description = "Project-relevant VS Code extension IDs; plugins append here. Installation belongs to the user environment.";
+                description = "IDs of the VS Code extensions that the project recommends.";
               };
               settings = lib.mkOption {
                 type = lib.types.attrsOf lib.types.anything;
                 default = { };
-                description = "Project-specific VS Code settings; plugins merge here. Personal preferences belong elsewhere.";
+                description = "VS Code settings of the project.";
               };
             };
           };
@@ -81,6 +81,7 @@
       enabled = config.nullkomma.vscode.enable;
     in
     {
+      options.nullkomma.vscode.enable = lib.mkEnableOption "links in `.vscode/` with the project's extensions, settings and MCP servers";
       config.perSystem =
         { config, pkgs, ... }:
         let
@@ -108,6 +109,7 @@
       enabled = config.nullkomma.neovim.enable;
     in
     {
+      options.nullkomma.neovim.enable = lib.mkEnableOption "a linked `.nvim.lua` with the project's language servers and a `:Format` command; Neovim reads it only with `:set exrc`";
       config.perSystem =
         { config, ... }:
         {

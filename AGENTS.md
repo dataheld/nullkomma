@@ -40,8 +40,7 @@ Revisit these when the module or our needs change.
 ### Publishing upstream
 
 nullkomma exports `flakeModules.<plugin>`, `flakeModules.framework` and
-`flakeModules.default` (also as `modules.flake.*`), and the `options-doc` check
-renders their options the way flake.parts does. Listing nullkomma on
+`flakeModules.default` (also as `modules.flake.*`). Listing nullkomma on
 flake.parts takes a PR adding it to flake.parts-website's `render.inputs`.
 
 Candidates for upstreaming instead of keeping here:

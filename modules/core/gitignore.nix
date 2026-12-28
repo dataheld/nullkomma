@@ -5,7 +5,7 @@
       options.nullkomma.gitignore = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        description = "Lines nullkomma requires in `.gitignore`; plugins append here. Links are added automatically.";
+        description = "Lines nullkomma requires in `.gitignore`, besides those for its links.";
       };
     };
   plugins.git =
@@ -14,6 +14,7 @@
       ignores = lib.unique config.nullkomma.gitignore;
     in
     {
+      options.nullkomma.git.enable = lib.mkEnableOption "Git in the dev shell, and nullkomma's lines in `.gitignore`";
       config = lib.mkIf config.nullkomma.git.enable {
         perSystem =
           { config, pkgs, ... }:

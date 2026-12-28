@@ -5,6 +5,7 @@
       rules = config.nullkomma.lint.markdown;
     in
     {
+      options.nullkomma.markdown.enable = lib.mkEnableOption "formatting, linting and the language server for Markdown";
       config = lib.mkIf config.nullkomma.markdown.enable {
         nullkomma.lint.markdown.MD041 = lib.mkDefault false;
         perSystem =

@@ -23,13 +23,7 @@
   options.plugins = lib.mkOption {
     type = lib.types.lazyAttrsOf lib.types.deferredModule;
     default = { };
-    apply = lib.mapAttrs (
-      name: module: {
-        imports = [ module ];
-        options.nullkomma.${name}.enable = lib.mkEnableOption "the ${name} plugin";
-      }
-    );
-    description = "Optional project plugins, each switched by `nullkomma.<name>.enable`; exported as `flakeModules.<name>`.";
+    description = "Optional project plugins, each declaring its switch `nullkomma.<name>.enable`; exported as `flakeModules.<name>`.";
   };
   config.flake.flakeModules = config.plugins // {
     inherit (config) framework;
