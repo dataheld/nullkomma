@@ -359,7 +359,10 @@
                   nix flake init --template "path:$scratch/root"
                   git init -q
                   nix develop "path:$PWD" --override-input nullkomma "path:$root" \
-                    --no-write-lock-file --command nk write-files
+                    --no-write-lock-file --command bash -euo pipefail -c '
+                      nk write-files
+                      nk options | grep -xF "## nullkomma.nix.enable"
+                    '
                 )
                 nix flake check "path:$scratch/project" \
                   --override-input nullkomma "path:$root" \

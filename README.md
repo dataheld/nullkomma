@@ -195,12 +195,7 @@ inputs.nullkomma.lib.mkFlake { inherit inputs; } {
 }
 ```
 
-Every option, with its type, default and description, is in a Markdown file built from the modules.
-This prints its path, for the nullkomma version your project locks:
-
-```sh
-nix build --no-link --print-out-paths --inputs-from . nullkomma#options
-```
+`nk options` prints every option with its type, default and description, for the version your project locks.
 
 ### Development-only inputs
 
@@ -371,7 +366,7 @@ Those marked under Default are enabled unless you opt out.
 
 | Plugin                                                                 | Default | `devShells`                                                                                                    | `formatter`                                | `checks`                                                    | `packages`         | `apps`                     | `taskRunners`                                                                                                                                                  | `processTrees`                                                                                                                                                | MCP                                           |
 | ---------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- | ------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks)   |                    |                            | `all`, `check`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `graph`                                                                | `dev`: `treefmt`                                                                                                                                              |                                               |
+| framework                                                              | always  | `nk`, [`process-compose`][process-compose]                                                                     | [treefmt]                                  | `treefmt`; [each `check` prerequisite](#tasks-and-checks)   |                    |                            | `all`, `check`, `options`, `flake-check`, `treefmt`, `write-files`, `link-files`, `project-files`, `graph`                                                     | `dev`: `treefmt`                                                                                                                                              |                                               |
 | `nix`                                                                  | ✅      | [nixd]                                                                                                         | [`nixfmt`], [`deadnix`], [`nixf-diagnose`] | `nix-unit`                                                  |                    |                            | `nix-unit`, `flake-update`, [`flake-checker`]                                                                                                                  | `flake-checker`, `nix-unit`                                                                                                                                   | `nixos` ([mcp-nixos])                         |
 | [`markdown`][md]                                                       | ✅      | [`rumdl`]                                                                                                      | [`mdformat`], [`rumdl`]                    |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
 | [`json`][json]                                                         | ✅      | [JSON language server][jsonls]                                                                                 | [`jsonfmt`]                                |                                                             |                    |                            |                                                                                                                                                                |                                                                                                                                                               |                                               |
@@ -401,7 +396,7 @@ Peer plugins meet only through framework options, so one could live in a flake o
 exporting its `flakeModules.<name>` with its own tasks and inputs;
 a plugin imports and enables the plugins it builds on.
 
-The sections below hold only what the [options](#configuring) don't say.
+`nk options` describes each plugin's options; the sections below hold only what they don't say.
 
 ### `agents`
 
