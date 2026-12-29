@@ -20,21 +20,29 @@
             type = lib.types.attrsOf (
               lib.types.submoduleWith {
                 modules = [
-                  (tree: {
+                  {
                     # File watches (`watch`) are newer than process-compose-flake's typed options.
                     defaults.processSettings.freeformType = (pkgs.formats.json { }).type;
                     # On Linux, processes that watch one directory miss each other's restarts
                     # unless all their watch roots are relative, or all absolute.
                     defaults.processSettings.working_dir = lib.mkDefault "./";
-                    settings.shell.shell_command = lib.mkDefault (
-                      lib.getExe (
-                        pkgs.callPackage ./_contain.nix {
-                          daemons = lib.attrNames (
-                            lib.filterAttrs (_: p: p.is_daemon == true) tree.config.settings.processes
-                          );
-                        }
-                      )
-                    );
+                    # process-compose signals only process groups, which R's processx leaves, and nothing once it is killed.
+                    # So once a command or process-compose has ended, whatever inherited the command's NK_TASK is stopped.
+                    # macOS hides the environment of Chrome and of its own programs; what starts those must stop them.
+                    settings.shell.shell_command = lib.mkDefault "${pkgs.writeShellScript "nk-shell" ''
+                      task=$$-$EPOCHREALTIME
+                      # Job control gives the watchdog a process group of its own, which outlives signals to the command's.
+                      (set -m; {
+                        # A dead command stays a zombie while its output is open.
+                        while [[ $(${lib.getExe pkgs.unixtools.ps} -o ppid=,stat= -p $$) =~ ^\ *$PPID\ [^Z]*$ ]]; do ${pkgs.coreutils}/bin/sleep 1; done
+                        # The first 10 s are for what is stopping already, such as OpenTofu.
+                        for signal in TERM KILL; do
+                          ${pkgs.coreutils}/bin/sleep 10
+                          kill -$signal $(${lib.getExe pkgs.unixtools.ps} axeww -o pid=,command= | ${lib.getExe pkgs.gawk} "/$task/ { print \$1 }")
+                        done
+                      } < /dev/null &> /dev/null &)
+                      NK_TASK="$NK_TASK:$task" exec ${lib.getExe pkgs.bash} "$@"
+                    ''}";
                     # shortcut: pin process-compose for its fixes to `process logs`;
                     # drop once Nixpkgs catches up, see
                     # https://github.com/dataheld/nullkomma/issues/306.
@@ -60,7 +68,7 @@
                       [[ -t 1 ]] || export PC_DISABLE_TUI=1
                     '';
                     cli.environment.PC_HIDE_DISABLED_PROC = lib.mkDefault true;
-                  })
+                  }
                 ];
               }
             );

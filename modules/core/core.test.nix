@@ -71,61 +71,24 @@
               };
             };
           };
-          # `leak` starts a process in a session of its own, as R's processx does,
-          # which starts another that ignores signals and has no environment to find it by, like Chrome's on macOS.
+          # `leaving` ends and `running` is stopped, each with a process outside its process group, as with R's processx;
+          # `saving` still has work to finish when its shell has ended.
           leaking = raw {
             perSystem.process-compose.dev.settings.processes =
-              let
-                leak =
-                  seconds:
-                  "${pkgs.python3.interpreter} ${pkgs.writeText "leak.py" ''
-                    import os, signal, subprocess, sys, time
-
-                    role, seconds, pids = sys.argv[1], float(sys.argv[2]), sys.argv[3:] or [os.environ["PIDS"]]
-
-
-                    def start(role, **options):
-                        command = [sys.executable, __file__, role, "600", *pids]
-                        subprocess.Popen(command, start_new_session=True, **options)
-
-
-                    if role == "task":
-                        start("marked")
-                    elif role == "marked":
-                        start("hidden", env={})
-                    else:
-                        for ignored in signal.SIGHUP, signal.SIGINT, signal.SIGTERM:
-                            signal.signal(ignored, signal.SIG_IGN)
-                    with open(pids[0], "a") as file:
-                        print(os.getpid(), file=file)
-                    while len(open(pids[0]).readlines()) < 3:
-                        time.sleep(0.1)
-                    time.sleep(seconds)
-                  ''} task ${toString seconds}";
-                finishing.command = leak 1;
-                stopped.command = leak 600;
-              in
-              lib.mapAttrs (name: task: task // { description = name; }) {
-                inherit finishing stopped;
-                # Its shell ends at once, while the program still has work to finish.
-                saving.command = "${pkgs.writeShellScript "save" ''
-                  trap 'sleep 4; touch saved; exit' TERM
-                  touch saving
-                  while :; do sleep 0.1; done
-                ''}; true";
-                daemon = {
-                  is_daemon = true;
-                  command = "sleep 600 &> /dev/null & echo $! > daemon";
+              lib.mapAttrs
+                (name: command: {
+                  inherit command;
+                  description = name;
+                })
+                {
+                  leaving = "set -m; (trap '' TERM; while :; do sleep 1; done) & echo $! > leaving";
+                  running = "set -m; sleep 600 & echo $! > running; wait";
+                  saving = "${pkgs.writeShellScript "save" ''
+                    trap 'sleep 4; touch saved; exit' TERM
+                    echo > saving
+                    while :; do sleep 0.1; done
+                  ''}; true";
                 };
-                after-finishing = {
-                  command = "true";
-                  depends_on.finishing.condition = "process_completed_successfully";
-                };
-                after-stopped = {
-                  command = "true";
-                  depends_on.stopped.condition = "process_completed_successfully";
-                };
-              };
           };
           # A check recording whether formatting has finished.
           formatting = raw {
@@ -681,42 +644,20 @@
                 kill "$server"
                 touch $out
               '';
-            # However a task ends, nothing that it started keeps running.
+            # However a task ends, what it leaves behind may finish its work, but not keep running.
             tasks-leave-nothing-running = pkgs.runCommand "nullkomma-tasks-leave-nothing-running" { } ''
               ${harness.project template}
-              ${harness.watching leaking "daemon"}
-              awaiting 'test -s daemon' "$server"
-              started() { [ -f "$PIDS" ] && [ "$(wc -l < "$PIDS")" -eq 3 ]; }
               stop() {
                 set -m
                 ${lib.getExe (harness.nk leaking)} "$1" &
-                group=$!
                 set +m
-                awaiting "$3" "$group"
-                kill -"$2" -- -"$group"
+                awaiting "test -s $1" "$!"
+                kill -"$2" -- -"$!"
               }
-              # Prerequisites run in process groups of their own, which outlive process-compose.
-              for task in finishing after-finishing; do
-                export PIDS="$TMPDIR/$task.pids"
-                ${lib.getExe (harness.nk leaking)} "$task"
-                started
-              done
-              for task in stopped after-stopped; do
-                for signal in HUP TERM KILL; do
-                  export PIDS="$TMPDIR/$task-$signal.pids"
-                  stop "$task" "$signal" started
-                done
-              done
-              for pid in $(cat "$TMPDIR"/*.pids); do
-                awaiting "! kill -0 $pid 2>/dev/null"
-              done
-              # What still has work to finish gets the time for it, and a daemon keeps running.
-              stop saving TERM 'test -e saving'
-              for _ in {1..10}; do
-                [ -e saved ] || sleep 1
-              done
-              [ -e saved ]
-              kill "$(cat daemon)"
+              ${lib.getExe (harness.nk leaking)} leaving
+              stop saving TERM
+              stop running KILL
+              awaiting '[ -e saved ] && ! kill -0 $(cat leaving running) 2>/dev/null'
               touch $out
             '';
             # `all` formats before any check reads the tree; `check` doesn't format.

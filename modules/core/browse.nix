@@ -47,15 +47,7 @@
                 while :; do
                   while IFS= read -r line; do
                     if [[ "$line" == *${lib.escapeShellArg ready}* && "$line" =~ https?://[^[:space:][:cntrl:]]+ ]]; then
-                      # A browser that this starts is not the task's; see _contain.nix.
-                      unset NK_CONTAIN
-                      set -m
-                      ${lib.escapeShellArg cfg.command} "''${BASH_REMATCH[0]/:\/\/0.0.0.0:/://127.0.0.1:}" &> /dev/null &
-                      wait "$!" || {
-                        echo ${lib.escapeShellArg "${cfg.command} could not open the page"} >&2
-                        exit 1
-                      }
-                      exit
+                      exec env -u NK_TASK ${lib.escapeShellArg cfg.command} "''${BASH_REMATCH[0]/:\/\/0.0.0.0:/://127.0.0.1:}"
                     fi
                   done < <(process-compose process logs ${lib.escapeShellArg name} 2>/dev/null)
                   sleep 1

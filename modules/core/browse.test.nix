@@ -54,10 +54,8 @@
         awaiting restarted "$server"
         sleep 2
         test "$(wc -l < "$TMPDIR/opened")" -eq 1
-        # The browser outlives the server.
-        kill "$server"
-        wait "$server" || true
-        sleep 3
+        # The browser stays open.
+        sleep 15
         kill "$(cat "$TMPDIR/browser")"
         touch $out
       '';
