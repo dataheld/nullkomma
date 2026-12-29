@@ -52,16 +52,16 @@
                     # https://github.com/dataheld/nullkomma/issues/306.
                     package = lib.mkDefault (
                       pkgs.process-compose.overrideAttrs (old: {
-                        version = "1.124.0";
+                        version = "1.130.0";
                         src = pkgs.fetchFromGitHub {
                           owner = "F1bonacc1";
                           repo = "process-compose";
-                          tag = "v1.124.0";
-                          hash = "sha256-o7uTJqEj0rI2xHGsTmK+wdmL/Z1jNokSSRDAesNbL1Y=";
+                          tag = "v1.130.0";
+                          hash = "sha256-gVcSEKtTeIuxzxVIyR/3XmOFcFUIkMlJjZfMOUTEDqo=";
                           leaveDotGit = true;
                           postFetch = old.src.postFetch or "";
                         };
-                        vendorHash = "sha256-Je5L5/Yrss/mfwMty0PdWZChTIue24u447zGConInAA=";
+                        vendorHash = "sha256-vRbn+0VWfAde/MwyHb1bkjgm4edaAGKtoW5L+6YTCus=";
                         # Keeps a watch restart when the process ends at the same moment.
                         patches = (old.patches or [ ]) ++ [ ../../patches/process-compose.patch ];
                       })
