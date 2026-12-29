@@ -34,7 +34,7 @@
                 hash = "sha256-NtZwr5wVGPGVzVEP6ZXgTm+uXksVM/CyZds1DereKbQ=";
               };
             };
-            # shortcut: release binaries until Nixpkgs can build jscpd 5;
+            # shortcut: release binaries until Nixpkgs packages jscpd 5;
             # https://github.com/dataheld/nullkomma/issues/304.
             jscpd = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
               pname = "jscpd";

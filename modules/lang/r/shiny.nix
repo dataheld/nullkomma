@@ -166,7 +166,7 @@
                 };
                 # An HTTP probe would stop apps that load slowly, or that block R while computing.
                 ready_log_line = "Listening on http://";
-                # The watch restarts only running apps, so a failed one retries until it starts.
+                # Also retries apps that fail for reasons outside the watched files.
                 availability.restart = "on_failure";
                 # Unlike SIGTERM, SIGINT lets Shiny run `onStop()` callbacks.
                 # But Shiny can swallow SIGINT, which would leave the app holding its port.
