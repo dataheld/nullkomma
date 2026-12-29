@@ -127,7 +127,7 @@
         enable = lib.mkEnableOption "CI on GitLab, for x86_64 Linux";
         image = lib.mkOption {
           type = lib.types.str;
-          default = "nixos/nix:2.35.4";
+          default = "nixos/nix:2.36.1";
           description = "Image with Nix, for Docker and Kubernetes executors; shell executors use the runner's Nix.";
         };
         tags = lib.mkOption {
