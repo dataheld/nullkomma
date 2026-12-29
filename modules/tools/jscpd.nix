@@ -8,7 +8,10 @@
     {
       options.nullkomma.jscpd.enable = lib.mkEnableOption "detection of duplicated code";
       config = lib.mkIf enabled {
-        nullkomma.lint.jscpd.threshold = lib.mkDefault 0;
+        nullkomma.lint.jscpd = {
+          minLines = lib.mkDefault 6;
+          threshold = lib.mkDefault 0;
+        };
         perSystem =
           {
             config,
