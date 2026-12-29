@@ -119,10 +119,7 @@ in
                   };
                   cloudflare-plan = {
                     description = "Show the changes cloudflare-deploy would make; args go to `tofu plan`";
-                    text = ''
-                      nix run .#deploy.init
-                      exec nix run .#deploy.terraform -- plan "$@"
-                    '';
+                    text = ''exec nix run .#deploy.plan -- "$@"'';
                   };
                   cloudflare-validate = {
                     description = "Validate the Cloudflare Terraform configuration";

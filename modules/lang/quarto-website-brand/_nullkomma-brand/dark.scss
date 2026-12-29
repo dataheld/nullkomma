@@ -6,15 +6,10 @@ $pre-color: $body-color;
 $border-color: #495057;
 $code-bg: #2b3035;
 $code-block-bg: #2b3035;
+// Quarto compiles the light link color into the table of contents.
+$toc-color: var(--bs-link-color);
 
 /*-- scss:rules --*/
 :root {
   @extend [data-bs-theme="dark"];
-}
-
-// Quarto compiles the light link color into the active TOC entry.
-.sidebar nav[role="doc-toc"] ul > li > a.active,
-.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
-  border-left-color: var(--bs-link-color);
-  color: var(--bs-link-color) !important;
 }

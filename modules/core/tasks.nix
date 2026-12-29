@@ -107,10 +107,7 @@
             ''
               set shell := ["bash", "-euo", "pipefail", "-c"]
               set positional-arguments
-
-              [private]
-              default:
-                  @just --justfile {{justfile()}} --list --unsorted
+              set default-list
             ''
             + lib.concatMapStrings (
               t:
@@ -138,7 +135,7 @@
               pkgs.git
               pkgs.just
             ];
-            text = ''exec just --justfile ${justfile} --working-directory ${config.nullkomma.root} "$@"'';
+            text = ''exec just --unsorted --justfile ${justfile} --working-directory ${config.nullkomma.root} "$@"'';
           };
         in
         {
