@@ -20,13 +20,21 @@
             type = lib.types.attrsOf (
               lib.types.submoduleWith {
                 modules = [
-                  {
+                  (tree: {
                     # File watches (`watch`) are newer than process-compose-flake's typed options.
                     defaults.processSettings.freeformType = (pkgs.formats.json { }).type;
                     # On Linux, processes that watch one directory miss each other's restarts
                     # unless all their watch roots are relative, or all absolute.
                     defaults.processSettings.working_dir = lib.mkDefault "./";
-                    settings.shell.shell_command = lib.mkDefault (lib.getExe (pkgs.callPackage ./_contain.nix { }));
+                    settings.shell.shell_command = lib.mkDefault (
+                      lib.getExe (
+                        pkgs.callPackage ./_contain.nix {
+                          daemons = lib.attrNames (
+                            lib.filterAttrs (_: p: p.is_daemon == true) tree.config.settings.processes
+                          );
+                        }
+                      )
+                    );
                     # shortcut: pin process-compose for its fixes to `process logs`;
                     # drop once Nixpkgs catches up, see
                     # https://github.com/dataheld/nullkomma/issues/306.
@@ -52,7 +60,7 @@
                       [[ -t 1 ]] || export PC_DISABLE_TUI=1
                     '';
                     cli.environment.PC_HIDE_DISABLED_PROC = lib.mkDefault true;
-                  }
+                  })
                 ];
               }
             );

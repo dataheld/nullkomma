@@ -107,6 +107,16 @@
               in
               lib.mapAttrs (name: task: task // { description = name; }) {
                 inherit finishing stopped;
+                # Its shell ends at once, while the program still has work to finish.
+                saving.command = "${pkgs.writeShellScript "save" ''
+                  trap 'sleep 4; touch saved; exit' TERM
+                  touch saving
+                  while :; do sleep 0.1; done
+                ''}; true";
+                daemon = {
+                  is_daemon = true;
+                  command = "sleep 600 &> /dev/null & echo $! > daemon";
+                };
                 after-finishing = {
                   command = "true";
                   depends_on.finishing.condition = "process_completed_successfully";
@@ -674,31 +684,39 @@
             # However a task ends, nothing that it started keeps running.
             tasks-leave-nothing-running = pkgs.runCommand "nullkomma-tasks-leave-nothing-running" { } ''
               ${harness.project template}
-              export PIDS="$TMPDIR/pids"
+              ${harness.watching leaking "daemon"}
+              awaiting 'test -s daemon' "$server"
               started() { [ -f "$PIDS" ] && [ "$(wc -l < "$PIDS")" -eq 3 ]; }
-              gone() {
-                for pid in $(cat "$PIDS"); do
-                  awaiting "! kill -0 $pid 2>/dev/null"
-                done
-                rm "$PIDS"
+              stop() {
+                set -m
+                ${lib.getExe (harness.nk leaking)} "$1" &
+                group=$!
+                set +m
+                awaiting "$3" "$group"
+                kill -"$2" -- -"$group"
               }
               # Prerequisites run in process groups of their own, which outlive process-compose.
               for task in finishing after-finishing; do
+                export PIDS="$TMPDIR/$task.pids"
                 ${lib.getExe (harness.nk leaking)} "$task"
                 started
-                gone
               done
               for task in stopped after-stopped; do
                 for signal in HUP TERM KILL; do
-                  set -m
-                  ${lib.getExe (harness.nk leaking)} "$task" &
-                  group=$!
-                  set +m
-                  awaiting started "$group"
-                  kill -"$signal" -- -"$group"
-                  gone
+                  export PIDS="$TMPDIR/$task-$signal.pids"
+                  stop "$task" "$signal" started
                 done
               done
+              for pid in $(cat "$TMPDIR"/*.pids); do
+                awaiting "! kill -0 $pid 2>/dev/null"
+              done
+              # What still has work to finish gets the time for it, and a daemon keeps running.
+              stop saving TERM 'test -e saving'
+              for _ in {1..10}; do
+                [ -e saved ] || sleep 1
+              done
+              [ -e saved ]
+              kill "$(cat daemon)"
               touch $out
             '';
             # `all` formats before any check reads the tree; `check` doesn't format.

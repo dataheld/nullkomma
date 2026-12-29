@@ -6,9 +6,12 @@
 # because macOS hides the environment of its own programs and of hardened ones, such as Chrome.
 # macOS has no kernel feature for this (https://developer.apple.com/forums/thread/851230),
 # and Linux's need user namespaces or cgroups, which hosts may withhold.
+# processx can supervise its processes, but testthat and rcmdcheck don't ask for it, and it misses the R of `R CMD check`.
 # A process that is meant to stay unsets NK_CONTAIN and leaves the process group, as in browse.nix.
 {
+  bash,
   coreutils,
+  daemons ? [ ],
   gawk,
   lib,
   unixtools,
@@ -17,6 +20,11 @@
 writeShellApplication {
   name = "nk-contain";
   text = ''
+    # The command of a daemon ends once it has started the daemon.
+    daemons=(${lib.escapeShellArgs daemons})
+    for daemon in "''${daemons[@]}"; do
+      [[ $daemon != "''${PC_PROC_NAME-}" ]] || exec ${lib.getExe bash} "$@"
+    done
     id="$$-$EPOCHREALTIME"
     ps=${lib.getExe unixtools.ps}
     # Relations are lost once a parent is gone, so the processes found before count too.
@@ -25,7 +33,8 @@ writeShellApplication {
         "$ps" axeww -o pid=,ppid=,pgid=,stat=,command= |
           LC_ALL=C ${lib.getExe gawk} -v id="$id" -v self="$$" -v caller="$caller" -v watchdog="$watchdog" -v known="''${known[*]}" '
             BEGIN { split(known, pids, " "); for (i in pids) left[pids[i]] }
-            $4 ~ /^Z/ || $3 == watchdog { next }
+            # ps can leave the state blank, and the next field is then the command.
+            /^ *[0-9]+ +[0-9]+ +[0-9]+ Z/ || $3 == watchdog { next }
             { parent[$1] = $2; group[$1] = $3 }
             $3 == self || index($0, id) { left[$1] }
             END {
@@ -40,7 +49,7 @@ writeShellApplication {
             }
           '
       )
-      known+=("''${left[@]}")
+      known=("''${left[@]}")
       ((''${#left[@]}))
     }
     watch() {
@@ -48,11 +57,12 @@ writeShellApplication {
       set +m
       watchdog=$BASHPID known=()
       while running; do pause; done
-      signal=TERM
-      while find_left; do
-        kill -"$signal" "''${left[@]}" || true
+      # What is left may be shutting down already, so it first gets the 10 s that process-compose gives by default.
+      signals=(0 TERM)
+      for ((waited = 0; ; waited++)); do
+        find_left || break
+        ((waited % 10)) || kill -"''${signals[waited / 10]-KILL}" "''${left[@]}" || true
         pause
-        signal=KILL
       done
     }
     # process-compose may leave a dead command unreaped while its output is still open.
@@ -68,6 +78,6 @@ writeShellApplication {
       watch < /dev/null &> /dev/null &
     )
     # Nested calls keep the outer id, so that the outer watchdog finds their processes too.
-    NK_CONTAIN="''${NK_CONTAIN-}:$id" exec "$BASH" "$@"
+    NK_CONTAIN="''${NK_CONTAIN-}:$id" exec ${lib.getExe bash} "$@"
   '';
 }

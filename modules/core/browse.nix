@@ -51,6 +51,10 @@
                       unset NK_CONTAIN
                       set -m
                       ${lib.escapeShellArg cfg.command} "''${BASH_REMATCH[0]/:\/\/0.0.0.0:/://127.0.0.1:}" &> /dev/null &
+                      wait "$!" || {
+                        echo ${lib.escapeShellArg "${cfg.command} could not open the page"} >&2
+                        exit 1
+                      }
                       exit
                     fi
                   done < <(process-compose process logs ${lib.escapeShellArg name} 2>/dev/null)
