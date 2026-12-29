@@ -37,11 +37,7 @@
                 ''}"
               else
                 lib.getExe pkgs.playwright-mcp;
-            # The default browser profile would be in the read-only Nix store.
-            args = [
-              "--headless"
-              "--isolated"
-            ];
+            args = [ "--headless" ];
           };
           options.nullkomma.agents.mcpServers = lib.mkOption {
             # Unlike JSON's type, `anything` merges identical definitions from several plugins.

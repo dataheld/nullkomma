@@ -854,7 +854,7 @@
                 # Unchanged links stay as they are, so watchers such as `quarto preview` see no change.
                 touch -h -d @0 linked.txt
                 ${at "old"} > out
-                test "$(wc -l < out)" = 0
+                test ! -s out
                 test "$(stat -c %Y linked.txt)" = 0
                 git add -f linked.txt
                 fails "  linked.txt (Git tracks it)" ${at "old"}
@@ -917,7 +917,7 @@
                 grep -qx required docs/notes.md
                 ${check}
                 ${write} > out
-                test "$(wc -l < out)" = 0
+                test ! -s out
                 printf 'own\n' > docs/notes.md
                 ${write}
                 test "$(cat docs/notes.md)" = own

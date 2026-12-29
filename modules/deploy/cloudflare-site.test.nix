@@ -250,8 +250,7 @@
               if [[ "''${1-}" == -- ]]; then shift; fi
               case "$target" in
                 .#deploy) exec ${deploy} "$@" ;;
-                .#deploy.init) exec ${lib.getExe flake.packages.${system}.deploy.init} "$@" ;;
-                .#deploy.terraform) exec ${lib.getExe flake.packages.${system}.deploy.terraform} "$@" ;;
+                .#deploy.plan) exec ${lib.getExe flake.packages.${system}.deploy.plan} "$@" ;;
                 *) exit 1 ;;
               esac
             '';

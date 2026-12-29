@@ -53,14 +53,15 @@
           # shortcut: Jarl 0.7.1 lacks --config, and no release has it yet;
           # use pkgs.jarl once Nixpkgs ships one, see https://github.com/dataheld/nullkomma/issues/439.
           package = pkgs.jarl.overrideAttrs {
+            version = "0.8.0-alpha.1";
             src = pkgs.fetchFromGitHub {
               owner = "etiennebacher";
               repo = "jarl";
-              # Merge of etiennebacher/jarl#804, which adds --config; it still reports 0.7.1.
-              rev = "c69512473bf140fcc3aa021a35bbe09b1c91ec4f";
-              hash = "sha256-E4I+TOloHcU6y9/tQFjgJAHYYe1BMRvmllGjUKNrVm4=";
+              # From main, which has --config since etiennebacher/jarl#804.
+              rev = "18acdc6e09aaf5b90ee769ff009545c7b35cc7be";
+              hash = "sha256-T3nymUGQ2VNdn4HSEdKhd5csNoP2EFrv2b3aQmciiLM=";
             };
-            cargoHash = "sha256-zZ1+7adutiJHmlQmud4KxCC0KzH3xAvO6DO/dgfke9w=";
+            cargoHash = "sha256-Fh9c/xPO1sLdGHmFW9AD7BMhIhfYDwrGLdf8aAHJVfM=";
             # Jarl's CI tested this commit, and its tests compile Jarl a second time on every machine.
             # With pkgs.jarl, they fail on Darwin; see https://github.com/dataheld/nullkomma/issues/305.
             doCheck = false;

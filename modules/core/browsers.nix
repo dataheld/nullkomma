@@ -48,11 +48,7 @@
                   cp -rLs ${browsers} "$out"
                   chmod -R u+w "$out"
                   cd "$out"
-                  # Playwright's own arm64 build names the headless shell differently from Chrome for Testing.
-                  shopt -s nullglob
-                  chromes=(chromium-*/*/chrome chromium_headless_shell-*/*/{chrome-headless-shell,headless_shell})
-                  test ''${#chromes[@]} = 2
-                  for chrome in "''${chromes[@]}"; do
+                  for chrome in chromium-*/*/chrome chromium_headless_shell-*/*/chrome-headless-shell; do
                     rm "$chrome"
                     makeWrapper ${browsers}/"$chrome" "$chrome" --set FONTCONFIG_FILE ${config.nullkomma.fontconfig}
                   done

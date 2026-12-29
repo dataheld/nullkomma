@@ -24,12 +24,6 @@
               options = [
                 "-config-file"
                 (toString ((pkgs.formats.yaml { }).generate "actionlint.yaml" actionlint))
-                "-shellcheck"
-                (lib.getExe (
-                  pkgs.writeShellScriptBin "shellcheck" ''
-                    exec ${lib.getExe pkgs.shellcheck} --norc "$@"
-                  ''
-                ))
               ];
             };
             treefmt.programs.yamlfmt.enable = lib.mkDefault true;
