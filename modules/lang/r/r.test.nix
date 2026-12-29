@@ -623,7 +623,7 @@
           in
           pkgs.runCommand "nullkomma-r-lock-check" { } ''
             ${project fixture}
-            ${task (at "2026-10-07") "r-lock-check"}
+            ${task (at "2026-12-28") "r-lock-check"}
             fails "run nk r-lock" ${task (at "2026-12-01") "r-lock-check"}
             touch "$out"
           '';

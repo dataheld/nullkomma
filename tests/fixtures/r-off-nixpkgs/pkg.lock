@@ -1,7 +1,7 @@
 {
   "lockfile_version": 1,
-  "os": "macOS 27.0.1",
-  "r_version": "R version 4.5.3 (2026-03-11)",
+  "os": "macOS Golden Gate 27.2.1",
+  "r_version": "R version 4.6.1 (2026-06-24)",
   "platform": "aarch64-apple-darwin25.6.0",
   "packages": [
     {
@@ -12,6 +12,29 @@
       "direct": true,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "digest=url::https://cloud.r-project.org/src/contrib/Archive/digest/digest_0.6.37.tar.gz",
+          "type": "Suggests",
+          "package": "digest",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "Suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "r-lib/withr@d82e4bc2d69a34f044ad205210e26207bfb8f3e0",
+          "type": "Suggests",
+          "package": "withr",
+          "op": ">=",
+          "version": "3.0.3.9000"
+        }
+      ],
       "vignettes": false,
       "metadata": {
         "RemotePkgRef": "deps::.",
@@ -25,7 +48,7 @@
       "license": "CC0",
       "dep_types": ["Depends", "Imports", "LinkingTo", "Suggests"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "sysreqs": ""
     },
     {
@@ -36,17 +59,40 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.6"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "brio",
         "RemoteRef": "brio",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.1.5"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/brio_1.1.5.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/brio/brio_1.1.5.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/brio_1.1.5.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/brio/brio_1.1.5.tar.gz"],
       "target": "src/contrib/brio_1.1.5.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -56,7 +102,7 @@
       "filesize": 13172,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -67,18 +113,118 @@
       "type": "standard",
       "direct": false,
       "binary": false,
-      "dependencies": ["otel", "processx", "R6"],
+      "dependencies": ["R6", "otel", "processx"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.4"
+        },
+        {
+          "ref": "R6",
+          "type": "imports",
+          "package": "R6",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "asciicast",
+          "type": "suggests",
+          "package": "asciicast",
+          "op": ">=",
+          "version": "2.3.1"
+        },
+        {
+          "ref": "carrier",
+          "type": "suggests",
+          "package": "carrier",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "cli",
+          "type": "suggests",
+          "package": "cli",
+          "op": ">=",
+          "version": "1.1.0"
+        },
+        {
+          "ref": "otel",
+          "type": "imports",
+          "package": "otel",
+          "op": ">=",
+          "version": "0.2.0"
+        },
+        {
+          "ref": "otelsdk",
+          "type": "suggests",
+          "package": "otelsdk",
+          "op": ">=",
+          "version": "0.2.0"
+        },
+        {
+          "ref": "processx",
+          "type": "imports",
+          "package": "processx",
+          "op": ">=",
+          "version": "3.6.1"
+        },
+        {
+          "ref": "ps",
+          "type": "suggests",
+          "package": "ps",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rprojroot",
+          "type": "suggests",
+          "package": "rprojroot",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "spelling",
+          "type": "suggests",
+          "package": "spelling",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.2.0"
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": ">=",
+          "version": "2.3.0"
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "callr",
         "RemoteRef": "callr",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "3.8.0"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/callr_3.8.0.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/callr/callr_3.8.0.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/callr_3.8.0.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/callr/callr_3.8.0.tar.gz"],
       "target": "src/contrib/callr_3.8.0.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -88,7 +234,7 @@
       "filesize": 113258,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -100,17 +246,173 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.4"
+        },
+        {
+          "ref": "callr",
+          "type": "suggests",
+          "package": "callr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "crayon",
+          "type": "suggests",
+          "package": "crayon",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "digest",
+          "type": "suggests",
+          "package": "digest",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "glue",
+          "type": "suggests",
+          "package": "glue",
+          "op": ">=",
+          "version": "1.6.0"
+        },
+        {
+          "ref": "grDevices",
+          "type": "suggests",
+          "package": "grDevices",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "htmltools",
+          "type": "suggests",
+          "package": "htmltools",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "htmlwidgets",
+          "type": "suggests",
+          "package": "htmlwidgets",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "suggests",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "processx",
+          "type": "suggests",
+          "package": "processx",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "ps",
+          "type": "suggests",
+          "package": "ps",
+          "op": ">=",
+          "version": "1.3.4.9000"
+        },
+        {
+          "ref": "rlang",
+          "type": "suggests",
+          "package": "rlang",
+          "op": ">=",
+          "version": "1.0.2.9003"
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rprojroot",
+          "type": "suggests",
+          "package": "rprojroot",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rstudioapi",
+          "type": "suggests",
+          "package": "rstudioapi",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.2.0"
+        },
+        {
+          "ref": "tibble",
+          "type": "suggests",
+          "package": "tibble",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "whoami",
+          "type": "suggests",
+          "package": "whoami",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "cli",
         "RemoteRef": "cli",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "3.6.6"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/cli_3.6.6.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/cli/cli_3.6.6.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/cli_3.6.6.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/cli/cli_3.6.6.tar.gz"],
       "target": "src/contrib/cli_3.6.6.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -120,7 +422,7 @@
       "filesize": 644134,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -132,17 +434,68 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "grDevices",
+          "type": "imports",
+          "package": "grDevices",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "imports",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "mockery",
+          "type": "suggests",
+          "package": "mockery",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rstudioapi",
+          "type": "suggests",
+          "package": "rstudioapi",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "crayon",
         "RemoteRef": "crayon",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.5.3"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/crayon_1.5.3.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/crayon/crayon_1.5.3.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/crayon_1.5.3.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/crayon/crayon_1.5.3.tar.gz"],
       "target": "src/contrib/crayon_1.5.3.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -152,7 +505,7 @@
       "filesize": 40396,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -163,18 +516,97 @@
       "type": "standard",
       "direct": false,
       "binary": false,
-      "dependencies": ["cli", "R6"],
+      "dependencies": ["R6", "cli"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.4"
+        },
+        {
+          "ref": "R6",
+          "type": "imports",
+          "package": "R6",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "callr",
+          "type": "suggests",
+          "package": "callr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "cli",
+          "type": "imports",
+          "package": "cli",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "gh",
+          "type": "suggests",
+          "package": "gh",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "spelling",
+          "type": "suggests",
+          "package": "spelling",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "whoami",
+          "type": "suggests",
+          "package": "whoami",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "desc",
         "RemoteRef": "desc",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.4.3"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/desc_1.4.3.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/desc/desc_1.4.3.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/desc_1.4.3.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/desc/desc_1.4.3.tar.gz"],
       "target": "src/contrib/desc_1.4.3.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -184,39 +616,97 @@
       "filesize": 80066,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
     {
       "ref": "diffobj",
       "package": "diffobj",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "type": "standard",
       "direct": false,
       "binary": false,
       "dependencies": ["crayon"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "4.1.0"
+        },
+        {
+          "ref": "crayon",
+          "type": "imports",
+          "package": "crayon",
+          "op": ">=",
+          "version": "1.3.2"
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "imports",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "stats",
+          "type": "imports",
+          "package": "stats",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "tools",
+          "type": "imports",
+          "package": "tools",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "diffobj",
         "RemoteRef": "diffobj",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
-        "RemoteSha": "0.3.9"
+        "RemoteSha": "0.3.10"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/diffobj_0.3.9.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/diffobj/diffobj_0.3.9.tar.gz"],
-      "target": "src/contrib/diffobj_0.3.9.tar.gz",
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/diffobj_0.3.10.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/diffobj/diffobj_0.3.10.tar.gz"],
+      "target": "src/contrib/diffobj_0.3.10.tar.gz",
       "platform": "source",
       "rversion": "*",
       "directpkg": false,
       "license": "GPL-2 | GPL-3",
-      "sha256": "ac5502b9fb37b28dd2cd09061a0a973e7eeea66997b87a7f76f006499e5693bd",
-      "filesize": 472998,
+      "sha256": "216927655cc63b44c4822b39838d3855a86a47a06e21c3136510fccac907ba81",
+      "filesize": 481260,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -228,17 +718,103 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.6.0"
+        },
+        {
+          "ref": "callr",
+          "type": "suggests",
+          "package": "callr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "ggplot2",
+          "type": "suggests",
+          "package": "ggplot2",
+          "op": ">=",
+          "version": "3.3.6"
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "lattice",
+          "type": "suggests",
+          "package": "lattice",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "suggests",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pkgload",
+          "type": "suggests",
+          "package": "pkgload",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "ragg",
+          "type": "suggests",
+          "package": "ragg",
+          "op": ">=",
+          "version": "1.4.0"
+        },
+        {
+          "ref": "rlang",
+          "type": "suggests",
+          "package": "rlang",
+          "op": ">=",
+          "version": "1.1.5"
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "evaluate",
         "RemoteRef": "evaluate",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.0.5"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/evaluate_1.0.5.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/evaluate/evaluate_1.0.5.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/evaluate_1.0.5.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/evaluate/evaluate_1.0.5.tar.gz"],
       "target": "src/contrib/evaluate_1.0.5.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -248,7 +824,7 @@
       "filesize": 39322,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -260,17 +836,103 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "4.1"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "crayon",
+          "type": "suggests",
+          "package": "crayon",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "imports",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pillar",
+          "type": "suggests",
+          "package": "pillar",
+          "op": ">=",
+          "version": "1.0.0"
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "spelling",
+          "type": "suggests",
+          "package": "spelling",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "tibble",
+          "type": "suggests",
+          "package": "tibble",
+          "op": ">=",
+          "version": "1.1.0"
+        },
+        {
+          "ref": "vctrs",
+          "type": "suggests",
+          "package": "vctrs",
+          "op": ">=",
+          "version": "0.3.0"
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "fs",
         "RemoteRef": "fs",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "2.1.0"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/fs_2.1.0.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/fs/fs_2.1.0.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/fs_2.1.0.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/fs/fs_2.1.0.tar.gz"],
       "target": "src/contrib/fs_2.1.0.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -280,7 +942,7 @@
       "filesize": 1471347,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": "libuv: libuv-devel (rpm) or libuv1-dev (deb).\n        Alternatively to build the vendored libuv 'cmake' is required.\n        GNU make."
     },
@@ -292,17 +954,110 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "DBI",
+          "type": "suggests",
+          "package": "DBI",
+          "op": ">=",
+          "version": "1.2.0"
+        },
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "4.1"
+        },
+        {
+          "ref": "RSQLite",
+          "type": "suggests",
+          "package": "RSQLite",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "crayon",
+          "type": "suggests",
+          "package": "crayon",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "dplyr",
+          "type": "suggests",
+          "package": "dplyr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "imports",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rlang",
+          "type": "suggests",
+          "package": "rlang",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.2.0"
+        },
+        {
+          "ref": "vctrs",
+          "type": "suggests",
+          "package": "vctrs",
+          "op": ">=",
+          "version": "0.3.0"
+        },
+        {
+          "ref": "waldo",
+          "type": "suggests",
+          "package": "waldo",
+          "op": ">=",
+          "version": "0.5.3"
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "glue",
         "RemoteRef": "glue",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.8.1"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/glue_1.8.1.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/glue/glue_1.8.1.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/glue_1.8.1.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/glue/glue_1.8.1.tar.gz"],
       "target": "src/contrib/glue_1.8.1.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -312,39 +1067,83 @@
       "filesize": 129786,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
     {
       "ref": "jsonlite",
       "package": "jsonlite",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "type": "standard",
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "depends",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "sf",
+          "type": "suggests",
+          "package": "sf",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "vctrs",
+          "type": "suggests",
+          "package": "vctrs",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "jsonlite",
         "RemoteRef": "jsonlite",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
-        "RemoteSha": "2.0.0"
+        "RemoteSha": "2.1.0"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/jsonlite_2.0.0.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/jsonlite/jsonlite_2.0.0.tar.gz"],
-      "target": "src/contrib/jsonlite_2.0.0.tar.gz",
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/jsonlite_2.1.0.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/jsonlite/jsonlite_2.1.0.tar.gz"],
+      "target": "src/contrib/jsonlite_2.1.0.tar.gz",
       "platform": "source",
       "rversion": "*",
       "directpkg": false,
       "license": "MIT + file LICENSE",
-      "sha256": "75eb910c82b350ec33f094779da0f87bff154c232e4ae39c9896a9b89f3ac82d",
-      "filesize": 1055849,
+      "sha256": "342412ae7b52c6695d5f94333113439475b334cf9b51b2572bc7547a16f44e29",
+      "filesize": 761307,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -356,17 +1155,117 @@
       "direct": false,
       "binary": false,
       "dependencies": ["cli", "rlang"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.6"
+        },
+        {
+          "ref": "cli",
+          "type": "imports",
+          "package": "cli",
+          "op": ">=",
+          "version": "3.4.0"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "lintr",
+          "type": "suggests",
+          "package": "lintr",
+          "op": ">=",
+          "version": "3.1.0"
+        },
+        {
+          "ref": "rlang",
+          "type": "imports",
+          "package": "rlang",
+          "op": ">=",
+          "version": "1.1.0"
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.1"
+        },
+        {
+          "ref": "tibble",
+          "type": "suggests",
+          "package": "tibble",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "tidyverse",
+          "type": "suggests",
+          "package": "tidyverse",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "tools",
+          "type": "suggests",
+          "package": "tools",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "vctrs",
+          "type": "suggests",
+          "package": "vctrs",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "xml2",
+          "type": "suggests",
+          "package": "xml2",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "lifecycle",
         "RemoteRef": "lifecycle",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.0.5"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/lifecycle_1.0.5.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/lifecycle/lifecycle_1.0.5.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/lifecycle_1.0.5.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/lifecycle/lifecycle_1.0.5.tar.gz"],
       "target": "src/contrib/lifecycle_1.0.5.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -376,7 +1275,7 @@
       "filesize": 107137,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -388,17 +1287,61 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.4.0"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rlang",
+          "type": "suggests",
+          "package": "rlang",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "magrittr",
         "RemoteRef": "magrittr",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "2.0.5"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/magrittr_2.0.5.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/magrittr/magrittr_2.0.5.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/magrittr_2.0.5.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/magrittr/magrittr_2.0.5.tar.gz"],
       "target": "src/contrib/magrittr_2.0.5.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -408,39 +1351,125 @@
       "filesize": 281813,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
     {
       "ref": "otel",
       "package": "otel",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "type": "standard",
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.6.0"
+        },
+        {
+          "ref": "callr",
+          "type": "suggests",
+          "package": "callr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "cli",
+          "type": "suggests",
+          "package": "cli",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "glue",
+          "type": "suggests",
+          "package": "glue",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "jsonlite",
+          "type": "suggests",
+          "package": "jsonlite",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "otelsdk",
+          "type": "suggests",
+          "package": "otelsdk",
+          "op": ">=",
+          "version": "0.2.4"
+        },
+        {
+          "ref": "processx",
+          "type": "suggests",
+          "package": "processx",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "shiny",
+          "type": "suggests",
+          "package": "shiny",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "spelling",
+          "type": "suggests",
+          "package": "spelling",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "utils",
+          "type": "suggests",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "otel",
         "RemoteRef": "otel",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
-        "RemoteSha": "0.2.0"
+        "RemoteSha": "0.3.0"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/otel_0.2.0.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/otel/otel_0.2.0.tar.gz"],
-      "target": "src/contrib/otel_0.2.0.tar.gz",
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/otel_0.3.0.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/otel/otel_0.3.0.tar.gz"],
+      "target": "src/contrib/otel_0.3.0.tar.gz",
       "platform": "source",
       "rversion": "*",
       "directpkg": false,
       "license": "MIT + file LICENSE",
-      "sha256": "ef8afe5a1bc8074bbeb8a84134699ef348a1f8ac629ffba25ee43ea7bcd8dd17",
-      "filesize": 72585,
+      "sha256": "3fcfca6f950dadeb9448bcf17ba51d21a0f891130d5196e469085e6cc78c9a31",
+      "filesize": 81535,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -451,18 +1480,111 @@
       "type": "standard",
       "direct": false,
       "binary": false,
-      "dependencies": ["callr", "cli", "desc", "processx", "R6"],
+      "dependencies": ["R6", "callr", "cli", "desc", "processx"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.5"
+        },
+        {
+          "ref": "R6",
+          "type": "imports",
+          "package": "R6",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "Rcpp",
+          "type": "suggests",
+          "package": "Rcpp",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "callr",
+          "type": "imports",
+          "package": "callr",
+          "op": ">=",
+          "version": "3.2.0"
+        },
+        {
+          "ref": "cli",
+          "type": "imports",
+          "package": "cli",
+          "op": ">=",
+          "version": "3.4.0"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "cpp11",
+          "type": "suggests",
+          "package": "cpp11",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "desc",
+          "type": "imports",
+          "package": "desc",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "processx",
+          "type": "imports",
+          "package": "processx",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.2.0"
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": ">=",
+          "version": "2.3.0"
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "pkgbuild",
         "RemoteRef": "pkgbuild",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.4.8"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/pkgbuild_1.4.8.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/pkgbuild/pkgbuild_1.4.8.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/pkgbuild_1.4.8.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/pkgbuild/pkgbuild_1.4.8.tar.gz"],
       "target": "src/contrib/pkgbuild_1.4.8.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -472,7 +1594,7 @@
       "filesize": 51302,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -484,17 +1606,173 @@
       "direct": false,
       "binary": false,
       "dependencies": ["cli", "desc", "fs", "glue", "lifecycle", "pkgbuild", "processx", "rlang", "rprojroot"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.4.0"
+        },
+        {
+          "ref": "Rcpp",
+          "type": "suggests",
+          "package": "Rcpp",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "bitops",
+          "type": "suggests",
+          "package": "bitops",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "cli",
+          "type": "imports",
+          "package": "cli",
+          "op": ">=",
+          "version": "3.3.0"
+        },
+        {
+          "ref": "desc",
+          "type": "imports",
+          "package": "desc",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "fs",
+          "type": "imports",
+          "package": "fs",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "glue",
+          "type": "imports",
+          "package": "glue",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "jsonlite",
+          "type": "suggests",
+          "package": "jsonlite",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "lifecycle",
+          "type": "imports",
+          "package": "lifecycle",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "mathjaxr",
+          "type": "suggests",
+          "package": "mathjaxr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "imports",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pak",
+          "type": "suggests",
+          "package": "pak",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pkgbuild",
+          "type": "imports",
+          "package": "pkgbuild",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "processx",
+          "type": "imports",
+          "package": "processx",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "remotes",
+          "type": "suggests",
+          "package": "remotes",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rlang",
+          "type": "imports",
+          "package": "rlang",
+          "op": ">=",
+          "version": "1.1.1"
+        },
+        {
+          "ref": "rprojroot",
+          "type": "imports",
+          "package": "rprojroot",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rstudioapi",
+          "type": "suggests",
+          "package": "rstudioapi",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.2.1.1"
+        },
+        {
+          "ref": "usethis",
+          "type": "suggests",
+          "package": "usethis",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "pkgload",
         "RemoteRef": "pkgload",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.5.3"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/pkgload_1.5.3.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/pkgload/pkgload_1.5.3.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/pkgload_1.5.3.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/pkgload/pkgload_1.5.3.tar.gz"],
       "target": "src/contrib/pkgload_1.5.3.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -504,7 +1782,7 @@
       "filesize": 89069,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -516,17 +1794,26 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "praise",
         "RemoteRef": "praise",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.0.0"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/praise_1.0.0.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/praise/praise_1.0.0.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/praise_1.0.0.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/praise/praise_1.0.0.tar.gz"],
       "target": "src/contrib/praise_1.0.0.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -536,39 +1823,153 @@
       "filesize": 6100,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
     {
       "ref": "processx",
       "package": "processx",
-      "version": "3.9.0",
+      "version": "3.10.0",
       "type": "standard",
       "direct": false,
       "binary": false,
-      "dependencies": ["ps", "R6"],
+      "dependencies": ["R6", "ps"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.4.0"
+        },
+        {
+          "ref": "R6",
+          "type": "imports",
+          "package": "R6",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "callr",
+          "type": "suggests",
+          "package": "callr",
+          "op": ">=",
+          "version": "3.7.3"
+        },
+        {
+          "ref": "cli",
+          "type": "suggests",
+          "package": "cli",
+          "op": ">=",
+          "version": "3.3.0"
+        },
+        {
+          "ref": "codetools",
+          "type": "suggests",
+          "package": "codetools",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "curl",
+          "type": "suggests",
+          "package": "curl",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "debugme",
+          "type": "suggests",
+          "package": "debugme",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "parallel",
+          "type": "suggests",
+          "package": "parallel",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pkgload",
+          "type": "suggests",
+          "package": "pkgload",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "ps",
+          "type": "imports",
+          "package": "ps",
+          "op": ">=",
+          "version": "1.9.3"
+        },
+        {
+          "ref": "rlang",
+          "type": "suggests",
+          "package": "rlang",
+          "op": ">=",
+          "version": "1.0.2"
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "webfakes",
+          "type": "suggests",
+          "package": "webfakes",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "processx",
         "RemoteRef": "processx",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
-        "RemoteSha": "3.9.0"
+        "RemoteSha": "3.10.0"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/processx_3.9.0.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/processx/processx_3.9.0.tar.gz"],
-      "target": "src/contrib/processx_3.9.0.tar.gz",
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/processx_3.10.0.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/processx/processx_3.10.0.tar.gz"],
+      "target": "src/contrib/processx_3.10.0.tar.gz",
       "platform": "source",
       "rversion": "*",
       "directpkg": false,
       "license": "MIT + file LICENSE",
-      "sha256": "cdfef9035405891d8b104b258a40f62656f215aba7dcdc9f3226203c4c8fb354",
-      "filesize": 195281,
+      "sha256": "3c032ceb1233ef7359d30590800b6a8313386ce5753fde29643e595f5a4331d0",
+      "filesize": 204148,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -580,17 +1981,110 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.4"
+        },
+        {
+          "ref": "R6",
+          "type": "suggests",
+          "package": "R6",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "callr",
+          "type": "suggests",
+          "package": "callr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "curl",
+          "type": "suggests",
+          "package": "curl",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pillar",
+          "type": "suggests",
+          "package": "pillar",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pingr",
+          "type": "suggests",
+          "package": "pingr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "processx",
+          "type": "suggests",
+          "package": "processx",
+          "op": ">=",
+          "version": "3.1.0"
+        },
+        {
+          "ref": "rlang",
+          "type": "suggests",
+          "package": "rlang",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "webfakes",
+          "type": "suggests",
+          "package": "webfakes",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "ps",
         "RemoteRef": "ps",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.9.3"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/ps_1.9.3.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/ps/ps_1.9.3.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/ps_1.9.3.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/ps/ps_1.9.3.tar.gz"],
       "target": "src/contrib/ps_1.9.3.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -600,7 +2094,7 @@
       "filesize": 172432,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -612,17 +2106,40 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.6"
+        },
+        {
+          "ref": "lobstr",
+          "type": "suggests",
+          "package": "lobstr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "R6",
         "RemoteRef": "R6",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "2.6.1"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/R6_2.6.1.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/R6/R6_2.6.1.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/R6_2.6.1.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/R6/R6_2.6.1.tar.gz"],
       "target": "src/contrib/R6_2.6.1.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -632,7 +2149,7 @@
       "filesize": 64507,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -644,17 +2161,166 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "4.0.0"
+        },
+        {
+          "ref": "cli",
+          "type": "suggests",
+          "package": "cli",
+          "op": ">=",
+          "version": "3.1.0"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "crayon",
+          "type": "suggests",
+          "package": "crayon",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "desc",
+          "type": "suggests",
+          "package": "desc",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "fs",
+          "type": "suggests",
+          "package": "fs",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "glue",
+          "type": "suggests",
+          "package": "glue",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "magrittr",
+          "type": "suggests",
+          "package": "magrittr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "suggests",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pillar",
+          "type": "suggests",
+          "package": "pillar",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pkgload",
+          "type": "suggests",
+          "package": "pkgload",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "stats",
+          "type": "suggests",
+          "package": "stats",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.3.2"
+        },
+        {
+          "ref": "tibble",
+          "type": "suggests",
+          "package": "tibble",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "usethis",
+          "type": "suggests",
+          "package": "usethis",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "vctrs",
+          "type": "suggests",
+          "package": "vctrs",
+          "op": ">=",
+          "version": "0.2.3"
+        },
+        {
+          "ref": "winch",
+          "type": "enhances",
+          "package": "winch",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "rlang",
         "RemoteRef": "rlang",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "1.3.0"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/rlang_1.3.0.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/rlang/rlang_1.3.0.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/rlang_1.3.0.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/rlang/rlang_1.3.0.tar.gz"],
       "target": "src/contrib/rlang_1.3.0.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -664,39 +2330,97 @@
       "filesize": 784080,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
     {
       "ref": "rprojroot",
       "package": "rprojroot",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "type": "standard",
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "lifecycle",
+          "type": "suggests",
+          "package": "lifecycle",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rlang",
+          "type": "suggests",
+          "package": "rlang",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.2.0"
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "rprojroot",
         "RemoteRef": "rprojroot",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
-        "RemoteSha": "2.1.1"
+        "RemoteSha": "2.1.2"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/rprojroot_2.1.1.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/rprojroot/rprojroot_2.1.1.tar.gz"],
-      "target": "src/contrib/rprojroot_2.1.1.tar.gz",
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/rprojroot_2.1.2.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/rprojroot/rprojroot_2.1.2.tar.gz"],
+      "target": "src/contrib/rprojroot_2.1.2.tar.gz",
       "platform": "source",
       "rversion": "*",
       "directpkg": false,
       "license": "MIT + file LICENSE",
-      "sha256": "473989bbef45fd9cd68f68dc317b14c9f42de5cea4b55fd6ba9011f25e0517e9",
-      "filesize": 59899,
+      "sha256": "253c58e06b04ea97c5fe0aae57a9c4dc47020b6a1f950325925e86967fc7c1b2",
+      "filesize": 61462,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -707,18 +2431,258 @@
       "type": "standard",
       "direct": false,
       "binary": false,
-      "dependencies": ["brio", "callr", "cli", "desc", "evaluate", "jsonlite", "lifecycle", "magrittr", "pkgload", "praise", "processx", "ps", "R6", "rlang", "waldo", "withr"],
+      "dependencies": ["R6", "brio", "callr", "cli", "desc", "evaluate", "jsonlite", "lifecycle", "magrittr", "pkgload", "praise", "processx", "ps", "rlang", "waldo", "withr"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "4.1.0"
+        },
+        {
+          "ref": "R6",
+          "type": "imports",
+          "package": "R6",
+          "op": ">=",
+          "version": "2.6.1"
+        },
+        {
+          "ref": "S7",
+          "type": "suggests",
+          "package": "S7",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "brio",
+          "type": "imports",
+          "package": "brio",
+          "op": ">=",
+          "version": "1.1.5"
+        },
+        {
+          "ref": "callr",
+          "type": "imports",
+          "package": "callr",
+          "op": ">=",
+          "version": "3.7.6"
+        },
+        {
+          "ref": "cli",
+          "type": "imports",
+          "package": "cli",
+          "op": ">=",
+          "version": "3.6.5"
+        },
+        {
+          "ref": "covr",
+          "type": "suggests",
+          "package": "covr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "curl",
+          "type": "suggests",
+          "package": "curl",
+          "op": ">=",
+          "version": "0.9.5"
+        },
+        {
+          "ref": "desc",
+          "type": "imports",
+          "package": "desc",
+          "op": ">=",
+          "version": "1.4.3"
+        },
+        {
+          "ref": "diffviewer",
+          "type": "suggests",
+          "package": "diffviewer",
+          "op": ">=",
+          "version": "0.1.0"
+        },
+        {
+          "ref": "digest",
+          "type": "suggests",
+          "package": "digest",
+          "op": ">=",
+          "version": "0.6.33"
+        },
+        {
+          "ref": "evaluate",
+          "type": "imports",
+          "package": "evaluate",
+          "op": ">=",
+          "version": "1.0.4"
+        },
+        {
+          "ref": "gh",
+          "type": "suggests",
+          "package": "gh",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "jsonlite",
+          "type": "imports",
+          "package": "jsonlite",
+          "op": ">=",
+          "version": "2.0.0"
+        },
+        {
+          "ref": "knitr",
+          "type": "suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "lifecycle",
+          "type": "imports",
+          "package": "lifecycle",
+          "op": ">=",
+          "version": "1.0.4"
+        },
+        {
+          "ref": "magrittr",
+          "type": "imports",
+          "package": "magrittr",
+          "op": ">=",
+          "version": "2.0.3"
+        },
+        {
+          "ref": "methods",
+          "type": "imports",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "otel",
+          "type": "suggests",
+          "package": "otel",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "otelsdk",
+          "type": "suggests",
+          "package": "otelsdk",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "pkgload",
+          "type": "imports",
+          "package": "pkgload",
+          "op": ">=",
+          "version": "1.4.0"
+        },
+        {
+          "ref": "praise",
+          "type": "imports",
+          "package": "praise",
+          "op": ">=",
+          "version": "1.0.0"
+        },
+        {
+          "ref": "processx",
+          "type": "imports",
+          "package": "processx",
+          "op": ">=",
+          "version": "3.8.6"
+        },
+        {
+          "ref": "ps",
+          "type": "imports",
+          "package": "ps",
+          "op": ">=",
+          "version": "1.9.1"
+        },
+        {
+          "ref": "rlang",
+          "type": "imports",
+          "package": "rlang",
+          "op": ">=",
+          "version": "1.1.6"
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "suggests",
+          "package": "rmarkdown",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rstudioapi",
+          "type": "suggests",
+          "package": "rstudioapi",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "shiny",
+          "type": "suggests",
+          "package": "shiny",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "usethis",
+          "type": "suggests",
+          "package": "usethis",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "utils",
+          "type": "imports",
+          "package": "utils",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "vctrs",
+          "type": "suggests",
+          "package": "vctrs",
+          "op": ">=",
+          "version": "0.1.0"
+        },
+        {
+          "ref": "waldo",
+          "type": "imports",
+          "package": "waldo",
+          "op": ">=",
+          "version": "0.6.2"
+        },
+        {
+          "ref": "withr",
+          "type": "imports",
+          "package": "withr",
+          "op": ">=",
+          "version": "3.0.2"
+        },
+        {
+          "ref": "xml2",
+          "type": "suggests",
+          "package": "xml2",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "testthat",
         "RemoteRef": "testthat",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "3.3.2"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/testthat_3.3.2.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/testthat/testthat_3.3.2.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/testthat_3.3.2.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/testthat/testthat_3.3.2.tar.gz"],
       "target": "src/contrib/testthat_3.3.2.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -728,7 +2692,7 @@
       "filesize": 834043,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -740,17 +2704,103 @@
       "direct": false,
       "binary": false,
       "dependencies": ["cli", "diffobj", "glue", "rlang"],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "depends",
+          "package": "R",
+          "op": ">=",
+          "version": "4.0"
+        },
+        {
+          "ref": "R6",
+          "type": "suggests",
+          "package": "R6",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "S7",
+          "type": "suggests",
+          "package": "S7",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "bit64",
+          "type": "suggests",
+          "package": "bit64",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "cli",
+          "type": "imports",
+          "package": "cli",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "diffobj",
+          "type": "imports",
+          "package": "diffobj",
+          "op": ">=",
+          "version": "0.3.4"
+        },
+        {
+          "ref": "glue",
+          "type": "imports",
+          "package": "glue",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "methods",
+          "type": "imports",
+          "package": "methods",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rlang",
+          "type": "imports",
+          "package": "rlang",
+          "op": ">=",
+          "version": "1.1.0"
+        },
+        {
+          "ref": "testthat",
+          "type": "suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "withr",
+          "type": "suggests",
+          "package": "withr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "xml2",
+          "type": "suggests",
+          "package": "xml2",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": false,
       "metadata": {
         "RemoteType": "standard",
         "RemotePkgRef": "waldo",
         "RemoteRef": "waldo",
-        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-10-07",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/2026-12-28",
         "RemotePkgPlatform": "source",
         "RemoteSha": "0.6.2"
       },
-      "sources": ["https://packagemanager.posit.co/cran/2026-10-07/src/contrib/waldo_0.6.2.tar.gz", "https://packagemanager.posit.co/cran/2026-10-07/src/contrib/Archive/waldo/waldo_0.6.2.tar.gz"],
+      "sources": ["https://packagemanager.posit.co/cran/2026-12-28/src/contrib/waldo_0.6.2.tar.gz", "https://packagemanager.posit.co/cran/2026-12-28/src/contrib/Archive/waldo/waldo_0.6.2.tar.gz"],
       "target": "src/contrib/waldo_0.6.2.tar.gz",
       "platform": "source",
       "rversion": "*",
@@ -760,7 +2810,7 @@
       "filesize": 45913,
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "repotype": "cran",
       "sysreqs": ""
     },
@@ -772,6 +2822,29 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "Depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.3.0"
+        },
+        {
+          "ref": "tinytest",
+          "type": "Suggests",
+          "package": "tinytest",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "simplermarkdown",
+          "type": "Suggests",
+          "package": "simplermarkdown",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
@@ -788,7 +2861,7 @@
       "license": "GPL (>= 2)",
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "sysreqs": ""
     },
     {
@@ -799,6 +2872,71 @@
       "direct": false,
       "binary": false,
       "dependencies": [],
+      "deps": [
+        {
+          "ref": "R",
+          "type": "Depends",
+          "package": "R",
+          "op": ">=",
+          "version": "3.6.0"
+        },
+        {
+          "ref": "callr",
+          "type": "Suggests",
+          "package": "callr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "DBI",
+          "type": "Suggests",
+          "package": "DBI",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "knitr",
+          "type": "Suggests",
+          "package": "knitr",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rlang",
+          "type": "Suggests",
+          "package": "rlang",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "rmarkdown",
+          "type": "Suggests",
+          "package": "rmarkdown",
+          "op": ">=",
+          "version": "2.12"
+        },
+        {
+          "ref": "RSQLite",
+          "type": "Suggests",
+          "package": "RSQLite",
+          "op": "",
+          "version": ""
+        },
+        {
+          "ref": "testthat",
+          "type": "Suggests",
+          "package": "testthat",
+          "op": ">=",
+          "version": "3.0.0"
+        },
+        {
+          "ref": "tidyverse/tidytemplate",
+          "type": "Config/Needs/website",
+          "package": "tidytemplate",
+          "op": "",
+          "version": ""
+        }
+      ],
       "vignettes": false,
       "needscompilation": true,
       "metadata": {
@@ -822,7 +2960,7 @@
       "license": "MIT + file LICENSE",
       "dep_types": ["Depends", "Imports", "LinkingTo"],
       "params": [],
-      "install_args": "",
+      "install_args": [],
       "sysreqs": ""
     }
   ]
