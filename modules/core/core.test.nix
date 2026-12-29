@@ -71,6 +71,25 @@
               };
             };
           };
+          # `leaving` ends and `running` is stopped, each with a process outside its process group, as with R's processx;
+          # `saving` still has work to finish when its shell has ended.
+          leaking = raw {
+            perSystem.process-compose.dev.settings.processes =
+              lib.mapAttrs
+                (name: command: {
+                  inherit command;
+                  description = name;
+                })
+                {
+                  leaving = "set -m; (trap '' TERM; while :; do sleep 1; done) & echo $! > leaving";
+                  running = "set -m; sleep 600 & echo $! > running; wait";
+                  saving = "${pkgs.writeShellScript "save" ''
+                    trap 'sleep 4; touch saved; exit' TERM
+                    echo > saving
+                    while :; do sleep 0.1; done
+                  ''}; true";
+                };
+          };
           # A check recording whether formatting has finished.
           formatting = raw {
             perSystem.process-compose.dev.settings.processes = {
@@ -112,7 +131,8 @@
                 };
               };
           };
-          # One directory watched by a process with a relative working_dir and one without.
+          # One directory watched by a process with a relative working_dir and one without,
+          # and by one that has ended, but whose child keeps its output open.
           spellings =
             let
               watcher = {
@@ -125,6 +145,9 @@
                 in-root = watcher;
                 in-working-dir = watcher // {
                   working_dir = "./";
+                };
+                ended = watcher // {
+                  command = "echo >> runs; sleep 600 &";
                 };
               };
             };
@@ -620,11 +643,32 @@
                 ${tasks} preview > preview.out 2>&1 &
                 server=$!
                 awaiting 'process-compose process logs watched | grep -qx w' "$server"
+                awaiting 'grep -q "Watching .* for process watched " "$PC_LOG_FILE"' "$server"
                 echo >> trigger
                 awaiting rewatched "$server"
                 kill "$server"
                 touch $out
               '';
+            # However a task ends, what it leaves behind may finish its work, but not keep running.
+            tasks-leave-nothing-running = pkgs.runCommand "nullkomma-tasks-leave-nothing-running" { } ''
+              ${harness.project template}
+              stop() {
+                set -m
+                ${lib.getExe (harness.nk leaking)} "$1" &
+                set +m
+                awaiting "test -s $1" "$!"
+                kill -"$2" -- -"$!"
+              }
+              ${lib.getExe (harness.nk leaking)} leaving
+              stop saving TERM
+              stop running KILL
+              mv running killed
+              ${harness.watching leaking "running"}
+              awaiting 'test -s running' "$server"
+              kill -KILL "$server"
+              awaiting '[ -e saved ] && ! kill -0 $(cat leaving killed running) 2>/dev/null'
+              touch $out
+            '';
             # `all` formats before any check reads the tree; `check` doesn't format.
             all-formats-first = pkgs.runCommand "nullkomma-all-formats-first" { } ''
               ${harness.project template}
@@ -671,12 +715,14 @@
             watch-working-dirs = pkgs.runCommand "nullkomma-watch-working-dirs" { } ''
               ${harness.project template}
               mkdir watched
-              ${harness.watching spellings "in-root in-working-dir"}
+              ${harness.watching spellings "in-root in-working-dir ended"}
               settled in-root 1
               settled in-working-dir 1
+              awaiting 'test -s runs' "$server"
               touch watched/change
               settled in-root 2
               settled in-working-dir 2
+              awaiting '[ "$(wc -l < runs)" -gt 1 ]' "$server"
               touch $out
             '';
             neovim-config =

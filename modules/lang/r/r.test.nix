@@ -137,31 +137,6 @@
             ${script}
             touch $out
           '';
-      # `nk <task>` leaves the task in the caller's process group, so a closed terminal (SIGHUP)
-      # or a timeout (SIGTERM, SIGKILL) signals R directly, not through process-compose.
-      stoppedBy =
-        signal:
-        check "r-test-stopped-by-${lib.toLower signal}" ''
-          export WORKERS="$TMPDIR/workers"
-          cat > tests/testthat/test-wait-a.R <<'RS'
-          test_that("the worker runs until r-test stops", {
-            cat(Sys.getpid(), "\n", sep = "", file = Sys.getenv("WORKERS"), append = TRUE)
-            Sys.sleep(600)
-          })
-          RS
-          cp tests/testthat/test-wait-a.R tests/testthat/test-wait-b.R
-          logs=(nk.log)
-          set -m
-          ${task fixtures.r "r-test"} > nk.log 2>&1 &
-          group=$!
-          set +m
-          awaiting '[ -f "$WORKERS" ] && [ "$(wc -l < "$WORKERS")" -ge 2 ]' "$group"
-          trap 'kill -KILL $(cat "$WORKERS") 2>/dev/null || true' EXIT
-          kill -${signal} -- -"$group"
-          for worker in $(cat "$WORKERS"); do
-            awaiting "! kill -0 $worker 2>/dev/null"
-          done
-        '';
     in
     {
       nullkomma.nix.unit.tests = {
@@ -628,8 +603,6 @@
           wait "$pc" || true
           awaiting 'stopped 2'
         '';
-        r-test-stopped-by-hup = stoppedBy "HUP";
-        r-test-stopped-by-term = stoppedBy "TERM";
         r-installed-is-not-development = check "r-installed-is-not-development" ''
           cat > tests/testthat/test-installed.R <<'RS'
           test_that("the installed namespace is tested", {
@@ -792,10 +765,6 @@
           ${task nested "r-test"}
           ${task nested "r-check"}
         '';
-      }
-      # Nothing on macOS can stop R's processx subprocesses after a SIGKILL to R.
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        r-test-stopped-by-kill = stoppedBy "KILL";
       };
     };
 }

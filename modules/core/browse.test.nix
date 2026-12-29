@@ -12,16 +12,21 @@
         raw {
           perSystem.nullkomma.browse = {
             servers = [ "server" ];
-            command = "${pkgs.writeShellScript "browser" ''echo "$1" >> "$TMPDIR/opened"''}";
+            # As xdg-open does, it leaves the browser running.
+            command = "${pkgs.writeShellScript "browser" ''
+              echo "$1" >> "$TMPDIR/opened"
+              sleep 600 &
+              echo $! > "$TMPDIR/browser"
+            ''}";
           };
           perSystem.process-compose.dev.settings.processes.server = server;
         };
       browsed = flake {
         namespace = "demo";
         command = ''
+          echo started >> started
           echo 'see https://example.org'
           printf 'Listening on \e[4mhttp://0.0.0.0:3838\e[24m now\n'
-          echo started >> started
           exec sleep 600
         '';
         ready_log_line = "Listening on";
@@ -44,11 +49,15 @@
         test "$(cat "$TMPDIR/opened")" = http://127.0.0.1:3838
         test "${(perSystem browsed).process-compose.dev.settings.processes.server-browser.namespace}" = demo
         # Restarts reuse the open page.
+        awaiting 'grep -q "Watching .* for process server " "$PC_LOG_FILE"' "$server"
         echo >> trigger
         restarted() { [ "$(wc -l < started)" -eq 2 ]; }
         awaiting restarted "$server"
         sleep 2
         test "$(wc -l < "$TMPDIR/opened")" -eq 1
+        # The browser stays open.
+        sleep 15
+        kill "$(cat "$TMPDIR/browser")"
         touch $out
       '';
     };

@@ -42,7 +42,7 @@
               description = "Build the package and run R CMD check";
               depends_on.r-document.condition = "process_completed_successfully";
               working_dir = "./${cfg.prefix}";
-              # See _subprocesses/README.md.
+              # See workflow.nix.
               shutdown.signal = 2;
               environment = {
                 _R_CHECK_CRAN_INCOMING_ = "false";
@@ -57,12 +57,9 @@
               };
               command = pkgs.writeShellApplication {
                 name = "r-check";
-                runtimeInputs = [
-                  (pkgs.callPackage ./_subprocesses { })
-                  config.nullkomma.r.package
-                ];
+                runtimeInputs = [ config.nullkomma.r.package ];
                 text = ''
-                  r-contain Rscript --vanilla - "$@" <<'EOF'
+                  Rscript --vanilla - "$@" <<'EOF'
                   options(pkg.build_copy_method = "copy")
                   rcmdcheck::rcmdcheck(
                     build_args = c("--no-build-vignettes", "--no-manual"),
