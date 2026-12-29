@@ -657,7 +657,11 @@
               ${lib.getExe (harness.nk leaking)} leaving
               stop saving TERM
               stop running KILL
-              awaiting '[ -e saved ] && ! kill -0 $(cat leaving running) 2>/dev/null'
+              mv running killed
+              ${harness.watching leaking "running"}
+              awaiting 'test -s running' "$server"
+              kill -KILL "$server"
+              awaiting '[ -e saved ] && ! kill -0 $(cat leaving killed running) 2>/dev/null'
               touch $out
             '';
             # `all` formats before any check reads the tree; `check` doesn't format.

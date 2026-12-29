@@ -272,7 +272,7 @@ Change plugins' tasks with ordinary module merging, e.g. `lib.mkForce` on a `com
 builds and checks then use the changed task too.
 
 When a task ends, everything that it started is stopped, including background processes.
-Start what should keep running with `env -u NK_TASK`.
+Start what should keep running, such as an `is_daemon` process, with `env -u NK_TASK`.
 
 A flake-parts module outside nullkomma can add tasks the same way.
 
