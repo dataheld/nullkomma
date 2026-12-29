@@ -24,9 +24,9 @@
       browsed = flake {
         namespace = "demo";
         command = ''
+          echo started >> started
           echo 'see https://example.org'
           printf 'Listening on \e[4mhttp://0.0.0.0:3838\e[24m now\n'
-          echo started >> started
           exec sleep 600
         '';
         ready_log_line = "Listening on";
@@ -49,6 +49,7 @@
         test "$(cat "$TMPDIR/opened")" = http://127.0.0.1:3838
         test "${(perSystem browsed).process-compose.dev.settings.processes.server-browser.namespace}" = demo
         # Restarts reuse the open page.
+        awaiting 'grep -q "Watching .* for process server " "$PC_LOG_FILE"' "$server"
         echo >> trigger
         restarted() { [ "$(wc -l < started)" -eq 2 ]; }
         awaiting restarted "$server"

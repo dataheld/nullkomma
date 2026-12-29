@@ -643,6 +643,7 @@
                 ${tasks} preview > preview.out 2>&1 &
                 server=$!
                 awaiting 'process-compose process logs watched | grep -qx w' "$server"
+                awaiting 'grep -q "Watching .* for process watched " "$PC_LOG_FILE"' "$server"
                 echo >> trigger
                 awaiting rewatched "$server"
                 kill "$server"
