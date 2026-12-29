@@ -32,13 +32,10 @@
               "REditorSupport.r"
             ];
             vscode.settings = lib.mapAttrs (_: lib.mkDefault) {
-              # Supported by vscode-R 2.x and retained as aliases in 3.x.
-              "r.rpath.linux" = r;
-              "r.rpath.mac" = r;
-              "r.rterm.linux" = radian;
-              "r.rterm.mac" = radian;
+              "r.executablePath" = r;
+              "r.consolePath" = radian;
               "r.bracketedPaste" = true;
-              "r.plot.useHttpgd" = true;
+              "r.plot.backend" = "httpgd";
               # nixpkgs' extension otherwise adds its own languageserver library.
               "r.libPaths" = [ ];
             };
