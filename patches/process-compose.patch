@@ -1,0 +1,16 @@
+--- a/src/command/stopper_unix.go
++++ b/src/command/stopper_unix.go
+@@ -33,8 +33,12 @@
+ 
+ 	pgid, err := syscall.Getpgid(c.Pid())
+ 	if err == nil {
+-		return syscall.Kill(-pgid, syscall.Signal(sig))
++		err = syscall.Kill(-pgid, syscall.Signal(sig))
+ 	}
++	// Ended by itself: an error would drop its restart.
++	if _, gone := syscall.Getpgid(c.Pid()); gone == syscall.ESRCH {
++		return nil
++	}
+ 
+ 	return err
+ }

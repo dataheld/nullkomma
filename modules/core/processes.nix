@@ -62,6 +62,8 @@
                           postFetch = old.src.postFetch or "";
                         };
                         vendorHash = "sha256-Je5L5/Yrss/mfwMty0PdWZChTIue24u447zGConInAA=";
+                        # Keeps a watch restart when the process ends at the same moment.
+                        patches = (old.patches or [ ]) ++ [ ../../patches/process-compose.patch ];
                       })
                     );
                     # One process-compose server per project in each checkout, without a TCP port.

@@ -131,7 +131,8 @@
                 };
               };
           };
-          # One directory watched by a process with a relative working_dir and one without.
+          # One directory watched by a process with a relative working_dir and one without,
+          # and by one that has ended, but whose child keeps its output open.
           spellings =
             let
               watcher = {
@@ -144,6 +145,9 @@
                 in-root = watcher;
                 in-working-dir = watcher // {
                   working_dir = "./";
+                };
+                ended = watcher // {
+                  command = "echo >> runs; sleep 600 &";
                 };
               };
             };
@@ -710,12 +714,14 @@
             watch-working-dirs = pkgs.runCommand "nullkomma-watch-working-dirs" { } ''
               ${harness.project template}
               mkdir watched
-              ${harness.watching spellings "in-root in-working-dir"}
+              ${harness.watching spellings "in-root in-working-dir ended"}
               settled in-root 1
               settled in-working-dir 1
+              awaiting 'test -s runs' "$server"
               touch watched/change
               settled in-root 2
               settled in-working-dir 2
+              awaiting '[ "$(wc -l < runs)" -gt 1 ]' "$server"
               touch $out
             '';
             neovim-config =
