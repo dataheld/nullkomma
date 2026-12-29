@@ -19,7 +19,12 @@
         linkcheck
         ;
       themed = callFlakeWith {
-        nullkomma.brand = lib.mkForce { lib.brand = root + "/tests/fixtures/r-brand/_brand.yml"; };
+        nullkomma.brand = lib.mkForce {
+          lib = {
+            inherit ((import (root + "/tests/fixtures/site-brand")).lib) footer;
+            brand = root + "/tests/fixtures/r-brand/_brand.yml";
+          };
+        };
         nullkomma.privacy.languages = [
           {
             code = "en";
@@ -121,10 +126,11 @@
           assert "Fixture home" in text(f"{plain}/index.html")
           assert "{ answer = 42; }" in text(f"{plain}/index.html")
           html = Path(f"{branded}/index.html").read_text()
+          nested = Path(f"{branded}/guides/forest.html").read_text()
           assert 'class="console"' in html and "Plain console output" in html
           assert "Related steps" in html and "mermaid" in html
           assert 'name="mermaid-theme"' not in html
-          assert 'name="mermaid-theme" content="forest"' in Path(f"{branded}/forest.html").read_text()
+          assert 'name="mermaid-theme" content="forest"' in nested
           themes = Stylesheets(html).themes
           assert len(themes) == 2, themes
           for mode in ["quarto-color-scheme", "quarto-color-scheme quarto-color-alternate"]:
@@ -135,10 +141,10 @@
               if mode.endswith("quarto-color-alternate"):
                   pre = re.search(r"(?:^|})pre\{([^}]*)\}", css).group(1)
                   assert re.search(r"(?:^|;)color:#dee2e6(?:;|$)", pre), pre
-          left, right = html.split('<div class="nav-footer-right">')
-          assert "Shared fixture footer" in left
-          assert "Imprint" not in left
-          assert "Imprint" in right and "Privacy" in right and "bi-envelope" in right
+          left, right = nested.split('<div class="nav-footer-right">')
+          assert "Shared <em>fixture</em> footer" in left
+          assert 'href="../privacy.html"' in right and 'href="https://example.org/imprint"' in right
+          assert "bi-envelope" in right
           assert "Hello from an extension" in text(f"{branded}/index.html")
           privacy = text(f"{branded}/privacy.html")
           assert "Privacy Policy" in privacy

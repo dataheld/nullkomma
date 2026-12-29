@@ -27,6 +27,7 @@
         ;
       rlib = import (root + "/lib/r.nix") { inherit lib; };
       fixture = root + "/tests/fixtures/r";
+      siteBrand = import (root + "/tests/fixtures/site-brand");
       customDestination = callFlakeWith {
         nullkomma.r.pkgdown.config.destination = "public";
         perSystem.nullkomma.browse.command = "${pkgs.writeShellScript "browser" ''echo "$1" > "$TMPDIR/opened"''}";
@@ -45,8 +46,11 @@
       };
       branded = callFlakeWith {
         nullkomma.brand = {
-          lib.brand = root + "/tests/fixtures/r-brand/_brand.yml";
-          lib.privacy.controller = local.markdown;
+          lib = {
+            inherit (siteBrand.lib) footer;
+            brand = root + "/tests/fixtures/r-brand/_brand.yml";
+            privacy.controller = local.markdown;
+          };
         };
         nullkomma.r.pkgdown.brand.enable = true;
         nullkomma.r.pkgdown.assets = root + "/tests/fixtures/r-brand/assets";
@@ -63,7 +67,7 @@
         nullkomma.cloudflareSite = cloudflare;
       } fixture;
       declarativeBrand = callFlakeWith {
-        nullkomma.brand.lib.brand = root + "/tests/fixtures/site-brand/brand.yml";
+        nullkomma.brand = siteBrand;
         nullkomma.r.pkgdown.brand.enable = true;
         nullkomma.privacy.sections.local = local;
       } fixture;

@@ -7,7 +7,7 @@
   outputs =
     inputs:
     inputs.nullkomma.lib.mkFlake { inherit inputs; } {
-      nullkomma.brand.lib.brand = ../site-brand/brand.yml;
+      nullkomma.brand = import ../site-brand;
       nullkomma.quarto.enable = true;
       nullkomma.quarto.brand.enable = true;
       nullkomma.quarto.extensions.greeting = ./_greeting;

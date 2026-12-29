@@ -31,35 +31,35 @@
             brandExtension = (pkgs.formats.yaml { }).generate "_extension.yml" {
               contributes.metadata.project.brand = "origin/${baseNameOf brand.lib.brand}";
             };
-            siteBrand = import ../../../lib/brand.nix {
-              inherit pkgs lib brand;
-              metadata = {
-                website.navbar.background = "primary";
-                format.html = {
-                  theme.light = [
-                    "default"
-                    "brand"
-                    "_extensions/nullkomma-brand/mermaid.scss"
-                  ];
-                  theme.dark = [
-                    "default"
-                    "brand"
-                    "_extensions/nullkomma-brand/dark.scss"
-                    "_extensions/nullkomma-brand/mermaid.scss"
-                  ];
-                  respect-user-color-scheme = true;
-                };
+            metadata = (pkgs.formats.yaml { }).generate "_nullkomma-brand.yml" {
+              website.navbar.background = "primary";
+              website.page-footer = brand.lib.footer // {
+                right =
+                  lib.optional (cfg.privacy.page != null && privacy.policy != { }) {
+                    text = "Privacy";
+                    href = cfg.privacy.page;
+                  }
+                  ++ brand.lib.footer.right;
               };
-              privacyHref =
-                if cfg.privacy.page != null && privacy.policy != { } then
-                  lib.removeSuffix ".qmd" cfg.privacy.page + ".html"
-                else
-                  null;
+              format.html = {
+                theme.light = [
+                  "default"
+                  "brand"
+                  "_extensions/nullkomma-brand/mermaid.scss"
+                ];
+                theme.dark = [
+                  "default"
+                  "brand"
+                  "_extensions/nullkomma-brand/dark.scss"
+                  "_extensions/nullkomma-brand/mermaid.scss"
+                ];
+                respect-user-color-scheme = true;
+              };
             };
           in
           {
             nullkomma.links = {
-              "${prefix}_nullkomma-brand.yml".source = "${siteBrand}/quarto.yml";
+              "${prefix}_nullkomma-brand.yml".source = metadata;
               "${prefix}_brand".source =
                 pkgs.runCommand "quarto-website-brand" { nativeBuildInputs = [ quarto ]; }
                   ''

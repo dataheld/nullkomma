@@ -288,6 +288,10 @@
               ];
               expected = lib.replicate 2 (summary (raw { }));
             };
+            testBrandNeedsFooter = {
+              expr = (raw { nullkomma.brand.lib = { }; }).debug.config.nullkomma.brand;
+              expectedError.msg = "no `lib.footer`";
+            };
             testChecksAreCheckDependencies = {
               expr =
                 (summary (raw {
