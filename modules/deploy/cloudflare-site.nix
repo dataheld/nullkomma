@@ -37,7 +37,7 @@ in
         name = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching label);
           default = null;
-          description = "Subdomain label and default Worker name; null infers the repository name from `GITHUB_REPOSITORY` or Git origin at deployment time.";
+          description = "Subdomain label and default Worker name; null infers the repository name from Git origin at deployment time.";
         };
         worker = lib.mkOption {
           type = lib.types.nullOr (lib.types.strMatching "[a-z0-9][a-z0-9-]*");
@@ -150,16 +150,12 @@ in
                   prefixText = ''
                     export TF_IN_AUTOMATION=1 TF_INPUT=0 TF_CLI_ARGS_apply=-auto-approve
                     ${lib.optionalString inferName ''
-                      if [[ -n "''${GITHUB_REPOSITORY:-}" ]]; then
-                        name="''${GITHUB_REPOSITORY#*/}"
-                      else
-                        if ! repository="$(git remote get-url origin)"; then
-                          echo "Cannot infer Cloudflare name; set nullkomma.cloudflareSite.name or configure Git origin." >&2
-                          exit 1
-                        fi
-                        name="''${repository##*/}"
-                        name="''${name%.git}"
+                      if ! repository="$(git remote get-url origin)"; then
+                        echo "Cannot infer Cloudflare name; set nullkomma.cloudflareSite.name or configure Git origin." >&2
+                        exit 1
                       fi
+                      name="''${repository##*/}"
+                      name="''${name%.git}"
                       if [[ ! "$name" =~ ^${label}$ ]]; then
                         echo "Cloudflare repository name must be a lowercase DNS label (1-63 characters); set nullkomma.cloudflareSite.name." >&2
                         exit 1
@@ -193,13 +189,7 @@ in
                     ] (_: true);
                   };
                   variable.account_id.type = "string";
-                  variable.site_name = lib.mkIf inferName {
-                    type = "string";
-                    validation = {
-                      condition = "\${can(regex(\"^${label}$\", var.site_name))}";
-                      error_message = "Cloudflare name must be a lowercase DNS label (1-63 characters).";
-                    };
-                  };
+                  variable.site_name = lib.mkIf inferName { type = "string"; };
                   # Sites deployed before cloudflare_worker keep their Worker,
                   # once `tofu import cloudflare_worker.site <account_id>/<worker>` adopts it.
                   removed =

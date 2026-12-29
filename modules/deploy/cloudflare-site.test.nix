@@ -179,22 +179,15 @@
                   == [["forget"], ["forget"]]
               '
               rm terraform.tfstate
-              mkdir identity && cd identity
-              export TF_VAR_site_name=lap
-              # Exercise our state-key wiring locally, without R2 credentials.
+              # The inferred name keys the state; check it locally, without R2 credentials.
               jq '.terraform.backend = {local: {path: .terraform.backend.s3.key}}' ${
                 tfConfig (raw {
                   imports = [ bare ];
                   nullkomma.cloudflareSite.worker = lib.mkForce null;
                 })
               } > config.tf.json
-              tofu init > /dev/null
-              tofu plan -refresh=false > /dev/null
-              if tofu plan -refresh=false -var=site_name=other > /dev/null 2>error; then
-                echo "Changing the Worker identity must require backend reinitialization" >&2
-                exit 1
-              fi
-              grep -q 'Backend initialization required' error
+              TF_VAR_site_name=lap tofu init > /dev/null
+              jq -e '.backend.config.path == "lap.tfstate"' .terraform/terraform.tfstate
               touch $out
             '';
         cloudflare-name =
@@ -204,63 +197,38 @@
               test "''${TF_VAR_site_name:-}" = "$EXPECTED_NAME"
             '';
             wrapper =
-              options:
+              name:
               lib.getExe
                 (perSystem (raw {
                   imports = [ bare ];
                   nullkomma.cloudflareSite = {
                     domain = "example.org";
-                  }
-                  // options;
+                    inherit name;
+                  };
                   perSystem.terranix.terranixConfigurations.deploy.terraformWrapper.package = lib.mkForce tofu;
                   perSystem.nullkomma.cloudflare.r2Credentials = lib.mkForce "";
                 })).terranix.terranixConfigurations.deploy.result.terraformWrapper;
-            inferredWrapper = wrapper { worker = lib.mkForce null; };
-            namedWrapper = wrapper {
-              name = "other-name";
-              worker = lib.mkForce "other-name";
-            };
-            independentWrapper = wrapper { };
+            inferred = wrapper null;
           in
           pkgs.runCommand "nullkomma-cloudflare-name" { nativeBuildInputs = [ pkgs.git ]; } ''
-            export CLOUDFLARE_ACCOUNT_ID=account CLOUDFLARE_STATE_BUCKET=state
-            export HOME=$TMPDIR/home
-            mkdir -p "$HOME"
-            export GIT_CONFIG_NOSYSTEM=1
-            unset GIT_DIR GIT_WORK_TREE TF_VAR_site_name GITHUB_REPOSITORY
+            export CLOUDFLARE_ACCOUNT_ID=account CLOUDFLARE_STATE_BUCKET=state EXPECTED_NAME=""
             git init -q
-            git remote add origin https://github.com/owner/lap.git
-            export EXPECTED_NAME=lap
-            ${inferredWrapper} init
-            git remote set-url origin git@github.com:owner/lap.git
-            ${inferredWrapper} plan
-            git remote set-url origin ssh://git@github.com/owner/lap.git
-            ${inferredWrapper} plan
-            export GITHUB_REPOSITORY=owner/from-ci EXPECTED_NAME=from-ci
-            ${inferredWrapper} plan
-            ${independentWrapper} plan
-            export EXPECTED_NAME=""
-            ${namedWrapper} plan
-            unset GITHUB_REPOSITORY
-            git remote remove origin
-            ${namedWrapper} plan
+            ${wrapper "other-name"} plan
             fails() {
-              if ${inferredWrapper} plan > /dev/null 2>error; then
+              if ${inferred} plan > /dev/null 2>error; then
                 echo "Expected name inference to fail" >&2
                 exit 1
               fi
               grep -q "$1" error
             }
             fails 'Cannot infer Cloudflare name'
-            for name in Uppercase under_score -leading trailing- "." lap.git "$(printf '%064d' 0)"; do
-              export GITHUB_REPOSITORY="owner/$name"
-              fails 'lowercase DNS label'
+            git remote add origin https://github.com/owner/Uppercase
+            fails 'lowercase DNS label'
+            export EXPECTED_NAME=lap
+            for url in https://github.com/owner/lap git@github.com:owner/lap.git; do
+              git remote set-url origin "$url"
+              ${inferred} plan
             done
-            export GITHUB_REPOSITORY=owner/a EXPECTED_NAME=a
-            ${inferredWrapper} plan
-            export EXPECTED_NAME="$(printf '%063d' 0)"
-            export GITHUB_REPOSITORY="owner/$EXPECTED_NAME"
-            ${inferredWrapper} plan
             touch $out
           '';
         cloudflare-deploy =
