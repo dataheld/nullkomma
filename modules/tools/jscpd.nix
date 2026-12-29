@@ -20,22 +20,22 @@
             assets = {
               aarch64-darwin = {
                 name = "darwin-arm64";
-                hash = "sha256-Rp5pqVDarvsTbP7xhxZeA3k8/y/ec4XfWnxwvbpX+60=";
+                hash = "sha256-0LqS9H0WIjnX8ANHsYIscb5TvtGpY+uzRaM0ZestZu0=";
               };
               aarch64-linux = {
                 name = "linux-arm64-musl";
-                hash = "sha256-2TT8HgNdWfud5/SKRoNHLJh7mGYFU583oN543UP+YGw=";
+                hash = "sha256-Lg5hItkaScdP3GOk6ehp3ANDEIe+TmmD+Dx1kisBRFE=";
               };
               x86_64-linux = {
                 name = "linux-x64-musl";
-                hash = "sha256-n1cSNsOdWy7/4yzkTlqKepr6zaBysN8Z3Sua5aZkv0c=";
+                hash = "sha256-NtZwr5wVGPGVzVEP6ZXgTm+uXksVM/CyZds1DereKbQ=";
               };
             };
             # shortcut: release binaries until Nixpkgs can build jscpd 5;
             # https://github.com/dataheld/nullkomma/issues/304.
             jscpd = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
               pname = "jscpd";
-              version = "5.4.3";
+              version = "5.5.0";
               src = pkgs.fetchzip {
                 url = "https://github.com/kucherenko/jscpd/releases/download/v${finalAttrs.version}/jscpd-${assets.${system}.name}.tar.gz";
                 inherit (assets.${system}) hash;
