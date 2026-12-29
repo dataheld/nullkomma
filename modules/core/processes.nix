@@ -26,6 +26,7 @@
                     # On Linux, processes that watch one directory miss each other's restarts
                     # unless all their watch roots are relative, or all absolute.
                     defaults.processSettings.working_dir = lib.mkDefault "./";
+                    settings.shell.shell_command = lib.mkDefault (lib.getExe (pkgs.callPackage ./_contain.nix { }));
                     # shortcut: pin process-compose for its fixes to `process logs`;
                     # drop once Nixpkgs catches up, see
                     # https://github.com/dataheld/nullkomma/issues/306.

@@ -71,6 +71,40 @@
               };
             };
           };
+          # `leak` starts a process in a session of its own, as R's processx does, that ignores signals.
+          leaking = raw {
+            perSystem.process-compose.dev.settings.processes =
+              let
+                leak =
+                  seconds:
+                  "${pkgs.python3.interpreter} ${pkgs.writeText "leak.py" ''
+                    import os, signal, sys, time
+
+                    seconds = float(sys.argv[1])
+                    if os.fork() == 0:
+                        os.setsid()
+                        for ignored in signal.SIGHUP, signal.SIGINT, signal.SIGTERM:
+                            signal.signal(ignored, signal.SIG_IGN)
+                        seconds = 600
+                    with open(os.environ["PIDS"], "a") as pids:
+                        print(os.getpid(), file=pids)
+                    time.sleep(seconds)
+                  ''} ${toString seconds}";
+                finishing.command = leak 1;
+                stopped.command = leak 600;
+              in
+              lib.mapAttrs (name: task: task // { description = name; }) {
+                inherit finishing stopped;
+                after-finishing = {
+                  command = "true";
+                  depends_on.finishing.condition = "process_completed_successfully";
+                };
+                after-stopped = {
+                  command = "true";
+                  depends_on.stopped.condition = "process_completed_successfully";
+                };
+              };
+          };
           # A check recording whether formatting has finished.
           formatting = raw {
             perSystem.process-compose.dev.settings.processes = {
@@ -625,6 +659,36 @@
                 kill "$server"
                 touch $out
               '';
+            # However a task ends, nothing that it started keeps running.
+            tasks-leave-nothing-running = pkgs.runCommand "nullkomma-tasks-leave-nothing-running" { } ''
+              ${harness.project template}
+              export PIDS="$TMPDIR/pids"
+              started() { [ -f "$PIDS" ] && [ "$(wc -l < "$PIDS")" -eq 2 ]; }
+              gone() {
+                for pid in $(cat "$PIDS"); do
+                  awaiting "! kill -0 $pid 2>/dev/null"
+                done
+                rm "$PIDS"
+              }
+              # Prerequisites run in process groups of their own, which outlive process-compose.
+              for task in finishing after-finishing; do
+                ${lib.getExe (harness.nk leaking)} "$task"
+                started
+                gone
+              done
+              for task in stopped after-stopped; do
+                for signal in HUP TERM KILL; do
+                  set -m
+                  ${lib.getExe (harness.nk leaking)} "$task" &
+                  group=$!
+                  set +m
+                  awaiting started "$group"
+                  kill -"$signal" -- -"$group"
+                  gone
+                done
+              done
+              touch $out
+            '';
             # `all` formats before any check reads the tree; `check` doesn't format.
             all-formats-first = pkgs.runCommand "nullkomma-all-formats-first" { } ''
               ${harness.project template}

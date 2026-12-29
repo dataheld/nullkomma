@@ -271,6 +271,8 @@ Use process-compose's own settings, such as
 Change plugins' tasks with ordinary module merging, e.g. `lib.mkForce` on a `command`;
 builds and checks then use the changed task too.
 
+When a task ends, everything that it started is stopped, including background processes.
+
 A flake-parts module outside nullkomma can add tasks the same way.
 
 ### Brand

@@ -142,11 +142,10 @@
               namespace = "r";
               working_dir = "./${prefix}";
             };
-            # R stops its processx subprocesses only when an interrupt unwinds it; see _contain.nix.
+            # Unlike SIGTERM, SIGINT unwinds R, which then stops its subprocesses and removes its temporary files.
             rInterrupted = r // {
               shutdown.signal = 2;
             };
-            contain = pkgs.callPackage ./_contain.nix { };
             after = name: { ${name}.condition = "process_completed_successfully"; };
             # For tasks that read the whole package; code changes reach them through the cascade.
             packageWatch.paths = [
@@ -170,7 +169,6 @@
             pkgdown = pkgs.writeShellApplication {
               name = "r-build-site";
               runtimeInputs = [
-                contain
                 pcfg.package
                 pkgs.pandoc
               ];
@@ -190,7 +188,7 @@
                 chmod -R u+w "$R_USER_CACHE_DIR"
                 # pkgdown runs in this process (#461), so the R processes it starts, such as Quarto's, need the package installed.
                 ${install "$R_USER_CACHE_DIR"}
-                r-contain Rscript --vanilla - <<'RS'
+                Rscript --vanilla - <<'RS'
                 # Cached Sass paths make repeated Bootstrap copies overwrite read-only Nix assets.
                 options(sass.cache = FALSE)
                 # pkgdown looks up CRAN, Bioconductor and release dates online; offline, none exist.
@@ -222,7 +220,6 @@
             test = pkgs.writeShellApplication {
               name = "r-test";
               runtimeInputs = [
-                contain
                 pcfg.package
               ];
               # `$` in the R code is R's, not the shell's.
@@ -238,7 +235,7 @@
                   # Like R CMD check: shinytest2 then runs apps from the installed package, not pkgload.
                   export TESTTHAT_IS_CHECKING=true
                 fi
-                r-contain Rscript --vanilla -e '${chromote}args <- commandArgs(TRUE); testthat::test_local(filter = if (length(args) > 1) paste(args[-1], collapse = "|"), stop_on_failure = TRUE, stop_on_warning = TRUE, load_package = args[[1]])' "$load" "$@"
+                Rscript --vanilla -e '${chromote}args <- commandArgs(TRUE); testthat::test_local(filter = if (length(args) > 1) paste(args[-1], collapse = "|"), stop_on_failure = TRUE, stop_on_warning = TRUE, load_package = args[[1]])' "$load" "$@"
               '';
             };
             namespace = pkgs.writeShellApplication {
@@ -333,7 +330,7 @@
                   description = "Write a Cobertura test coverage report to coverage.xml";
                   # Installs the package, so it must not run while r-document writes man/.
                   depends_on = after "r-document";
-                  command = "${lib.getExe contain} ${rscript} -e 'covr::to_cobertura(covr::package_coverage(), filename = \"coverage.xml\")'";
+                  command = "${rscript} -e 'covr::to_cobertura(covr::package_coverage(), filename = \"coverage.xml\")'";
                   watch = packageWatch;
                 };
               })
