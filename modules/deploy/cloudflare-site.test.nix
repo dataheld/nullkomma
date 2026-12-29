@@ -179,22 +179,15 @@
                   == [["forget"], ["forget"]]
               '
               rm terraform.tfstate
-              mkdir identity && cd identity
-              export TF_VAR_site_name=lap
-              # Exercise our state-key wiring locally, without R2 credentials.
+              # The inferred name keys the state; check it locally, without R2 credentials.
               jq '.terraform.backend = {local: {path: .terraform.backend.s3.key}}' ${
                 tfConfig (raw {
                   imports = [ bare ];
                   nullkomma.cloudflareSite.worker = lib.mkForce null;
                 })
               } > config.tf.json
-              tofu init > /dev/null
-              tofu plan -refresh=false > /dev/null
-              if tofu plan -refresh=false -var=site_name=other > /dev/null 2>error; then
-                echo "Changing the Worker identity must require backend reinitialization" >&2
-                exit 1
-              fi
-              grep -q 'Backend initialization required' error
+              TF_VAR_site_name=lap tofu init > /dev/null
+              jq -e '.backend.config.path == "lap.tfstate"' .terraform/terraform.tfstate
               touch $out
             '';
         cloudflare-name =
