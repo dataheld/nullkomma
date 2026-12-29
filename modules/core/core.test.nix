@@ -71,25 +71,37 @@
               };
             };
           };
-          # `leak` starts a process in a session of its own, as R's processx does, that ignores signals.
+          # `leak` starts a process in a session of its own, as R's processx does,
+          # which starts another that ignores signals and has no environment to find it by, like Chrome's on macOS.
           leaking = raw {
             perSystem.process-compose.dev.settings.processes =
               let
                 leak =
                   seconds:
                   "${pkgs.python3.interpreter} ${pkgs.writeText "leak.py" ''
-                    import os, signal, sys, time
+                    import os, signal, subprocess, sys, time
 
-                    seconds = float(sys.argv[1])
-                    if os.fork() == 0:
-                        os.setsid()
+                    role, seconds, pids = sys.argv[1], float(sys.argv[2]), sys.argv[3:] or [os.environ["PIDS"]]
+
+
+                    def start(role, **options):
+                        command = [sys.executable, __file__, role, "600", *pids]
+                        subprocess.Popen(command, start_new_session=True, **options)
+
+
+                    if role == "task":
+                        start("marked")
+                    elif role == "marked":
+                        start("hidden", env={})
+                    else:
                         for ignored in signal.SIGHUP, signal.SIGINT, signal.SIGTERM:
                             signal.signal(ignored, signal.SIG_IGN)
-                        seconds = 600
-                    with open(os.environ["PIDS"], "a") as pids:
-                        print(os.getpid(), file=pids)
+                    with open(pids[0], "a") as file:
+                        print(os.getpid(), file=file)
+                    while len(open(pids[0]).readlines()) < 3:
+                        time.sleep(0.1)
                     time.sleep(seconds)
-                  ''} ${toString seconds}";
+                  ''} task ${toString seconds}";
                 finishing.command = leak 1;
                 stopped.command = leak 600;
               in
@@ -663,7 +675,7 @@
             tasks-leave-nothing-running = pkgs.runCommand "nullkomma-tasks-leave-nothing-running" { } ''
               ${harness.project template}
               export PIDS="$TMPDIR/pids"
-              started() { [ -f "$PIDS" ] && [ "$(wc -l < "$PIDS")" -eq 2 ]; }
+              started() { [ -f "$PIDS" ] && [ "$(wc -l < "$PIDS")" -eq 3 ]; }
               gone() {
                 for pid in $(cat "$PIDS"); do
                   awaiting "! kill -0 $pid 2>/dev/null"

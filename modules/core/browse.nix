@@ -47,7 +47,11 @@
                 while :; do
                   while IFS= read -r line; do
                     if [[ "$line" == *${lib.escapeShellArg ready}* && "$line" =~ https?://[^[:space:][:cntrl:]]+ ]]; then
-                      exec ${lib.escapeShellArg cfg.command} "''${BASH_REMATCH[0]/:\/\/0.0.0.0:/://127.0.0.1:}"
+                      # A browser that this starts is not the task's; see _contain.nix.
+                      unset NK_CONTAIN
+                      set -m
+                      ${lib.escapeShellArg cfg.command} "''${BASH_REMATCH[0]/:\/\/0.0.0.0:/://127.0.0.1:}" &> /dev/null &
+                      exit
                     fi
                   done < <(process-compose process logs ${lib.escapeShellArg name} 2>/dev/null)
                   sleep 1

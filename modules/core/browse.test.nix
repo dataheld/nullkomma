@@ -12,7 +12,12 @@
         raw {
           perSystem.nullkomma.browse = {
             servers = [ "server" ];
-            command = "${pkgs.writeShellScript "browser" ''echo "$1" >> "$TMPDIR/opened"''}";
+            # As xdg-open does, it leaves the browser running.
+            command = "${pkgs.writeShellScript "browser" ''
+              echo "$1" >> "$TMPDIR/opened"
+              sleep 600 &
+              echo $! > "$TMPDIR/browser"
+            ''}";
           };
           perSystem.process-compose.dev.settings.processes.server = server;
         };
@@ -49,6 +54,11 @@
         awaiting restarted "$server"
         sleep 2
         test "$(wc -l < "$TMPDIR/opened")" -eq 1
+        # The browser outlives the server.
+        kill "$server"
+        wait "$server" || true
+        sleep 3
+        kill "$(cat "$TMPDIR/browser")"
         touch $out
       '';
     };

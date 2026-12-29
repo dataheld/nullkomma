@@ -2,12 +2,14 @@
 # everything that the command started is stopped.
 # process-compose itself signals only a command's process group, which programs such as R's processx leave,
 # and stops nothing when it is killed.
-# They are found by an environment variable that they inherit:
+# These are found by an environment variable that they inherit, and by their parents and process groups,
+# because macOS hides the environment of its own programs and of hardened ones, such as Chrome.
 # macOS has no kernel feature for this (https://developer.apple.com/forums/thread/851230),
 # and Linux's need user namespaces or cgroups, which hosts may withhold.
-# macOS hides the environment of its own programs, such as /bin/sleep, so only the group finds those.
+# A process that is meant to stay unsets NK_CONTAIN and leaves the process group, as in browse.nix.
 {
   coreutils,
+  gawk,
   lib,
   unixtools,
   writeShellApplication,
@@ -17,26 +19,48 @@ writeShellApplication {
   text = ''
     id="$$-$EPOCHREALTIME"
     ps=${lib.getExe unixtools.ps}
-    leftovers() {
-      "$ps" axeww -o pid=,pgid=,stat=,command= | while read -r pid pgid stat command; do
-        if [[ $stat != Z* && ($pgid == "$$" || $command == *"$id"*) ]]; then echo "$pid"; fi
-      done
+    # Relations are lost once a parent is gone, so the processes found before count too.
+    find_left() {
+      mapfile -t left < <(
+        "$ps" axeww -o pid=,ppid=,pgid=,stat=,command= |
+          LC_ALL=C ${lib.getExe gawk} -v id="$id" -v self="$$" -v caller="$caller" -v watchdog="$watchdog" -v known="''${known[*]}" '
+            BEGIN { split(known, pids, " "); for (i in pids) left[pids[i]] }
+            $4 ~ /^Z/ || $3 == watchdog { next }
+            { parent[$1] = $2; group[$1] = $3 }
+            $3 == self || index($0, id) { left[$1] }
+            END {
+              do {
+                before = count
+                count = 0
+                # `nk` runs a task in the group of its caller.
+                for (pid in left) if (caller != "" && group[pid] != caller) groups[group[pid]]
+                for (pid in parent) if (pid in left || parent[pid] in left || group[pid] in groups) { left[pid]; count++ }
+              } while (count != before)
+              for (pid in left) if (pid in parent) print pid
+            }
+          '
+      )
+      known+=("''${left[@]}")
+      ((''${#left[@]}))
     }
     watch() {
       trap "" HUP INT TERM
+      set +m
+      watchdog=$BASHPID known=()
       while running; do pause; done
       signal=TERM
-      while mapfile -t pids < <(leftovers) && ((''${#pids[@]})); do
-        kill -"$signal" "''${pids[@]}" || true
+      while find_left; do
+        kill -"$signal" "''${left[@]}" || true
         pause
         signal=KILL
       done
     }
     # process-compose may leave a dead command unreaped while its output is still open.
     running() {
-      read -r ppid stat < <("$ps" -o ppid=,stat= -p "$$") && [[ $ppid == "$PPID" && $stat != Z* ]]
+      read -r parent stat < <("$ps" -o ppid=,stat= -p "$$") && [[ $parent == "$PPID" && $stat != Z* ]]
     }
     pause() { ${lib.getExe' coreutils "sleep"} 1; }
+    caller=$("$ps" -o pgid= -p "$$") || true
     # Job control gives the watchdog a group of its own, so that it outlives signals to this one;
     # the subshell keeps it from being a child of the command, which might wait for all of its children.
     (
