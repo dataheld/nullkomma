@@ -278,45 +278,9 @@ A flake-parts module outside nullkomma can add tasks the same way.
 
 ### Brand
 
-Sites built by [`quarto`](#quarto) or [`r`'s pkgdown](#pkgdown-website) can take their theme from a brand flake exposing `lib.brand`
-(a [brand.yml]), once you enable the plugin's `brand.enable`:
-
-```nix
-inputs.brand = {
-  url = "github:example/brand";
-  inputs.nullkomma.follows = "nullkomma";
-};
-# Inside mkFlake's module:
-nullkomma.brand = inputs.brand;
-```
-
+Sites built by [`quarto`](#quarto) or [`r`'s pkgdown](#pkgdown-website) take their theme and footer from the brand flake in `nullkomma.brand`,
+once you enable the plugin's `brand.enable`; its footer gets a link to the privacy policy.
 In a flake that other flakes consume, make the brand a [development-only input](#development-only-inputs).
-An optional `defaults.nullkomma.footer` record in the brand supplies footer facts to both:
-
-```yaml
-meta:
-  name: Example
-  link:
-    home: https://example.org
-    imprint: https://example.org/imprint
-    email: mailto:hello@example.org
-defaults:
-  nullkomma:
-    footer:
-      tagline: A short description
-      links:
-        - text: Imprint
-          link: imprint
-        - text: Privacy
-          privacy: true
-      social:
-        - text: Email
-          link: email
-          icon: envelope
-```
-
-Each `link` names an entry of `meta.link`; `privacy: true` links to the privacy policy.
-`icon` is a [Bootstrap Icon](https://icons.getbootstrap.com) name. Write plain text only.
 
 ### Privacy policy
 
@@ -484,7 +448,6 @@ It is **not**:
 [air]: https://posit-dev.github.io/air/
 [bash-language-server]: https://github.com/bash-lsp/bash-language-server
 [bats]: https://bats-core.readthedocs.io
-[brand.yml]: https://posit-dev.github.io/brand-yml/
 [btw]: https://posit-dev.github.io/btw/
 [direnv]: https://direnv.net
 [flakehub]: https://flakehub.com
