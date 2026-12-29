@@ -50,23 +50,7 @@ jobs:
       - uses: DeterminateSystems/determinate-nix-action@v3
       - uses: DeterminateSystems/flakehub-cache-action@v3
       - name: Check flake
-        run: nix flake check --print-build-logs
-      - name: Build packages and development shells
-        env:
-          NIX_SYSTEM: ${{ matrix.system }}
-        run: |
-          for output in packages devShells; do
-            names=$(nix eval --json ".#$output.$NIX_SYSTEM" --apply builtins.attrNames)
-            targets=()
-            while IFS= read -r name; do
-              if [[ -n "$name" ]]; then
-                targets+=(".#$output.$NIX_SYSTEM.\"$name\"")
-              fi
-            done <<< "$(jq -r '.[]' <<< "$names")"
-            if (( ${#targets[@]} )); then
-              nix build --no-link --print-build-logs "${targets[@]}"
-            fi
-          done
+        run: nix flake check --build-all --print-build-logs
   success:
     needs: [inventory, build, flake-checker]
     if: always()
