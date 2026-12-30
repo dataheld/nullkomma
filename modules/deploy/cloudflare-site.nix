@@ -187,18 +187,6 @@ in
                   };
                   variable.account_id.type = "string";
                   variable.site_name = lib.mkIf inferName { type = "string"; };
-                  # Sites deployed before cloudflare_worker keep their Worker,
-                  # once `tofu import cloudflare_worker.site <account_id>/<worker>` adopts it.
-                  removed =
-                    map
-                      (from: {
-                        inherit from;
-                        lifecycle.destroy = false;
-                      })
-                      [
-                        "cloudflare_workers_script.site"
-                        "cloudflare_workers_script_subdomain.site"
-                      ];
                   resource = {
                     cloudflare_worker.site = {
                       inherit account_id;
