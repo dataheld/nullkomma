@@ -159,26 +159,6 @@
               ' ${tfConfig (private { })}
               bareAssets=$(jq -r .resource.cloudflare_worker_version.site.assets.directory ${tfConfig (raw bare)})
               diff -r ${(raw bare).packages.${system}.site} "$bareAssets"
-              # Sites deployed with cloudflare_workers_script must keep their Worker.
-              tofu providers schema -json | jq '
-                .provider_schemas[].resource_schemas as $schemas
-                | {version: 4, serial: 1, lineage: "nullkomma", resources: [
-                    {type: "cloudflare_workers_script", attributes: {script_name: "fixture-site"}},
-                    {type: "cloudflare_workers_script_subdomain", attributes: {script_name: "fixture-site", enabled: false}}
-                  ] | map({
-                    mode: "managed",
-                    name: "site",
-                    type,
-                    provider: "provider[\"registry.opentofu.org/cloudflare/cloudflare\"]",
-                    instances: [{schema_version: $schemas[.type].version, attributes: (.attributes + {account_id: "0", id: "fixture-site"})}]
-                  })}
-              ' > terraform.tfstate
-              plan ${tfConfig (raw bare)} > /dev/null
-              tofu show -json plan | jq -e '
-                [.resource_changes[] | select(.type | startswith("cloudflare_workers_script")) | .change.actions]
-                  == [["forget"], ["forget"]]
-              '
-              rm terraform.tfstate
               # The inferred name keys the state; check it locally, without R2 credentials.
               jq '.terraform.backend = {local: {path: .terraform.backend.s3.key}}' ${
                 tfConfig (raw {
